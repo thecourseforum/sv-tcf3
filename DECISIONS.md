@@ -81,3 +81,24 @@ overriding to it would _downgrade_ us. So we satisfy "use the rust version of vi
   fall back to assuming a devshell + plain `pnpm run format` / `nix fmt`. Either way `nix fmt` must work.
 - **Ordering:** this is owned by a dedicated agent that runs AFTER Phase A (shares `.prettierrc`/working tree), and is
   authoritative for final style — it reformats the whole repo to 4-space and re-verifies lint/build green.
+
+### D7 — DB migration chain (RESOLVED) + Phase B deviations
+
+Chain: `0000_old_schema.sql` (exact Django DDL, dump loads onto it) → `0001_drop_django_infra.sql` → `0002_rename_tables.sql`
+(idiomatic, no `tcf_website_` prefix, trigram GIN indexes preserved). Bootstrap from scratch (`scripts/db-bootstrap.sh`):
+apply 0000 via psql → `pg_restore --data-only --no-owner --disable-triggers latest.dump` → apply 0001+0002 via psql →
+record all three in `__drizzle_migrations` so drizzle-kit sees them applied. (Can't use `drizzle-kit migrate` straight
+through because data must load _between_ 0000 and 0001.) Verified round-trip: 16,511 courses / 36,929 reviews / 14,638 instructors.
+
+- **(P2)** FK constraint names kept Django-style (cosmetic; rename later if desired).
+- **(P2)** `review.toxicity_category/toxicity_rating` kept NOT NULL for fidelity (drop later if dead).
+- **(P2)** `section` enrollment/waitlist/units_min/max columns restored (were missing from old-sv-tcf3's schema).
+- Out-of-scope tables (club*/schedule*/question/answer/blogpost/section_time) kept WITH data + declared in schema.ts for extensibility.
+
+### D8 — Dev DB seeding (owner-requested)
+
+`pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset
+(a handful of schools→depts→subdepts→courses→instructors→semesters→sections→reviews→votes→grades→users) so devs
+DON'T need the 21MB `latest.dump`. Run TS via node 22 `--experimental-strip-types` (NO new dep). Idempotent (truncate-then-insert
+or guarded). Dump remains the path for production-like/full data; seed is the lightweight dev path. **Conservative:** synthetic
+data only (no real PII), deterministic seed for reproducible dev/test.

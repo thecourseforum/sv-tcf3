@@ -1,0 +1,27 @@
+{
+    "version": "7",
+    "dialect": "postgresql",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "7",
+            "when": 1718000000000,
+            "tag": "0000_old_schema",
+            "breakpoints": true
+        },
+        {
+            "idx": 1,
+            "version": "7",
+            "when": 1718000001000,
+            "tag": "0001_drop_django_infra",
+            "breakpoints": true
+        },
+        {
+            "idx": 2,
+            "version": "7",
+            "when": 1718000002000,
+            "tag": "0002_rename_tables",
+            "breakpoints": true
+        }
+    ]
+}

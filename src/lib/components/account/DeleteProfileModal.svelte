@@ -1,0 +1,122 @@
+<script lang="ts">
+    let {
+        isOpen = false,
+        onClose,
+        onConfirm,
+        isDeleting = false,
+    }: {
+        isOpen: boolean;
+        onClose: () => void;
+        onConfirm: () => void;
+        isDeleting?: boolean;
+    } = $props();
+
+    function handleBackdropClick(e: MouseEvent) {
+        if (e.target === e.currentTarget && !isDeleting) {
+            onClose();
+        }
+    }
+
+    function handleKeydown(e: KeyboardEvent) {
+        if (e.key === "Escape" && !isDeleting) {
+            onClose();
+        }
+    }
+</script>
+
+{#if isOpen}
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-black/70"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-profile-title"
+        onclick={handleBackdropClick}
+        onkeydown={handleKeydown}
+    >
+        <div
+            class="w-full max-w-sm mx-4 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-xl"
+        >
+            <!-- Header -->
+            <div class="p-6 pb-2 text-center">
+                <div
+                    class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-950"
+                >
+                    <svg
+                        class="h-6 w-6 text-[var(--danger)]"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
+                        />
+                    </svg>
+                </div>
+                <h2
+                    id="delete-profile-title"
+                    class="text-lg font-semibold text-[var(--fg)]"
+                >
+                    Delete Profile
+                </h2>
+                <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                    This action is <strong
+                        class="font-semibold text-[var(--danger)]"
+                        >irreversible</strong
+                    >. All your reviews, votes, and account data will be
+                    permanently deleted.
+                </p>
+            </div>
+
+            <!-- Footer / Actions -->
+            <div class="flex gap-3 p-6 pt-4">
+                <button
+                    type="button"
+                    class="flex-1 h-10 px-4 text-sm font-medium rounded border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick={onClose}
+                    disabled={isDeleting}
+                >
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    class="flex-1 h-10 px-4 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick={onConfirm}
+                    disabled={isDeleting}
+                >
+                    {#if isDeleting}
+                        <span class="inline-flex items-center gap-2">
+                            <svg
+                                class="h-4 w-4 animate-spin"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                />
+                                <path
+                                    class="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                />
+                            </svg>
+                            Deleting...
+                        </span>
+                    {:else}
+                        Delete Profile
+                    {/if}
+                </button>
+            </div>
+        </div>
+    </div>
+{/if}

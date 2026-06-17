@@ -16,6 +16,7 @@
         "db:push": "drizzle-kit push",
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",
+        "db:seed": "node --experimental-strip-types scripts/seed.ts",
         "db:studio": "drizzle-kit studio",
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build"
