@@ -1,0 +1,62 @@
+# sv-tcf3 Route Map + 301 Redirects (source of truth)
+
+Mnemonic-first; subject code visible in URL. Canonical mnemonic = **UPPERCASE**.
+Param matchers (`src/params/`): `mnemonic` = `/^[A-Z]{1,5}$/i` (normalize to upper in load),
+`number` = `/^\d+$/`. Static route segments win over the bare `[mnemonic]` matcher.
+
+## New route tree (CORE scope)
+
+```
+src/routes/
+  +layout.svelte / +layout.server.ts     # AppLayout (Header+Footer), anonymous global data only
+  +page.svelte / +page.server.ts          # / landing
+  about/+page.svelte                       # /about
+  privacy/+page.svelte  terms/+page.svelte # /privacy /terms
+  browse/+page.svelte / .server.ts         # /browse (all schools grid)
+  browse/[mnemonic]/+page.svelte/.server   # /browse/CS (subject/dept listing; replaces /department/:id)
+  search/+page.svelte / .server.ts         # /search?q=&page=
+  [mnemonic=mnemonic]/[number=number]/+page.svelte/.server          # /CS/2100 course
+  [mnemonic=mnemonic]/[number=number]/[instructorId=number]/...      # /CS/2100/456 course-instructor (?sort=)
+  instructor/[instructorId=number]/+page.svelte/.server             # /instructor/456
+  reviews/new/+page.svelte / .server.ts    # GET form (+ form action OR posts to /api/reviews)
+  profile/+page.svelte / .server.ts        # /profile (+ form action)
+  profile/reviews/+page.svelte/.server     # /profile/reviews (my reviews; was /reviews/)
+  auth/login/+server.ts  auth/callback/+server.ts  auth/logout/+server.ts
+  me/+server.ts                            # GET /me → per-user donut-hole JSON (uncached, private)
+  api/reviews/+server.ts                       # POST create
+  api/reviews/[reviewId]/vote/+server.ts       # POST {action:up|down|clear}
+  api/reviews/[reviewId]/delete/+server.ts     # POST
+  api/reviews/check-duplicate/+server.ts       # POST
+  api/reviews/check-zero-hours/+server.ts      # POST
+  api/reviews/semesters/+server.ts             # GET ?course=
+  api/reviews/instructors/+server.ts           # GET ?course=&semester=
+  api/profile/+server.ts  api/profile/delete/+server.ts
+```
+
+## 301 redirect table (implement in hooks.server.ts, before routing)
+
+| Old Django URL                             | → 301 New                      | Notes                                    |
+| ------------------------------------------ | ------------------------------ | ---------------------------------------- |
+| `/course/<MN>/<num>/`                      | `/<MN>/<num>`                  | trailing-slash drop + uppercase mnemonic |
+| `/course/<id>/<instr>/`                    | `/<MN>/<num>/<instr>`          | look up mnemonic+number from course_id   |
+| `/course/<id>/<instr>/sort=<m>`            | `/<MN>/<num>/<instr>?sort=<m>` | path→query                               |
+| `/department/<id>/`                        | `/browse/<MN>`                 | look up mnemonic from dept/subdept id    |
+| `/instructor/<id>/`                        | `/instructor/<id>`             | shape unchanged (drop trailing slash)    |
+| `/reviews/`                                | `/profile/reviews`             |                                          |
+| `/reviews/new/`                            | `/reviews/new`                 |                                          |
+| `/profile/`                                | `/profile`                     |                                          |
+| `/search/`                                 | `/search`                      |                                          |
+| `/login/`                                  | `/auth/login`                  |                                          |
+| `/cognito-callback/`                       | `/auth/callback`               |                                          |
+| `/logout/`                                 | `/auth/logout`                 | POST                                     |
+| `/about/` `/privacy/` `/terms/` `/browse/` | same w/o slash                 |                                          |
+| clubs/_ schedule/_ (out of scope)          | `/browse`                      | preserve SEO juice; or 410 later         |
+
+Q&A views (`new_question`, etc.) are **dead code** in Django (imported, no urlpatterns) — no redirect needed.
+
+## Awkward cases (resolved)
+
+- **Instructor** spans departments → no mnemonic; stays `/instructor/[id]` (numeric matcher disambiguates from `[mnemonic]`).
+- **Department vs subdepartment**: `/browse/[mnemonic]` matches a subdepartment mnemonic (e.g. CS). Multi-subdept
+  departments enumerate within the school grid on `/browse`.
+- **sort** was a path segment → now `?sort=` query (standard).
