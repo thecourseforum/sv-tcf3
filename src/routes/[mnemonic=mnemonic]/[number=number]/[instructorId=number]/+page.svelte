@@ -9,6 +9,21 @@
 
     let { data } = $props();
 
+    // Zeroed buckets so the Grade Distribution panel always renders (the chart
+    // shows its own "No grade data" empty state when every bucket is 0).
+    const EMPTY_GRADES = {
+        a_plus: 0,
+        a: 0,
+        a_minus: 0,
+        b_plus: 0,
+        b: 0,
+        b_minus: 0,
+        c_plus: 0,
+        c: 0,
+        c_minus: 0,
+        dfw: 0,
+    };
+
     // Breadcrumb: School -> /browse, Dept -> /{mnemonic}, Course -> /{m}/{n}, Instructor (current)
     const breadcrumbs = $derived([
         {
@@ -187,17 +202,16 @@
             />
         </div>
 
-        <!-- Right Column: Grade Distribution -->
-        {#if data.grades}
-            <div>
-                <GradeDistributionChart
-                    grades={data.grades.grades}
-                    averageGpa={data.grades.averageGpa}
-                    totalEnrolled={data.grades.totalEnrolled}
-                    initialView="pie"
-                />
-            </div>
-        {/if}
+        <!-- Right Column: Grade Distribution — always shown; the chart renders
+             its own "No grade data" empty state when there are no grades (tcf2). -->
+        <div>
+            <GradeDistributionChart
+                grades={data.grades?.grades ?? EMPTY_GRADES}
+                averageGpa={data.grades?.averageGpa ?? null}
+                totalEnrolled={data.grades?.totalEnrolled ?? null}
+                initialView="pie"
+            />
+        </div>
     </section>
 
     <!-- Sections Panel (full-width row below stats, matching tcf2 sections-panel) -->
