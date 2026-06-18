@@ -72,7 +72,7 @@
     <Breadcrumb items={breadcrumbItems} />
 
     <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold text-[var(--fg)]">
+        <h1 class="text-3xl font-normal text-[var(--fg)]">
             {data.subdepartmentName}
         </h1>
         <RecencyToggle
@@ -88,5 +88,6 @@
         {pageObj}
         emptyTitle="No courses found"
         {emptyDescription}
+        showGroupHeadings={false}
     />
 </div>

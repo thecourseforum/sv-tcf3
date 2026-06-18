@@ -27,6 +27,7 @@
         pageObj = null,
         emptyTitle = "No results found",
         emptyDescription = "Try adjusting your search or filter criteria.",
+        showGroupHeadings = true,
     }: {
         grouped: Record<
             string,
@@ -36,6 +37,9 @@
         pageObj?: PaginationState | null;
         emptyTitle?: string;
         emptyDescription?: string;
+        /** Per-subdepartment group headings. Off for single-subject pages
+         *  where the page <h1> already names the subject (matches tcf2). */
+        showGroupHeadings?: boolean;
     } = $props();
 
     let departmentKeys = $derived(Object.keys(grouped));
@@ -60,16 +64,18 @@
         {#each departmentKeys as key (key)}
             {@const dept = grouped[key]}
             <div class="flex flex-col gap-4">
-                <h2
-                    class="border-b border-[var(--border)] pb-2 text-base font-semibold text-[var(--fg)]"
-                >
-                    <a
-                        href="/{key}"
-                        class="text-[var(--primary)] hover:underline"
+                {#if showGroupHeadings}
+                    <h2
+                        class="border-b border-[var(--border)] pb-2 text-base font-semibold text-[var(--fg)]"
                     >
-                        {dept.subdeptName}
-                    </a>
-                </h2>
+                        <a
+                            href="/{key}"
+                            class="text-[var(--primary)] hover:underline"
+                        >
+                            {dept.subdeptName}
+                        </a>
+                    </h2>
+                {/if}
                 <div class="flex flex-col gap-3">
                     {#each dept.courses as course (course.href)}
                         <CourseCard {...course} />
