@@ -51,7 +51,7 @@
 
     <!-- Course Header -->
     <header class="mt-6">
-        <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
+        <h1 class="text-2xl font-bold text-[var(--primary)] sm:text-3xl">
             {course.mnemonic}
             {course.number}
         </h1>
@@ -62,7 +62,10 @@
 
     <!-- Course Description -->
     {#if course.description}
-        <section class="mt-8" aria-label="Course description">
+        <section
+            class="mt-8 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+            aria-label="Course description"
+        >
             <h2 class="text-lg font-semibold text-[var(--fg)]">
                 Course Description
             </h2>
@@ -117,7 +120,14 @@
                         courseId={course.id}
                         fullName={instructor.fullName}
                         semesterLastTaught={instructor.semesterLastTaught}
-                        times={null}
+                        times={instructor.sectionTimes
+                            ? {
+                                  "": instructor.sectionTimes
+                                      .split(",")
+                                      .map((t) => t.trim())
+                                      .filter(Boolean),
+                              }
+                            : null}
                         rating={instructor.rating}
                         difficulty={instructor.difficulty}
                         gpa={instructor.gpa}

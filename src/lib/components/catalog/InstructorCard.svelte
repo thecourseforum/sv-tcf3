@@ -44,12 +44,13 @@
 
             {#if timeEntries.length > 0}
                 <div
-                    class="mt-2 flex flex-wrap gap-x-3 gap-y-1"
+                    class="mt-2 flex flex-wrap gap-2"
                     aria-label="Section times"
                 >
                     {#each timeEntries as [_section, sectionTimes]}
                         {#each sectionTimes as time}
-                            <span class="text-xs text-[var(--fg-muted)]"
+                            <span
+                                class="rounded bg-[var(--bg-muted)] px-2 py-0.5 text-xs text-[var(--fg-muted)]"
                                 >{time}</span
                             >
                         {/each}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
-    import StatsCardTrio from "$lib/components/ratings/StatsCardTrio.svelte";
+    import StatsCard from "$lib/components/ratings/StatsCard.svelte";
     import RatingsPanel from "$lib/components/ratings/RatingsPanel.svelte";
     import GradeDistributionChart from "$lib/components/ratings/GradeDistributionChart.svelte";
     import ReviewCard from "$lib/components/reviews/ReviewCard.svelte";
@@ -88,7 +88,7 @@
             <div
                 class="flex flex-col gap-2 md:flex-row md:items-baseline md:gap-4"
             >
-                <h1 class="text-3xl font-normal text-[var(--fg)]">
+                <h1 class="text-3xl font-normal text-[var(--primary)]">
                     {data.course.mnemonic}
                     {data.course.number}
                 </h1>
@@ -134,23 +134,46 @@
 
 <!-- Content area -->
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-    <!-- Stats Summary (big numbers) -->
-    <section aria-label="Rating statistics">
-        <StatsCardTrio
-            rating={compositeRating}
-            difficulty={data.ratingAverages.difficulty}
-            gpa={data.grades?.averageGpa ?? null}
-        />
-    </section>
-
-    <!-- Stats Grid: Ratings (left) + Grade Distribution (right) — 2-col on lg -->
+    <!-- Stats Grid: Left (trio + ratings bars in ONE card) | Right (grades) — 2-col on lg -->
     <section
-        class="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"
-        aria-label="Detailed stats"
+        class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"
+        aria-label="Rating statistics"
     >
-        <!-- Left Column: Ratings Panel -->
-        {#if data.ratingAverages.instructor !== null}
-            <div>
+        <!-- Left Column: Single card with stat trio at top + rating bars below -->
+        <div
+            class="flex flex-col gap-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm"
+            role="region"
+            aria-label="Ratings breakdown"
+        >
+            <!-- Stat Trio Row -->
+            <div
+                class="grid grid-cols-3 gap-3"
+                role="group"
+                aria-label="Course statistics"
+            >
+                <StatsCard
+                    value={compositeRating}
+                    label="Rating"
+                    format="decimal1"
+                    colorScale="rating"
+                />
+                <StatsCard
+                    value={data.ratingAverages.difficulty}
+                    label="Difficulty"
+                    format="decimal1"
+                    colorScale="difficulty"
+                />
+                <StatsCard
+                    value={data.grades?.averageGpa ?? null}
+                    label="GPA"
+                    format="decimal2"
+                    colorScale="gpa"
+                />
+            </div>
+
+            <!-- Rating Bars (reuse RatingsPanel content inline, without its own card wrapper) -->
+            {#if data.ratingAverages.instructor !== null}
+                <hr class="border-t border-[var(--border)]" />
                 <RatingsPanel
                     instructor={data.ratingAverages.instructor}
                     enjoyability={data.ratingAverages.enjoyability}
@@ -161,9 +184,10 @@
                     amountGroup={data.ratingAverages.amountGroup}
                     amountHomework={data.ratingAverages.amountHomework}
                     totalHours={data.ratingAverages.totalHours}
+                    embedded
                 />
-            </div>
-        {/if}
+            {/if}
+        </div>
 
         <!-- Right Column: Grade Distribution -->
         {#if data.grades}

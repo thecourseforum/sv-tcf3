@@ -12,6 +12,7 @@
         amountGroup,
         amountHomework,
         totalHours,
+        embedded = false,
     }: {
         instructor: number | null;
         enjoyability: number | null;
@@ -22,6 +23,7 @@
         amountGroup: number | null;
         amountHomework: number | null;
         totalHours: number | null;
+        embedded?: boolean;
     } = $props();
 
     function ratingVariant(
@@ -48,7 +50,9 @@
 </script>
 
 <div
-    class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm flex flex-col gap-5"
+    class={embedded
+        ? "flex flex-col gap-5"
+        : "rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm flex flex-col gap-5"}
     role="region"
     aria-label="Ratings breakdown"
 >
