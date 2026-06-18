@@ -47,9 +47,13 @@
     );
 </script>
 
-<div class="flex flex-col gap-5" role="region" aria-label="Ratings breakdown">
+<div
+    class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm flex flex-col gap-5"
+    role="region"
+    aria-label="Ratings breakdown"
+>
     <!-- Core Ratings Section -->
-    <section class="flex flex-col gap-2.5" aria-label="Core ratings">
+    <section class="flex flex-col gap-4" aria-label="Core ratings">
         <h3
             class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
         >
@@ -81,8 +85,11 @@
         />
     </section>
 
+    <!-- Divider -->
+    <hr class="border-t border-[var(--border)]" />
+
     <!-- Workload Section -->
-    <section class="flex flex-col gap-2.5" aria-label="Workload">
+    <section class="flex flex-col gap-3" aria-label="Workload">
         <h3
             class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
         >
@@ -118,8 +125,11 @@
         />
     </section>
 
+    <!-- Divider -->
+    <hr class="border-t border-[var(--border)]" />
+
     <!-- Total Hours Section -->
-    <section class="flex flex-col gap-2.5" aria-label="Total hours per week">
+    <section class="flex flex-col gap-3" aria-label="Total hours per week">
         <h3
             class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
         >

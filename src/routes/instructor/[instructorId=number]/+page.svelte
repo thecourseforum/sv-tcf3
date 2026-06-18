@@ -146,15 +146,17 @@
         {#if subdeptEntries.length > 0}
             {#each subdeptEntries as group (group.subdepartmentName)}
                 <div class="mt-6">
-                    <h2 class="text-lg font-medium text-[var(--fg-muted)]">
+                    <h2
+                        class="border-b-2 border-[var(--primary)] pb-2 text-xl font-semibold text-[var(--fg)]"
+                    >
                         {group.subdepartmentName}
                     </h2>
-                    <ul class="mt-3 space-y-3">
+                    <ul class="mt-4 space-y-3">
                         {#each group.courses as course (course.courseId)}
                             <li>
                                 <a
                                     href={course.href}
-                                    class="block rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                                    class="block rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
                                 >
                                     <div
                                         class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"

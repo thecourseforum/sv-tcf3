@@ -42,10 +42,6 @@ describe("SectionCard", () => {
             times: null,
         });
 
-        // The clock icon + times container should not appear
-        const timesSpan = screen.container.querySelector(
-            '[class*="text-sm"][class*="fg-muted"] span',
-        );
         // There should be no time text anywhere aside from enrollment labels
         expect(screen.container.textContent?.includes("MoWeFr")).toBe(false);
     });
@@ -59,13 +55,13 @@ describe("SectionCard", () => {
     it("uses success color when section is not full", async () => {
         const screen = await render(SectionCard, defaultProps);
 
-        const enrollmentBar = screen.container.querySelector(
-            '[role="progressbar"][aria-label*="Enrollment"]',
-        );
-        expect(enrollmentBar).not.toBeNull();
-        const fill = enrollmentBar!.querySelector("div");
-        expect(fill).not.toBeNull();
-        expect(fill!.className).toContain("bg-[var(--success)]");
+        // SVG-based enrollment bar uses fill attribute
+        const svgs = screen.container.querySelectorAll("svg");
+        const enrollmentSvg = svgs[0]; // first SVG is enrollment
+        expect(enrollmentSvg).not.toBeNull();
+        const fillRect = enrollmentSvg!.querySelectorAll("rect")[1];
+        expect(fillRect).not.toBeNull();
+        expect(fillRect!.getAttribute("fill")).toBe("var(--success)");
     });
 
     it("uses danger color when section is full", async () => {
@@ -75,26 +71,25 @@ describe("SectionCard", () => {
             enrollmentLimit: 120,
         });
 
-        const enrollmentBar = screen.container.querySelector(
-            '[role="progressbar"][aria-label*="Enrollment"]',
-        );
-        expect(enrollmentBar).not.toBeNull();
-        const fill = enrollmentBar!.querySelector("div");
-        expect(fill).not.toBeNull();
-        expect(fill!.className).toContain("bg-[var(--danger)]");
+        const svgs = screen.container.querySelectorAll("svg");
+        const enrollmentSvg = svgs[0];
+        expect(enrollmentSvg).not.toBeNull();
+        const fillRect = enrollmentSvg!.querySelectorAll("rect")[1];
+        expect(fillRect).not.toBeNull();
+        expect(fillRect!.getAttribute("fill")).toBe("var(--danger)");
     });
 
     it("hides waitlist bar when waitlistLimit is 0", async () => {
         const screen = await render(SectionCard, defaultProps);
 
-        const waitlistBar = screen.container.querySelector(
-            '[role="progressbar"][aria-label*="Waitlist"]',
-        );
-        expect(waitlistBar).toBeNull();
+        // Only one SVG (enrollment) should exist; no waitlist SVG
+        const svgs = screen.container.querySelectorAll("svg");
+        expect(svgs.length).toBe(1);
+        expect(screen.container.textContent).not.toContain("Waitlist:");
     });
 
     it("shows waitlist bar when waitlistLimit > 0", async () => {
-        await render(SectionCard, {
+        const screen = await render(SectionCard, {
             ...defaultProps,
             enrollmentTaken: 150,
             enrollmentLimit: 150,
@@ -103,13 +98,10 @@ describe("SectionCard", () => {
         });
 
         await expect.element(page.getByText("15/30")).toBeInTheDocument();
-        await expect
-            .element(
-                page.getByRole("progressbar", {
-                    name: "Waitlist: 15 of 30",
-                }),
-            )
-            .toBeInTheDocument();
+        // Two SVGs: enrollment + waitlist
+        const svgs = screen.container.querySelectorAll("svg");
+        expect(svgs.length).toBe(2);
+        expect(screen.container.textContent).toContain("Waitlist:");
     });
 
     it("renders singular 'Unit' for units === 1", async () => {

@@ -75,7 +75,7 @@ describe("LegalPage", () => {
 
         const section = article!.querySelector("section");
         expect(section).not.toBeNull();
-        expect(section!.className).toContain("rounded-xl");
+        expect(section!.className).toContain("rounded-2xl");
         expect(section!.className).toContain("border");
         expect(section!.className).toContain("bg-[var(--bg-elevated)]");
     });

@@ -23,7 +23,7 @@
 </script>
 
 <article
-    class="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-center transition-shadow hover:shadow-md"
+    class="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-sm p-6 text-center transition-shadow hover:shadow-md"
 >
     <div
         class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--primary)] to-blue-700"

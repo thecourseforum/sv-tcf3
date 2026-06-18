@@ -12,7 +12,7 @@
 
 <a
     {href}
-    class="group flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-inherit no-underline transition-all duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="group flex items-center gap-3 rounded-lg px-4 py-3 text-inherit no-underline transition-colors duration-150 hover:bg-[var(--bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
 >
     <span class="flex-1 text-sm font-medium text-[var(--fg)]">{name}</span>
     <ArrowRight

@@ -127,7 +127,7 @@
 </script>
 
 <article
-    class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-4"
+    class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm p-6 mb-4 flex flex-col gap-4"
     aria-label="Review by {review.authorName}"
 >
     <!-- Header: semester, grade, average badge -->
@@ -164,14 +164,15 @@
 
     <!-- Category ratings grid: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
     {#if categories.length > 0}
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-y-2 gap-x-4 mb-4">
             {#each categories as cat}
-                <div class="flex flex-col items-center gap-0.5 text-sm">
-                    <span class="text-[var(--fg-muted)] text-xs"
+                <div class="flex items-baseline justify-between gap-2">
+                    <span
+                        class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
                         >{cat.label}</span
                     >
                     <span
-                        class="font-semibold {getRatingColorClass(
+                        class="text-sm font-semibold {getRatingColorClass(
                             cat.value,
                             cat.scale,
                         )}"
@@ -185,7 +186,7 @@
 
     <!-- Footer: votes + date + owned actions -->
     <footer
-        class="flex items-center justify-between pt-1 border-t border-[var(--border)]"
+        class="flex items-center justify-between pt-4 border-t border-[var(--border)]"
     >
         <VoteButtons
             reviewId={review.id}

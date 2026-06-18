@@ -75,33 +75,67 @@
     {/if}
 </svelte:head>
 
-<div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-    <!-- Breadcrumb -->
-    <Breadcrumb items={breadcrumbs} />
+<!-- Header with gradient background matching tcf2 -->
+<div
+    class="border-b border-[var(--border)] bg-gradient-to-br from-[var(--bg)] to-[var(--bg-muted)] py-8"
+>
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <Breadcrumb items={breadcrumbs} />
 
-    <!-- Header: Course as primary, instructor below -->
-    <header class="mt-6">
-        <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
-            {data.course.mnemonic}
-            {data.course.number}: {data.course.title}
-        </h1>
-        <div class="mt-2 flex flex-wrap items-center gap-3">
-            <a
-                href="/instructor/{data.instructor.id}"
-                class="text-lg font-medium text-[var(--primary)] hover:underline"
+        <!-- Title -->
+        <header class="mt-6">
+            <div
+                class="flex flex-col gap-2 md:flex-row md:items-baseline md:gap-4"
             >
-                {data.instructor.fullName}
-            </a>
-            <span
-                class="inline-flex items-center rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-xs font-medium text-[var(--fg-muted)]"
-            >
-                Last taught: {data.semesterLastTaught}
-            </span>
+                <h1 class="text-3xl font-normal text-[var(--fg)]">
+                    {data.course.mnemonic}
+                    {data.course.number}
+                </h1>
+                <span class="text-xl text-[var(--fg-muted)]"
+                    >{data.course.title}</span
+                >
+            </div>
+        </header>
+
+        <!-- Instructor Row -->
+        <div
+            class="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+        >
+            <div class="flex items-center gap-4">
+                <a
+                    href="/instructor/{data.instructor.id}"
+                    class="flex items-center gap-2 text-lg font-medium text-[var(--primary)] no-underline hover:underline"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        class="h-5 w-5"
+                    >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                        ></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    {data.instructor.fullName}
+                </a>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <span
+                    class="inline-flex items-center rounded-full bg-[var(--primary)] px-3 py-1 text-sm font-medium text-white"
+                >
+                    Last taught: {data.semesterLastTaught}
+                </span>
+            </div>
         </div>
-    </header>
+    </div>
+</div>
 
-    <!-- Stats Overview -->
-    <section class="mt-8" aria-label="Rating statistics">
+<!-- Content area -->
+<div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Stats Summary (big numbers) -->
+    <section aria-label="Rating statistics">
         <StatsCardTrio
             rating={compositeRating}
             difficulty={data.ratingAverages.difficulty}
@@ -109,88 +143,105 @@
         />
     </section>
 
-    <!-- Ratings Panel -->
-    {#if data.ratingAverages.instructor !== null}
-        <section class="mt-8" aria-label="Detailed ratings breakdown">
-            <h2 class="mb-4 text-lg font-semibold text-[var(--fg)]">
-                Rating Breakdown
-            </h2>
-            <RatingsPanel
-                instructor={data.ratingAverages.instructor}
-                enjoyability={data.ratingAverages.enjoyability}
-                difficulty={data.ratingAverages.difficulty}
-                recommendability={data.ratingAverages.recommendability}
-                amountReading={data.ratingAverages.amountReading}
-                amountWriting={data.ratingAverages.amountWriting}
-                amountGroup={data.ratingAverages.amountGroup}
-                amountHomework={data.ratingAverages.amountHomework}
-                totalHours={data.ratingAverages.totalHours}
-            />
-        </section>
-    {/if}
+    <!-- Stats Grid: Ratings (left) + Grade Distribution (right) — 2-col on lg -->
+    <section
+        class="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"
+        aria-label="Detailed stats"
+    >
+        <!-- Left Column: Ratings Panel -->
+        {#if data.ratingAverages.instructor !== null}
+            <div>
+                <RatingsPanel
+                    instructor={data.ratingAverages.instructor}
+                    enjoyability={data.ratingAverages.enjoyability}
+                    difficulty={data.ratingAverages.difficulty}
+                    recommendability={data.ratingAverages.recommendability}
+                    amountReading={data.ratingAverages.amountReading}
+                    amountWriting={data.ratingAverages.amountWriting}
+                    amountGroup={data.ratingAverages.amountGroup}
+                    amountHomework={data.ratingAverages.amountHomework}
+                    totalHours={data.ratingAverages.totalHours}
+                />
+            </div>
+        {/if}
 
-    <!-- Grade Distribution -->
-    {#if data.grades}
-        <section class="mt-8" aria-label="Grade distribution">
-            <h2 class="mb-4 text-lg font-semibold text-[var(--fg)]">
-                Grade Distribution
-            </h2>
-            <GradeDistributionChart
-                grades={data.grades.grades}
-                averageGpa={data.grades.averageGpa}
-                totalEnrolled={data.grades.totalEnrolled}
-                initialView="pie"
-            />
-        </section>
-    {/if}
+        <!-- Right Column: Grade Distribution -->
+        {#if data.grades}
+            <div>
+                <GradeDistributionChart
+                    grades={data.grades.grades}
+                    averageGpa={data.grades.averageGpa}
+                    totalEnrolled={data.grades.totalEnrolled}
+                    initialView="pie"
+                />
+            </div>
+        {/if}
+    </section>
 
-    <!-- Sections Panel -->
+    <!-- Sections Panel (full-width row below stats, matching tcf2 sections-panel) -->
     {#if data.isCurrentSemester && data.sections.length > 0}
-        <section class="mt-8" aria-label="Current sections">
-            <div class="flex items-center gap-2">
-                <h2 class="text-lg font-semibold text-[var(--fg)]">Sections</h2>
+        <section
+            class="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
+            aria-label="Current sections"
+        >
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-xl font-semibold text-[var(--fg)]">Sections</h2>
                 <span
-                    class="inline-flex items-center rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-xs font-medium text-[var(--fg-muted)]"
+                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--primary)] px-2 text-sm font-bold text-white"
                 >
                     {data.sections.length}
                 </span>
             </div>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div class="max-h-[clamp(18rem,52vh,30rem)] overflow-y-auto pr-2">
                 {#if lectureSections.length > 0}
-                    {#each lectureSections as section (section.number)}
-                        <SectionCard
-                            number={section.number}
-                            type={section.type}
-                            units={section.units
-                                ? parseFloat(section.units)
-                                : null}
-                            times={section.times}
-                            enrollmentTaken={section.enrollmentTaken}
-                            enrollmentLimit={section.enrollmentLimit}
-                            waitlistTaken={section.waitlistTaken}
-                            waitlistLimit={section.waitlistLimit}
-                            semCode={data.semCode}
-                            href={buildSisHref(section.number)}
-                        />
-                    {/each}
+                    <div>
+                        <h3
+                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                        >
+                            Lecture ({lectureSections.length})
+                        </h3>
+                        {#each lectureSections as section (section.number)}
+                            <SectionCard
+                                number={section.number}
+                                type={section.type}
+                                units={section.units
+                                    ? parseFloat(section.units)
+                                    : null}
+                                times={section.times}
+                                enrollmentTaken={section.enrollmentTaken}
+                                enrollmentLimit={section.enrollmentLimit}
+                                waitlistTaken={section.waitlistTaken}
+                                waitlistLimit={section.waitlistLimit}
+                                semCode={data.semCode}
+                                href={buildSisHref(section.number)}
+                            />
+                        {/each}
+                    </div>
                 {/if}
                 {#if otherSections.length > 0}
-                    {#each otherSections as section (section.number)}
-                        <SectionCard
-                            number={section.number}
-                            type={section.type}
-                            units={section.units
-                                ? parseFloat(section.units)
-                                : null}
-                            times={section.times}
-                            enrollmentTaken={section.enrollmentTaken}
-                            enrollmentLimit={section.enrollmentLimit}
-                            waitlistTaken={section.waitlistTaken}
-                            waitlistLimit={section.waitlistLimit}
-                            semCode={data.semCode}
-                            href={buildSisHref(section.number)}
-                        />
-                    {/each}
+                    <div class={lectureSections.length > 0 ? "mt-4" : ""}>
+                        <h3
+                            class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
+                        >
+                            Other Sections ({otherSections.length})
+                        </h3>
+                        {#each otherSections as section (section.number)}
+                            <SectionCard
+                                number={section.number}
+                                type={section.type}
+                                units={section.units
+                                    ? parseFloat(section.units)
+                                    : null}
+                                times={section.times}
+                                enrollmentTaken={section.enrollmentTaken}
+                                enrollmentLimit={section.enrollmentLimit}
+                                waitlistTaken={section.waitlistTaken}
+                                waitlistLimit={section.waitlistLimit}
+                                semCode={data.semCode}
+                                href={buildSisHref(section.number)}
+                            />
+                        {/each}
+                    </div>
                 {/if}
             </div>
         </section>
@@ -200,13 +251,14 @@
     {#if data.reviewSummary}
         <section class="mt-8" aria-label="Review summary">
             <div
-                class="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+                class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
             >
-                <div class="flex items-center justify-between">
-                    <span class="text-sm font-semibold text-[var(--fg)]"
+                <div class="mb-3 flex items-center justify-between">
+                    <span
+                        class="text-sm font-semibold uppercase tracking-wide text-[var(--primary)]"
                         >Review Summary</span
                     >
-                    <span class="text-xs text-[var(--fg-muted)]">
+                    <span class="text-sm text-[var(--fg-muted)]">
                         Updated {new Date(
                             data.reviewSummary.updatedAt,
                         ).toLocaleDateString("en-US", {
@@ -216,7 +268,7 @@
                         })}
                     </span>
                 </div>
-                <p class="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+                <p class="m-0 text-base leading-relaxed text-[var(--fg)]">
                     {data.reviewSummary.summaryText}
                 </p>
             </div>
@@ -225,16 +277,18 @@
 
     <!-- Reviews Section -->
     <section class="mt-8" aria-label="Reviews" id="reviews">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <h2 class="text-lg font-semibold text-[var(--fg)]">
-                    {data.reviewCount}
-                    {data.reviewCount === 1 ? "Review" : "Reviews"}
-                </h2>
+        <div
+            class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+        >
+            <h2 class="text-xl font-semibold text-[var(--fg)]">
+                {data.reviewCount}
+                {data.reviewCount === 1 ? "Review" : "Reviews"}
+            </h2>
+            <div class="flex flex-nowrap items-center gap-3">
                 <a
                     href="/reviews/new?course={data.course.id}&instructor={data
                         .instructor.id}"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
                 >
                     <svg
                         viewBox="0 0 24 24"
@@ -248,35 +302,35 @@
                     </svg>
                     Add Review
                 </a>
-            </div>
 
-            <!-- Sort Control (hidden when no reviews) -->
-            {#if data.reviews.length > 0}
-                <nav aria-label="Sort reviews" class="flex items-center gap-2">
-                    <span class="text-sm text-[var(--fg-muted)]">Sort by:</span>
-                    <div class="flex gap-1">
+                <!-- Sort Control (hidden when no reviews) -->
+                {#if data.reviews.length > 0}
+                    <select
+                        class="w-44 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--fg)]"
+                        aria-label="Sort reviews"
+                        onchange={(e) => {
+                            const target = e.currentTarget;
+                            if (target.value) {
+                                window.location.href = `?sort=${target.value}#reviews`;
+                            }
+                        }}
+                    >
                         {#each sortOptions as option (option.value)}
-                            <a
-                                href="?sort={option.value}#reviews"
-                                class="rounded-full px-3 py-1 text-sm transition-colors {data.sort ===
-                                option.value
-                                    ? 'bg-[var(--primary)] text-white font-medium'
-                                    : 'bg-[var(--bg-muted)] text-[var(--fg-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--fg)]'}"
-                                aria-current={data.sort === option.value
-                                    ? "true"
-                                    : undefined}
+                            <option
+                                value={option.value}
+                                selected={data.sort === option.value}
                             >
                                 {option.label}
-                            </a>
+                            </option>
                         {/each}
-                    </div>
-                </nav>
-            {/if}
+                    </select>
+                {/if}
+            </div>
         </div>
 
         <!-- Review List -->
         {#if data.reviews.length > 0}
-            <div class="mt-4 flex flex-col gap-4">
+            <div class="flex flex-col gap-4">
                 {#each data.reviews as review (review.id)}
                     <ReviewCard {review} />
                 {/each}
@@ -296,7 +350,7 @@
             {/if}
         {:else}
             <div
-                class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
+                class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
             >
                 <svg
                     class="mx-auto h-10 w-10 text-[var(--fg-subtle)]"

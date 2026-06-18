@@ -64,7 +64,7 @@ describe("StatsCardTrio", () => {
         });
 
         // The outer container should have grid classes
-        const grid = screen.container.querySelector(".grid.grid-cols-1");
+        const grid = screen.container.querySelector(".grid.grid-cols-3");
         expect(grid).not.toBeNull();
 
         // Should contain exactly 3 child StatsCard groups

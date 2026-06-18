@@ -18,7 +18,7 @@
 </script>
 
 <div
-    class="flex flex-col items-center justify-center py-16 px-6 text-center"
+    class="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] px-6 py-16 text-center"
     role="status"
 >
     {#if icon}

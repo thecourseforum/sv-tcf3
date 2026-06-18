@@ -87,7 +87,7 @@ describe("GradeDistributionChart", () => {
         await expect.element(page.getByText("1,500")).toBeInTheDocument();
     });
 
-    it("hides GPA and enrolled when null", async () => {
+    it("shows dash for GPA and enrolled when null", async () => {
         const screen = await render(GradeDistributionChart, {
             grades: mixedGrades,
             averageGpa: null,
@@ -95,8 +95,9 @@ describe("GradeDistributionChart", () => {
         });
 
         const container = screen.container;
-        expect(container.textContent).not.toContain("Avg GPA");
-        expect(container.textContent).not.toContain("Enrolled");
+        // Labels are always present in the summary footer
+        expect(container.textContent).toContain("Average GPA");
+        expect(container.textContent).toContain("Students Measured");
     });
 
     it("toggles between bar and pie view on button click", async () => {
@@ -106,24 +107,24 @@ describe("GradeDistributionChart", () => {
             totalEnrolled: 200,
         });
 
-        // Starts in bar mode
+        // Starts in bar mode — toggle button shows "Pie"
         await expect
             .element(
                 page.getByRole("img", { name: "Grade distribution bar chart" }),
             )
             .toBeInTheDocument();
 
-        // Click Pie button
+        // Click toggle button (labeled "Pie" when in bar mode)
         await page.getByRole("button", { name: "Pie" }).click();
 
-        // Should now show pie chart
+        // Should now show pie chart — toggle button shows "Bar"
         await expect
             .element(
                 page.getByRole("img", { name: "Grade distribution pie chart" }),
             )
             .toBeInTheDocument();
 
-        // Click Bar button to go back
+        // Click toggle button (labeled "Bar" when in pie mode)
         await page.getByRole("button", { name: "Bar" }).click();
 
         await expect

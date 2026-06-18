@@ -49,7 +49,7 @@
 </script>
 
 {#if !dismissed}
-    <div role="alert" class="flex gap-3 p-4 rounded {styles.container}">
+    <div role="alert" class="flex gap-3 p-4 rounded-lg {styles.container}">
         <div class="shrink-0 {styles.icon}">
             <Icon name={styles.iconName} size={20} />
         </div>

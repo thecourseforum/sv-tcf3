@@ -44,7 +44,7 @@
     <div
         role="tablist"
         aria-label="Search results"
-        class="flex gap-1 border-b border-[var(--border)] overflow-x-auto"
+        class="flex flex-nowrap gap-2 overflow-x-auto mb-6"
     >
         {#each tabs as tab, i (tab.id)}
             <button
@@ -53,30 +53,21 @@
                 aria-selected={tab.id === activeTab}
                 aria-controls="tabpanel-{tab.id}"
                 tabindex={tab.id === activeTab ? 0 : -1}
-                class="relative flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150
+                class="inline-flex shrink-0 items-center gap-2 rounded-lg border bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium whitespace-nowrap transition-[color,border-color,background-color] duration-150
                     {tab.id === activeTab
-                    ? 'text-[var(--primary)] dark:text-blue-400'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)]'}
-                    rounded-t focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    ? 'border-[var(--primary)] text-[var(--primary)] bg-blue-50 dark:bg-blue-900/10'
+                    : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--fg-subtle)]'}
+                    cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
                 onclick={() => handleClick(tab.id)}
                 onkeydown={(e) => handleKeydown(e, i)}
             >
                 <span>{tab.label}</span>
                 <span
-                    class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-medium rounded-full
-                        {tab.id === activeTab
-                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
-                        : 'bg-[var(--bg-muted)] text-[var(--fg-muted)] dark:bg-stone-700 dark:text-stone-400'}"
+                    class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 text-xs font-semibold rounded-full bg-[var(--bg-muted)] text-[var(--fg)]"
                     aria-label="{tab.count} results"
                 >
                     {tab.count.toLocaleString()}
                 </span>
-                {#if tab.id === activeTab}
-                    <span
-                        class="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)] dark:bg-blue-400 rounded-full"
-                        aria-hidden="true"
-                    ></span>
-                {/if}
             </button>
         {/each}
     </div>

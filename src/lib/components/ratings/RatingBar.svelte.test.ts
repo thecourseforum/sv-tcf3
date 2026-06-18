@@ -123,7 +123,7 @@ describe("RatingBar", () => {
             compact: true,
         });
 
-        const labelEl = screen.container.querySelector(".text-xs.w-20");
+        const labelEl = screen.container.querySelector(".text-xs.w-\\[88px\\]");
         expect(labelEl).not.toBeNull();
         expect(labelEl!.textContent?.trim()).toBe("Workload");
     });
@@ -136,7 +136,9 @@ describe("RatingBar", () => {
             colorVariant: "success",
         });
 
-        const labelEl = screen.container.querySelector(".text-sm.w-28");
+        const labelEl = screen.container.querySelector(
+            ".text-sm.w-\\[100px\\]",
+        );
         expect(labelEl).not.toBeNull();
         expect(labelEl!.textContent?.trim()).toBe("Instructor");
     });

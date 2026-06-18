@@ -59,8 +59,7 @@ describe("DepartmentCard", () => {
 
         const link = screen.container.querySelector("a");
         expect(link).not.toBeNull();
-        expect(link!.className).toContain("rounded-xl");
-        expect(link!.className).toContain("border");
+        expect(link!.className).toContain("rounded-lg");
         expect(link!.className).toContain("no-underline");
     });
 });

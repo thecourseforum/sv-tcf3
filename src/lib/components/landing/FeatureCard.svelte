@@ -28,18 +28,18 @@
 
 <a
     {href}
-    class="group relative flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-all duration-150 hover:border-[var(--fg-subtle)] hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+    class="group relative flex flex-col items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-10 text-center no-underline transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--fg-subtle)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
     aria-label={title}
 >
     <div
-        class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-[var(--primary)] transition-colors group-hover:bg-[var(--primary)] group-hover:text-white"
+        class="mb-3 flex h-16 w-16 items-center justify-center rounded-xl bg-[color:var(--color-primary-100)] text-[var(--primary)] dark:bg-[rgba(59,130,246,0.2)]"
     >
-        <Icon name={iconName} size="md" ariaHidden={true} />
+        <Icon name={iconName} size="lg" ariaHidden={true} />
     </div>
 
-    <h3 class="text-base font-semibold text-[var(--fg)]">{title}</h3>
+    <h3 class="text-xl font-semibold text-[var(--fg)]">{title}</h3>
 
-    <p class="text-sm text-[var(--fg-muted)]">{description}</p>
+    <p class="text-sm leading-relaxed text-[var(--fg-muted)]">{description}</p>
 
     {#if requiresAuth}
         <span

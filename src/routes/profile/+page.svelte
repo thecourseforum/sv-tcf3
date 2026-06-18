@@ -27,7 +27,7 @@
 
     <div class="flex justify-center">
         <div
-            class="w-full max-w-md bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-hidden"
+            class="w-full max-w-md bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden"
         >
             <!-- Banner (graceful placeholder for UVA library image) -->
             <div

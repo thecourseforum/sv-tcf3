@@ -39,21 +39,21 @@
 </script>
 
 <div
-    class="flex items-center gap-3 {compact ? 'gap-2' : 'gap-3'}"
+    class="flex items-center {compact ? 'gap-2' : 'gap-3'}"
     role="group"
     aria-label="{label} rating"
 >
     <span
         class="shrink-0 text-[var(--fg-muted)] {compact
-            ? 'text-xs w-20'
-            : 'text-sm w-28'} truncate"
+            ? 'text-xs w-[88px]'
+            : 'text-sm w-[100px]'} truncate"
     >
         {label}
     </span>
 
     {#if showBar}
         <div
-            class="relative flex-1 h-1.5 rounded-full bg-[var(--bg-muted)]"
+            class="relative flex-1 h-2 rounded-full bg-[var(--bg-muted)]"
             role="progressbar"
             aria-valuenow={value ?? undefined}
             aria-valuemin={0}
@@ -72,9 +72,9 @@
     {/if}
 
     <span
-        class="shrink-0 font-medium tabular-nums {compact
-            ? 'text-xs'
-            : 'text-sm'} {textColorClass}"
+        class="shrink-0 tabular-nums text-right {compact
+            ? 'text-sm font-bold w-10'
+            : 'text-lg font-bold w-10'} {textColorClass}"
     >
         {#if value !== null}
             {value.toFixed(1)}

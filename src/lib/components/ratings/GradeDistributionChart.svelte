@@ -95,67 +95,52 @@
 </script>
 
 <div
-    class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+    class="flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
 >
-    <!-- Header -->
+    <!-- Header: title + toggle button (matches tcf2 grades-panel__header) -->
     <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-[var(--fg)]">
+        <h2 class="text-xl font-semibold text-[var(--fg)]">
             Grade Distribution
-        </h3>
-        <div class="flex items-center gap-2">
+        </h2>
+        <div>
             <button
                 type="button"
-                class="rounded px-2 py-1 text-xs font-medium transition-colors {viewMode ===
-                'bar'
-                    ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"
-                onclick={() => (viewModeOverride = "bar")}
-                aria-pressed={viewMode === "bar"}
+                class="rounded-lg border border-[var(--border)] px-3 py-1 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                onclick={() =>
+                    (viewModeOverride = viewMode === "pie" ? "bar" : "pie")}
             >
-                Bar
-            </button>
-            <button
-                type="button"
-                class="rounded px-2 py-1 text-xs font-medium transition-colors {viewMode ===
-                'pie'
-                    ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"
-                onclick={() => (viewModeOverride = "pie")}
-                aria-pressed={viewMode === "pie"}
-            >
-                Pie
+                {viewMode === "pie" ? "Bar" : "Pie"}
             </button>
         </div>
     </div>
 
-    <!-- Summary row -->
-    <div class="mb-4 flex items-center gap-4 text-sm">
-        {#if averageGpa !== null}
-            <span class="text-[var(--fg-muted)]">
-                Avg GPA: <span class="font-semibold {gpaColorClass}"
-                    >{averageGpa.toFixed(2)}</span
-                >
-            </span>
-        {/if}
-        {#if totalEnrolled !== null}
-            <span class="text-[var(--fg-muted)]">
-                Enrolled: <span class="font-semibold text-[var(--fg)]"
-                    >{totalEnrolled.toLocaleString()}</span
-                >
-            </span>
-        {/if}
-    </div>
-
+    <!-- Chart container (flex-1 to fill available height, min 280px like tcf2) -->
     {#if isEmpty}
-        <div class="flex h-40 items-center justify-center">
-            <p class="text-sm text-[var(--fg-subtle)]">
+        <div
+            class="flex flex-1 flex-col items-center justify-center"
+            style="min-height: 200px;"
+        >
+            <svg
+                class="mb-2 h-12 w-12 opacity-50 text-[var(--fg-muted)]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M8 15h8"></path>
+                <path d="M9 9h.01"></path>
+                <path d="M15 9h.01"></path>
+            </svg>
+            <p class="text-sm text-[var(--fg-muted)]">
                 No grade data available
             </p>
         </div>
     {:else if viewMode === "bar"}
         <!-- Bar chart -->
         <div
-            class="space-y-2"
+            class="flex-1 space-y-2"
+            style="min-height: 280px;"
             role="img"
             aria-label="Grade distribution bar chart"
         >
@@ -166,7 +151,7 @@
                         >{entry.label}</span
                     >
                     <div
-                        class="flex-1 h-5 rounded bg-[var(--bg-muted)] overflow-hidden"
+                        class="h-5 flex-1 overflow-hidden rounded bg-[var(--bg-muted)]"
                     >
                         <div
                             class="h-full rounded transition-all duration-300"
@@ -184,11 +169,12 @@
     {:else}
         <!-- Pie chart -->
         <div
-            class="flex flex-col items-center gap-4 sm:flex-row sm:items-start"
+            class="flex flex-1 flex-col items-center justify-center gap-4 sm:flex-row sm:items-start"
+            style="min-height: 280px;"
         >
             <svg
                 viewBox="0 0 100 100"
-                class="h-40 w-40 shrink-0"
+                class="h-44 w-44 shrink-0"
                 role="img"
                 aria-label="Grade distribution pie chart"
             >
@@ -223,4 +209,34 @@
             </div>
         </div>
     {/if}
+
+    <!-- Summary footer (matches tcf2 grades-panel__summary: 2-col grid with border-top) -->
+    <div
+        class="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-4"
+    >
+        <div class="flex flex-col gap-1">
+            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+                >Average GPA</span
+            >
+            <span class="text-xl font-semibold {gpaColorClass}">
+                {#if averageGpa !== null}
+                    {averageGpa.toFixed(2)}
+                {:else}
+                    &mdash;
+                {/if}
+            </span>
+        </div>
+        <div class="flex flex-col gap-1">
+            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
+                >Students Measured</span
+            >
+            <span class="text-xl font-semibold text-[var(--fg)]">
+                {#if totalEnrolled !== null}
+                    {totalEnrolled.toLocaleString()}
+                {:else}
+                    &mdash;
+                {/if}
+            </span>
+        </div>
+    </div>
 </div>

@@ -101,7 +101,7 @@ describe("FeatureCard", () => {
         });
 
         // Icon container should exist with expected sizing classes
-        const iconContainer = screen.container.querySelector(".h-10.w-10");
+        const iconContainer = screen.container.querySelector(".h-16.w-16");
         expect(iconContainer).not.toBeNull();
     });
 });

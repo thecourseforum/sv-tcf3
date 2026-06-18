@@ -63,15 +63,15 @@
 </script>
 
 <div
-    class="w-full max-w-md bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl overflow-hidden"
+    class="w-full max-w-md bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden"
 >
     <!-- Banner -->
     <div
-        class="h-24 bg-gradient-to-r from-blue-500 to-blue-600 dark:from-blue-800 dark:to-blue-900"
+        class="h-40 bg-gradient-to-br from-[var(--primary)] to-blue-700 dark:from-blue-800 dark:to-blue-900"
     ></div>
 
     <!-- Profile avatar area -->
-    <div class="px-6 -mt-8">
+    <div class="px-8 -mt-8">
         <div
             class="h-16 w-16 rounded-full bg-[var(--bg-muted)] border-4 border-[var(--bg-elevated)] flex items-center justify-center text-lg font-semibold text-[var(--fg-muted)]"
             aria-hidden="true"
@@ -84,7 +84,7 @@
     </div>
 
     <!-- Form -->
-    <form class="px-6 pt-4 pb-6 space-y-4" onsubmit={handleSubmit}>
+    <form class="px-8 pt-4 pb-8 space-y-4" onsubmit={handleSubmit}>
         <div>
             <label
                 for="profile-first-name"

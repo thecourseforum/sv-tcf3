@@ -95,7 +95,7 @@
     <!-- Delete confirmation overlay -->
     {#if confirmingDelete}
         <div
-            class="absolute inset-0 bg-[var(--bg-elevated)]/95 backdrop-blur-sm rounded-xl flex items-center justify-center p-5"
+            class="absolute inset-0 bg-[var(--bg-elevated)]/95 backdrop-blur-sm rounded-2xl flex items-center justify-center p-5"
             role="alertdialog"
             aria-label="Confirm review deletion"
         >
