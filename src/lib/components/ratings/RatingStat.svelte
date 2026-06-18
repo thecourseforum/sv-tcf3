@@ -23,15 +23,23 @@
               : value.toFixed(1),
     );
 
-    let colorClass = $derived(getRatingColorClass(value, colorScale));
-
-    // tcf2 .rating-stat__value = text-xl/bold in cards (text-lg when compact);
-    // .rating-stat__label = text-xs (never sub-12px).
-    let valueSizeClass = $derived(
-        size === "sm" ? "text-lg font-bold" : "text-xl font-bold",
+    // tcf2 .rating-stat__value is fg/colored when present, but the EMPTY state
+    // (—) is --muted (--fg-muted), not --fg-subtle.
+    let colorClass = $derived(
+        value === null
+            ? "text-[var(--fg-muted)]"
+            : getRatingColorClass(value, colorScale),
     );
 
-    let labelSizeClass = $derived("text-xs uppercase tracking-wide");
+    // tcf2: standalone .rating-stat__value is semibold (text-xl); inside a course/
+    // instructor card it's overridden to bold (text-xl). size="sm" == card context.
+    let valueSizeClass = $derived(
+        size === "sm" ? "text-xl font-bold" : "text-xl font-semibold",
+    );
+
+    let labelSizeClass = $derived(
+        "text-xs font-medium uppercase tracking-wide",
+    );
 </script>
 
 <div

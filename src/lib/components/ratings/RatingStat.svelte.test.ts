@@ -80,9 +80,9 @@ describe("RatingStat", () => {
             size: "sm",
         });
 
-        // tcf2 .rating-stat__value is text-lg when compact (never text-base);
-        // label stays text-xs (12px), not sub-12px.
-        const valueEl = screen.container.querySelector(".text-lg");
+        // tcf2 .course-card__ratings .rating-stat__value is text-xl/bold (the
+        // card context); label stays text-xs (12px), not sub-12px.
+        const valueEl = screen.container.querySelector(".text-xl");
         expect(valueEl).not.toBeNull();
         const labelEl = screen.container.querySelector(".text-xs");
         expect(labelEl).not.toBeNull();
