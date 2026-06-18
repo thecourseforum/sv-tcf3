@@ -1,0 +1,173 @@
+/**
+ * JWT verification via aws-jwt-verify.
+ *
+ * Uses CognitoJwtVerifier for real AWS (prod/staging).
+ * Uses JwtRsaVerifier with custom issuer/jwksUri/fetcher for cognito-local (dev),
+ * since cognito-local issues tokens with issuer=http://0.0.0.0:9229/<poolId>
+ * and the default aws-jwt-verify fetcher only supports HTTPS.
+ */
+import { CognitoJwtVerifier, JwtRsaVerifier } from "aws-jwt-verify";
+import { SimpleJwksCache } from "aws-jwt-verify/jwk";
+import type {
+    CognitoIdTokenPayload,
+    CognitoAccessTokenPayload,
+    JwtPayload,
+} from "aws-jwt-verify/jwt-model";
+import type { JsonFetcher } from "aws-jwt-verify/https";
+import type { Json } from "aws-jwt-verify/safe-json-parse";
+import { getAuthConfig } from "./config.js";
+
+// Re-export payload types for consumers
+export type { CognitoIdTokenPayload, CognitoAccessTokenPayload };
+
+// ---------------------------------------------------------------------------
+// HTTP fetcher for cognito-local (which uses http://, not https://)
+// ---------------------------------------------------------------------------
+
+class HttpJsonFetcher implements JsonFetcher {
+    async fetch<ResultType extends Json>(uri: string): Promise<ResultType> {
+        const res = await fetch(uri);
+        if (!res.ok) {
+            throw new Error(
+                `Failed to fetch ${uri}: ${res.status} ${res.statusText}`,
+            );
+        }
+        return (await res.json()) as ResultType;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Verifier factories (lazy singletons)
+// ---------------------------------------------------------------------------
+
+interface Verifier {
+    verify(token: string): Promise<JwtPayload>;
+}
+
+let _idVerifier: Verifier | null = null;
+let _accessVerifier: Verifier | null = null;
+
+function getIdVerifier(): Verifier {
+    if (!_idVerifier) {
+        const config = getAuthConfig();
+
+        if (config.endpoint) {
+            // cognito-local: custom issuer + JWKS URI.
+            // cognito-local uses 0.0.0.0 as issuer in its tokens regardless of
+            // how you connect to it, so accept both localhost and 0.0.0.0 variants.
+            const endpointUrl = new URL(config.endpoint);
+            const issuers = [
+                `${config.endpoint}/${config.userPoolId}`,
+                ...(endpointUrl.hostname === "localhost"
+                    ? [
+                          `http://0.0.0.0:${endpointUrl.port}/${config.userPoolId}`,
+                      ]
+                    : endpointUrl.hostname === "0.0.0.0"
+                      ? [
+                            `http://localhost:${endpointUrl.port}/${config.userPoolId}`,
+                        ]
+                      : []),
+            ];
+            const jwksUri = `${config.endpoint}/${config.userPoolId}/.well-known/jwks.json`;
+
+            // Custom JWKS cache with HTTP fetcher (aws-jwt-verify defaults to HTTPS only)
+            const jwksCache = new SimpleJwksCache({
+                fetcher: new HttpJsonFetcher(),
+            });
+
+            _idVerifier = JwtRsaVerifier.create(
+                issuers.map((issuer) => ({
+                    issuer,
+                    jwksUri,
+                    audience: config.clientId,
+                })),
+                { jwksCache },
+            );
+        } else {
+            // Real AWS Cognito
+            _idVerifier = CognitoJwtVerifier.create({
+                userPoolId: config.userPoolId,
+                clientId: config.clientId,
+                tokenUse: "id",
+            });
+        }
+    }
+    return _idVerifier;
+}
+
+function getAccessVerifier(): Verifier {
+    if (!_accessVerifier) {
+        const config = getAuthConfig();
+
+        if (config.endpoint) {
+            // cognito-local: custom issuer + JWKS URI.
+            const endpointUrl = new URL(config.endpoint);
+            const issuers = [
+                `${config.endpoint}/${config.userPoolId}`,
+                ...(endpointUrl.hostname === "localhost"
+                    ? [
+                          `http://0.0.0.0:${endpointUrl.port}/${config.userPoolId}`,
+                      ]
+                    : endpointUrl.hostname === "0.0.0.0"
+                      ? [
+                            `http://localhost:${endpointUrl.port}/${config.userPoolId}`,
+                        ]
+                      : []),
+            ];
+            const jwksUri = `${config.endpoint}/${config.userPoolId}/.well-known/jwks.json`;
+
+            const jwksCache = new SimpleJwksCache({
+                fetcher: new HttpJsonFetcher(),
+            });
+
+            _accessVerifier = JwtRsaVerifier.create(
+                issuers.map((issuer) => ({
+                    issuer,
+                    jwksUri,
+                    audience: null as unknown as string, // access tokens don't have aud
+                })),
+                { jwksCache },
+            );
+        } else {
+            // Real AWS Cognito
+            _accessVerifier = CognitoJwtVerifier.create({
+                userPoolId: config.userPoolId,
+                clientId: config.clientId,
+                tokenUse: "access",
+            });
+        }
+    }
+    return _accessVerifier;
+}
+
+// ---------------------------------------------------------------------------
+// Public verification functions
+// ---------------------------------------------------------------------------
+
+/**
+ * Verify a Cognito ID token. Returns decoded claims or null if invalid/expired.
+ */
+export async function verifyIdToken(
+    token: string,
+): Promise<CognitoIdTokenPayload | null> {
+    try {
+        const payload = await getIdVerifier().verify(token);
+        return payload as unknown as CognitoIdTokenPayload;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Verify a Cognito access token. Returns decoded claims or null if invalid/expired.
+ */
+export async function verifyAccessToken(
+    token: string,
+): Promise<CognitoAccessTokenPayload | null> {
+    try {
+        const payload = await getAccessVerifier().verify(token);
+        return payload as unknown as CognitoAccessTokenPayload;
+    } catch {
+        return null;
+    }
+}
