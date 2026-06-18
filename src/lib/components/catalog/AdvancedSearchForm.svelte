@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import ComboDropdown from "$lib/components/ui/ComboDropdown.svelte";
 
     export interface AdvancedSearchValues {
@@ -32,7 +33,7 @@
         hasAdvancedParams?: boolean;
     } = $props();
 
-    let advancedOpen = $state(hasAdvancedParams);
+    let advancedOpen = $state(untrack(() => hasAdvancedParams));
 
     function toChoices(
         pairs: Array<[string, string]>,
@@ -47,12 +48,12 @@
     const disciplineOpts = $derived(toChoices(disciplineChoices));
     const daysOpts = $derived(toChoices(daysChoices));
 
-    let selectedSemester = $state(values.semester ?? "");
-    let selectedSchool = $state(values.school ?? "");
-    let selectedSubject = $state(values.subject ?? "");
-    let selectedSort = $state(values.sort ?? "");
-    let selectedDiscipline = $state(values.discipline ?? "");
-    let selectedDays = $state(values.days ?? "");
+    let selectedSemester = $state(untrack(() => values.semester ?? ""));
+    let selectedSchool = $state(untrack(() => values.school ?? ""));
+    let selectedSubject = $state(untrack(() => values.subject ?? ""));
+    let selectedSort = $state(untrack(() => values.sort ?? ""));
+    let selectedDiscipline = $state(untrack(() => values.discipline ?? ""));
+    let selectedDays = $state(untrack(() => values.days ?? ""));
 </script>
 
 <form

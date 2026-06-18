@@ -53,21 +53,35 @@
     } = $props();
 
     // --- Form state ---
-    let selectedCourse = $state<CourseRef | undefined>(initialCourse);
-    let selectedClub = $state<ClubRef | undefined>(initialClub);
-    let selectedSemester = $state<string>(initialSemester?.id ?? "");
-    let selectedInstructor = $state<string>(initialInstructor?.id ?? "");
+    let selectedCourse = $derived(initialCourse);
+    let selectedClub = $derived(initialClub);
+    let selectedSemester = $state<string>("");
+    let selectedInstructor = $state<string>("");
 
-    let semesters = $state<Array<{ id: string; label: string }>>(
-        initialSemester
-            ? [{ id: initialSemester.id, label: initialSemester.label }]
-            : [],
-    );
+    $effect(() => {
+        selectedSemester = initialSemester?.id ?? "";
+    });
+
+    $effect(() => {
+        selectedInstructor = initialInstructor?.id ?? "";
+    });
+
+    let semesters = $state<Array<{ id: string; label: string }>>([]);
     let instructors = $state<Array<{ id: string; name: string }> | undefined>(
-        initialInstructor
-            ? [{ id: initialInstructor.id, name: initialInstructor.name }]
-            : undefined,
+        undefined,
     );
+
+    $effect(() => {
+        semesters = initialSemester
+            ? [{ id: initialSemester.id, label: initialSemester.label }]
+            : [];
+    });
+
+    $effect(() => {
+        instructors = initialInstructor
+            ? [{ id: initialInstructor.id, name: initialInstructor.name }]
+            : undefined;
+    });
     let instructorError = $state<string>("");
 
     // Ratings state
@@ -245,7 +259,6 @@
         class="flex flex-col gap-4 transition-opacity duration-200 {logisticsComplete
             ? 'opacity-100'
             : 'pointer-events-none opacity-40'}"
-        aria-disabled={!logisticsComplete}
     >
         <h3
             class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
@@ -289,7 +302,6 @@
         class="flex flex-col gap-4 transition-opacity duration-200 {logisticsComplete
             ? 'opacity-100'
             : 'pointer-events-none opacity-40'}"
-        aria-disabled={!logisticsComplete}
     >
         <h3
             class="text-sm font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
@@ -329,7 +341,6 @@
         class="flex flex-col gap-2 transition-opacity duration-200 {logisticsComplete
             ? 'opacity-100'
             : 'pointer-events-none opacity-40'}"
-        aria-disabled={!logisticsComplete}
     >
         <label
             for="review-text"

@@ -62,7 +62,7 @@
     <!-- Tab Panels -->
     <div>
         <!-- History Panel -->
-        <section
+        <div
             id="panel-history"
             role="tabpanel"
             aria-labelledby="tab-history"
@@ -110,10 +110,10 @@
                     </div>
                 {/if}
             </div>
-        </section>
+        </div>
 
         <!-- Team Panel -->
-        <section
+        <div
             id="panel-team"
             role="tabpanel"
             aria-labelledby="tab-team"
@@ -139,10 +139,10 @@
                     {/if}
                 {/each}
             </div>
-        </section>
+        </div>
 
         <!-- Contributors Panel -->
-        <section
+        <div
             id="panel-contributors"
             role="tabpanel"
             aria-labelledby="tab-contributors"
@@ -176,10 +176,10 @@
                     </p>
                 </div>
             {/if}
-        </section>
+        </div>
 
         <!-- Sponsors Panel -->
-        <section
+        <div
             id="panel-sponsors"
             role="tabpanel"
             aria-labelledby="tab-sponsors"
@@ -197,6 +197,6 @@
                     sponsoring, please reach out.
                 </p>
             </div>
-        </section>
+        </div>
     </div>
 </div>

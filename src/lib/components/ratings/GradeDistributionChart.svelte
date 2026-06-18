@@ -24,7 +24,8 @@
         initialView?: "pie" | "bar";
     } = $props();
 
-    let viewMode: "pie" | "bar" = $state(initialView);
+    let viewModeOverride: "pie" | "bar" | null = $state(null);
+    const viewMode = $derived(viewModeOverride ?? initialView);
 
     const gradeEntries = $derived([
         { label: "A+", value: grades.a_plus, color: "#16a34a" },
@@ -108,7 +109,7 @@
                 'bar'
                     ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"
-                onclick={() => (viewMode = "bar")}
+                onclick={() => (viewModeOverride = "bar")}
                 aria-pressed={viewMode === "bar"}
             >
                 Bar
@@ -119,7 +120,7 @@
                 'pie'
                     ? 'bg-[var(--bg-muted)] text-[var(--fg)]'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}"
-                onclick={() => (viewMode = "pie")}
+                onclick={() => (viewModeOverride = "pie")}
                 aria-pressed={viewMode === "pie"}
             >
                 Pie

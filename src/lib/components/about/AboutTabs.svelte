@@ -17,7 +17,7 @@
     ] as const;
 </script>
 
-<nav
+<div
     aria-label="About page sections"
     role="tablist"
     class="flex flex-wrap gap-1 rounded-xl bg-[var(--bg-muted)] p-1"
@@ -39,4 +39,4 @@
             <span>{tab.label}</span>
         </button>
     {/each}
-</nav>
+</div>

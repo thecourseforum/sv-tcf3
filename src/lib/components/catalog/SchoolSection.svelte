@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import { ChevronDown } from "@lucide/svelte";
     import DepartmentCard from "./DepartmentCard.svelte";
 
@@ -16,7 +17,7 @@
         defaultOpen?: boolean;
     } = $props();
 
-    let open = $state(defaultOpen);
+    let open = $state(untrack(() => defaultOpen));
 
     function toggle() {
         open = !open;

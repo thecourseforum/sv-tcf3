@@ -32,9 +32,19 @@
         me?: MePersonalization;
     } = $props();
 
-    let editFirstName = $state(firstName);
-    let editLastName = $state(lastName);
-    let editGraduationYear = $state(graduationYear);
+    let editFirstName = $state("");
+    let editLastName = $state("");
+    let editGraduationYear = $state("");
+
+    $effect(() => {
+        editFirstName = firstName;
+    });
+    $effect(() => {
+        editLastName = lastName;
+    });
+    $effect(() => {
+        editGraduationYear = graduationYear;
+    });
 
     let displayName = $derived(
         me.isAuthenticated && me.user

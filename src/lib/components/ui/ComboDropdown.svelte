@@ -197,6 +197,12 @@
                               : 'text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
                         onmousedown={(e) => e.preventDefault()}
                         onclick={() => selectOption(option)}
+                        onkeydown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                selectOption(option);
+                            }
+                        }}
                         onmouseenter={() => (activeIndex = i)}
                     >
                         <span>{option.label}</span>

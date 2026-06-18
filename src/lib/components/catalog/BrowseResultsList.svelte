@@ -41,11 +41,7 @@
     let departmentKeys = $derived(Object.keys(grouped));
     let isEmpty = $derived(departmentKeys.length === 0);
 
-    let currentPage = $state(pageObj?.currentPage ?? 1);
-
-    function handlePageChange(page: number) {
-        currentPage = page;
-    }
+    let currentPage = $derived(pageObj?.currentPage ?? 1);
 </script>
 
 <section aria-label="Browse results" class="flex flex-col gap-8">
@@ -85,7 +81,7 @@
                     baseHref={pageObj.baseHref}
                     anchor={pageObj.anchor ?? ""}
                     ariaLabel="Browse results pagination"
-                    onPageChange={handlePageChange}
+                    onPageChange={() => {}}
                 />
             </div>
         {/if}

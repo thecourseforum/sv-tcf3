@@ -6,7 +6,9 @@
 
     let { data } = $props();
 
-    const { course, instructors, grades } = data;
+    const course = $derived(data.course);
+    const instructors = $derived(data.instructors);
+    const grades = $derived(data.grades);
 
     const breadcrumbItems = $derived([
         {

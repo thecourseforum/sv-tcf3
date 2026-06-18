@@ -13,11 +13,12 @@
         onChange?: (name: string, value: number) => void;
     } = $props();
 
-    let selected = $state(value);
+    let localSelection = $state<number | undefined>(undefined);
+    let selected = $derived(localSelection ?? value);
 
     function handleSelect(rating: number) {
         if (disabled) return;
-        selected = rating;
+        localSelection = rating;
         onChange?.(name, rating);
     }
 </script>

@@ -58,6 +58,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabindex="-1"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm dark:bg-black/70"
         onclick={handleBackdropClick}
         onkeydown={handleKeydown}

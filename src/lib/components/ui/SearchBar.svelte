@@ -84,7 +84,13 @@
         />
     {/if}
 
-    <div class="relative flex items-center">
+    <div
+        class="relative flex items-center"
+        role="combobox"
+        aria-expanded={autocompleteVisible}
+        aria-controls="search-autocomplete"
+        aria-haspopup="listbox"
+    >
         <span
             class="pointer-events-none absolute left-3 text-[var(--fg-subtle)]"
             aria-hidden="true"
@@ -104,8 +110,6 @@
             onkeydown={handleKeydown}
             autocomplete="off"
             aria-label={placeholder}
-            aria-expanded={autocompleteVisible}
-            aria-controls="search-autocomplete"
             aria-autocomplete="list"
             class="{isHero
                 ? 'h-14 pl-11 pr-14 text-base rounded-xl shadow-lg'
