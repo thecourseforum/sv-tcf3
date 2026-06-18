@@ -79,7 +79,7 @@
 <div
     class="border-b border-[var(--border)] bg-gradient-to-br from-[var(--bg)] to-[var(--bg-muted)] py-8"
 >
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
         <!-- Breadcrumb -->
         <Breadcrumb items={breadcrumbs} />
 
@@ -133,7 +133,7 @@
 </div>
 
 <!-- Content area -->
-<div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
     <!-- Stats Grid: Left (trio + ratings bars in ONE card) | Right (grades) — 2-col on lg -->
     <section
         class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"

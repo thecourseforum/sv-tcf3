@@ -68,7 +68,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
+<div class="mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-8">
     <Breadcrumb items={breadcrumbItems} />
 
     <div class="flex items-center justify-between">

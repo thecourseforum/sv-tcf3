@@ -16,7 +16,7 @@
 >
     <span class="flex-1 text-sm font-medium text-[var(--fg)]">{name}</span>
     <ArrowRight
-        class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 motion-reduce:transition-none"
+        class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
         aria-hidden="true"
     />
 </a>
