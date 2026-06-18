@@ -96,7 +96,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
     <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Browse" }]} />
 
     <div class="mt-6">

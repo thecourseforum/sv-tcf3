@@ -118,7 +118,7 @@
 <form
     {action}
     method="GET"
-    class="space-y-4"
+    class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
     aria-label="Advanced course search"
 >
     <!-- Row 1: Term, Department, Min GPA -->

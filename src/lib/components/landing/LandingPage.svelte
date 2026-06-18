@@ -28,7 +28,7 @@
 <main class="flex flex-col items-center gap-12 px-4 py-12 sm:py-16">
     <!-- Hero Section -->
     <section
-        class="flex w-full max-w-2xl flex-col items-center gap-6 text-center"
+        class="flex w-full max-w-3xl flex-col items-center gap-6 text-center"
     >
         <div class="flex items-center gap-4">
             <img
@@ -59,7 +59,7 @@
 
     <!-- Feature Cards Grid -->
     <section
-        class="grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        class="grid w-full max-w-[80rem] gap-4 sm:grid-cols-2 lg:grid-cols-3"
         aria-label="Features"
     >
         {#if modeNoun === "club"}
@@ -93,7 +93,7 @@
 
     <!-- Spotlight Reviews Marquee -->
     {#if spotlightReviews.length > 0}
-        <section class="w-full max-w-6xl" aria-label="Recent reviews">
+        <section class="w-full max-w-[80rem]" aria-label="Recent reviews">
             <LandingReviewMarquee items={spotlightReviews} speed="slow" />
         </section>
     {/if}
