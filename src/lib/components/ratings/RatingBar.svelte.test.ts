@@ -16,7 +16,7 @@ describe("RatingBar", () => {
         await expect.element(page.getByText("4.6")).toBeInTheDocument();
     });
 
-    it("renders N/A for null value", async () => {
+    it("renders an em-dash for null value", async () => {
         await render(RatingBar, {
             label: "Enjoyability",
             value: null,
@@ -27,7 +27,8 @@ describe("RatingBar", () => {
         await expect
             .element(page.getByText("Enjoyability"))
             .toBeInTheDocument();
-        await expect.element(page.getByText("N/A")).toBeInTheDocument();
+        // tcf2 shows "—" for empty rating rows (aria-label keeps "N/A").
+        await expect.element(page.getByText("—")).toBeInTheDocument();
     });
 
     it("applies success fill color class for success variant", async () => {

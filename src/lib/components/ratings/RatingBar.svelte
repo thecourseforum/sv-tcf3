@@ -79,7 +79,7 @@
         {#if value !== null}
             {value.toFixed(1)}
         {:else}
-            <span class="text-[var(--fg-subtle)]">N/A</span>
+            <span class="text-[var(--fg-muted)]">—</span>
         {/if}
     </span>
 </div>

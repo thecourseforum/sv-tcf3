@@ -171,22 +171,20 @@
                 />
             </div>
 
-            <!-- Rating Bars (reuse RatingsPanel content inline, without its own card wrapper) -->
-            {#if data.ratingAverages.instructor !== null}
-                <hr class="border-t border-[var(--border)]" />
-                <RatingsPanel
-                    instructor={data.ratingAverages.instructor}
-                    enjoyability={data.ratingAverages.enjoyability}
-                    difficulty={data.ratingAverages.difficulty}
-                    recommendability={data.ratingAverages.recommendability}
-                    amountReading={data.ratingAverages.amountReading}
-                    amountWriting={data.ratingAverages.amountWriting}
-                    amountGroup={data.ratingAverages.amountGroup}
-                    amountHomework={data.ratingAverages.amountHomework}
-                    totalHours={data.ratingAverages.totalHours}
-                    embedded
-                />
-            {/if}
+            <!-- Rating Bars — always shown; rows render "—" when no data (tcf2). -->
+            <hr class="border-t border-[var(--border)]" />
+            <RatingsPanel
+                instructor={data.ratingAverages.instructor}
+                enjoyability={data.ratingAverages.enjoyability}
+                difficulty={data.ratingAverages.difficulty}
+                recommendability={data.ratingAverages.recommendability}
+                amountReading={data.ratingAverages.amountReading}
+                amountWriting={data.ratingAverages.amountWriting}
+                amountGroup={data.ratingAverages.amountGroup}
+                amountHomework={data.ratingAverages.amountHomework}
+                totalHours={data.ratingAverages.totalHours}
+                embedded
+            />
         </div>
 
         <!-- Right Column: Grade Distribution -->
