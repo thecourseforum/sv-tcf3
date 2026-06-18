@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 import RatingsPanel from "./RatingsPanel.svelte";
 
 describe("RatingsPanel", () => {
-    it("renders all three sections with headings", async () => {
+    it("renders the rating, workload, and total-hours rows", async () => {
         await render(RatingsPanel, {
             instructor: 4.5,
             enjoyability: 4.2,
@@ -17,8 +17,10 @@ describe("RatingsPanel", () => {
             totalHours: 12.5,
         });
 
-        await expect.element(page.getByText("Ratings")).toBeInTheDocument();
-        await expect.element(page.getByText("Workload")).toBeInTheDocument();
+        // tcf2's panel is a flat divider-separated list (no "Ratings"/"Workload"
+        // subheaders) — assert the actual rows are present instead.
+        await expect.element(page.getByText("Instructor")).toBeInTheDocument();
+        await expect.element(page.getByText("Reading")).toBeInTheDocument();
         await expect
             .element(page.getByText("Total Hours / Week"))
             .toBeInTheDocument();

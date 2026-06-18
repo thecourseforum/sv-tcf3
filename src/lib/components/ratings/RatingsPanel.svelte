@@ -56,13 +56,8 @@
     role="region"
     aria-label="Ratings breakdown"
 >
-    <!-- Core Ratings Section -->
+    <!-- Core Ratings Section (tcf2: flat divider-separated list, no subheader) -->
     <section class="flex flex-col gap-4" aria-label="Core ratings">
-        <h3
-            class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
-        >
-            Ratings
-        </h3>
         <RatingBar
             label="Instructor"
             value={instructor}
@@ -94,11 +89,6 @@
 
     <!-- Workload Section -->
     <section class="flex flex-col gap-3" aria-label="Workload">
-        <h3
-            class="text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]"
-        >
-            Workload
-        </h3>
         <RatingBar
             label="Reading"
             value={amountReading}

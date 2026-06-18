@@ -167,14 +167,15 @@
             {/each}
         </div>
     {:else}
-        <!-- Pie chart -->
+        <!-- Pie chart — large, centered, no legend (matches tcf2 Chart.js
+             legend:{display:false}; per-slice hover tooltips via <title>). -->
         <div
-            class="flex flex-1 flex-col items-center justify-center gap-4 sm:flex-row sm:items-start"
-            style="min-height: 280px;"
+            class="flex flex-1 items-center justify-center"
+            style="height: 280px;"
         >
             <svg
                 viewBox="0 0 100 100"
-                class="h-44 w-44 shrink-0"
+                class="h-full max-h-64 w-auto"
                 role="img"
                 aria-label="Grade distribution pie chart"
             >
@@ -191,22 +192,6 @@
                     </path>
                 {/each}
             </svg>
-            <!-- Legend -->
-            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                {#each gradeEntries.filter((e) => e.value > 0) as entry}
-                    <div class="flex items-center gap-1.5">
-                        <span
-                            class="inline-block h-2.5 w-2.5 rounded-sm"
-                            style="background-color: {entry.color};"
-                        ></span>
-                        <span class="text-[var(--fg-muted)]">{entry.label}</span
-                        >
-                        <span class="tabular-nums text-[var(--fg)]"
-                            >{entry.value}</span
-                        >
-                    </div>
-                {/each}
-            </div>
         </div>
     {/if}
 
