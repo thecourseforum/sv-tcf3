@@ -15,11 +15,10 @@ describe("AppHeader", () => {
         await expect.element(logoLink).toHaveAttribute("href", "/");
     });
 
-    it("renders nav links (Browse, Departments, About)", async () => {
+    it("renders nav links (Browse, About)", async () => {
         await render(AppHeader, { currentRoute: "/" });
 
         await expect.element(page.getByText("Browse")).toBeInTheDocument();
-        await expect.element(page.getByText("Departments")).toBeInTheDocument();
         await expect.element(page.getByText("About")).toBeInTheDocument();
     });
 

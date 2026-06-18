@@ -14,22 +14,20 @@
             title: "Explore",
             links: [
                 { label: "Browse Courses", href: "/browse" },
-                { label: "Departments", href: "/departments" },
                 { label: "Search", href: "/search" },
             ],
         },
         {
             title: "Community",
             links: [
-                { label: "Write a Review", href: "/review" },
+                { label: "Write a Review", href: "/reviews/new" },
                 { label: "About Us", href: "/about" },
-                { label: "Contact", href: "/contact" },
             ],
         },
         {
             title: "Account",
             links: [
-                { label: "My Reviews", href: "/my-reviews" },
+                { label: "My Reviews", href: "/profile/reviews" },
                 { label: "Profile", href: "/profile" },
                 { label: "Privacy Policy", href: "/privacy" },
                 { label: "Terms of Use", href: "/terms" },

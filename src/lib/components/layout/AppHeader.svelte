@@ -66,11 +66,6 @@
             active: currentRoute.startsWith("/browse"),
         },
         {
-            label: "Departments",
-            href: "/departments",
-            active: currentRoute.startsWith("/departments"),
-        },
-        {
             label: "About",
             href: "/about",
             active: currentRoute.startsWith("/about"),

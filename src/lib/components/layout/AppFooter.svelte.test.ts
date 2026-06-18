@@ -55,7 +55,9 @@ describe("AppFooter", () => {
         expect(browseLink).not.toBeNull();
         expect(browseLink!.textContent?.trim()).toBe("Browse Courses");
 
-        const reviewLink = screen.container.querySelector('a[href="/review"]');
+        const reviewLink = screen.container.querySelector(
+            'a[href="/reviews/new"]',
+        );
         expect(reviewLink).not.toBeNull();
         expect(reviewLink!.textContent?.trim()).toBe("Write a Review");
 
