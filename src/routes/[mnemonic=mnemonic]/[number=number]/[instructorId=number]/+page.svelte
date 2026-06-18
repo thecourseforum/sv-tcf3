@@ -88,7 +88,7 @@
             <div
                 class="flex flex-col gap-2 md:flex-row md:items-baseline md:gap-4"
             >
-                <h1 class="text-3xl font-normal text-[var(--primary)]">
+                <h1 class="text-4xl font-normal text-[var(--fg)]">
                     {data.course.mnemonic}
                     {data.course.number}
                 </h1>

@@ -40,7 +40,7 @@
             />
             <div class="text-left">
                 <h1
-                    class="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
+                    class="text-4xl font-semibold tracking-tight text-[var(--fg)] sm:text-5xl"
                 >
                     theCourseForum
                 </h1>
