@@ -69,16 +69,13 @@
         ),
     );
 
-    // Map schools to SchoolSection props: flatten subdepartments as "departments"
+    // Map schools to SchoolSection props: list departments by name (no code badge)
     let schoolSections = $derived(
         data.schools.map((school) => {
-            const departments = school.departments.flatMap((dept) =>
-                dept.subdepartments.map((sd) => ({
-                    code: sd.mnemonic,
-                    name: sd.name,
-                    href: sd.href,
-                })),
-            );
+            const departments = school.departments.map((dept) => ({
+                name: dept.name,
+                href: `/department/${dept.id}`,
+            }));
             return {
                 id: school.id,
                 name: school.name,

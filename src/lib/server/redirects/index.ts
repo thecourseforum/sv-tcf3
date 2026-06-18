@@ -111,16 +111,7 @@ export async function resolveLegacyRedirect(
         return null;
     }
 
-    // ─── /department/<id> → /<MN> (top-level subject route) ───────────────────
-    const deptIdMatch = pathname.match(/^\/department\/(\d+)$/);
-    if (deptIdMatch) {
-        const deptId = parseInt(deptIdMatch[1], 10);
-        const mnemonic = await lookupSubdeptMnemonicByDeptId(deptId);
-        if (mnemonic) {
-            return { location: `/${mnemonic}`, status: 301 };
-        }
-        return null;
-    }
+    // /department/<id> is now a real route (department page) — no redirect needed.
 
     return null;
 }
@@ -150,38 +141,4 @@ async function lookupCourseById(
 
     if (rows.length === 0) return null;
     return { mnemonic: rows[0].mnemonic, number: rows[0].number };
-}
-
-/**
- * Look up the subdepartment mnemonic from a legacy department/subdepartment ID.
- * The old Django app used subdepartment IDs in /department/<id>/ URLs.
- * We first try subdepartment; if not found, try matching a department and return
- * the first subdepartment under it.
- */
-async function lookupSubdeptMnemonicByDeptId(
-    id: number,
-): Promise<string | null> {
-    // Try as subdepartment id first
-    const subdeptRows = await db
-        .select({ mnemonic: subdepartments.mnemonic })
-        .from(subdepartments)
-        .where(eq(subdepartments.id, id))
-        .limit(1);
-
-    if (subdeptRows.length > 0) {
-        return subdeptRows[0].mnemonic;
-    }
-
-    // Try as department id — get first subdepartment
-    const deptSubdeptRows = await db
-        .select({ mnemonic: subdepartments.mnemonic })
-        .from(subdepartments)
-        .where(eq(subdepartments.departmentId, id))
-        .limit(1);
-
-    if (deptSubdeptRows.length > 0) {
-        return deptSubdeptRows[0].mnemonic;
-    }
-
-    return null;
 }

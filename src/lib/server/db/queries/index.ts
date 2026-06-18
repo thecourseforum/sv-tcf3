@@ -64,6 +64,14 @@ export {
 export { getMePersonalization, type MePersonalizationData } from "./me";
 
 export {
+    getDepartmentById,
+    listCoursesByDepartment,
+    type DepartmentInfo,
+    type DepartmentSubdepartmentGroup,
+    type DepartmentCoursesResult,
+} from "./departments";
+
+export {
     formatSemesterLabel,
     formatMnemonicNumber,
     paginate,

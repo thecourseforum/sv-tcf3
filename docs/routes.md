@@ -14,8 +14,9 @@ src/routes/
   privacy/+page.svelte  terms/+page.svelte # /privacy /terms
   browse/+page.svelte / .server.ts         # /browse (all schools grid + advanced search)
   search/+page.svelte / .server.ts         # /search?q=&page=
+  department/[id=number]/+page.svelte/.server   # /department/7 — department aggregate (all subdepts' courses)
   # NOTE: subject/dept listing is the TOP-LEVEL mnemonic route /[mnemonic] below
-  #       (e.g. /CS), NOT /browse/CS. /department/<id> 301-redirects to /<MN>.
+  #       (e.g. /CS), NOT /browse/CS.
   [mnemonic=mnemonic]/[number=number]/+page.svelte/.server          # /CS/2100 course
   [mnemonic=mnemonic]/[number=number]/[instructorId=number]/...      # /CS/2100/456 course-instructor (?sort=)
   instructor/[instructorId=number]/+page.svelte/.server             # /instructor/456
@@ -36,22 +37,22 @@ src/routes/
 
 ## 301 redirect table (implement in hooks.server.ts, before routing)
 
-| Old Django URL                             | → 301 New                      | Notes                                    |
-| ------------------------------------------ | ------------------------------ | ---------------------------------------- |
-| `/course/<MN>/<num>/`                      | `/<MN>/<num>`                  | trailing-slash drop + uppercase mnemonic |
-| `/course/<id>/<instr>/`                    | `/<MN>/<num>/<instr>`          | look up mnemonic+number from course_id   |
-| `/course/<id>/<instr>/sort=<m>`            | `/<MN>/<num>/<instr>?sort=<m>` | path→query                               |
-| `/department/<id>/`                        | `/<MN>`                        | look up mnemonic from dept/subdept id    |
-| `/instructor/<id>/`                        | `/instructor/<id>`             | shape unchanged (drop trailing slash)    |
-| `/reviews/`                                | `/profile/reviews`             |                                          |
-| `/reviews/new/`                            | `/reviews/new`                 |                                          |
-| `/profile/`                                | `/profile`                     |                                          |
-| `/search/`                                 | `/search`                      |                                          |
-| `/login/`                                  | `/auth/login`                  |                                          |
-| `/cognito-callback/`                       | `/auth/callback`               |                                          |
-| `/logout/`                                 | `/auth/logout`                 | POST                                     |
-| `/about/` `/privacy/` `/terms/` `/browse/` | same w/o slash                 |                                          |
-| clubs/_ schedule/_ (out of scope)          | `/browse`                      | preserve SEO juice; or 410 later         |
+| Old Django URL                             | → 301 New                      | Notes                                        |
+| ------------------------------------------ | ------------------------------ | -------------------------------------------- |
+| `/course/<MN>/<num>/`                      | `/<MN>/<num>`                  | trailing-slash drop + uppercase mnemonic     |
+| `/course/<id>/<instr>/`                    | `/<MN>/<num>/<instr>`          | look up mnemonic+number from course_id       |
+| `/course/<id>/<instr>/sort=<m>`            | `/<MN>/<num>/<instr>?sort=<m>` | path→query                                   |
+| `/department/<id>/`                        | `/department/<id>` (real page) | redirect removed; served by department route |
+| `/instructor/<id>/`                        | `/instructor/<id>`             | shape unchanged (drop trailing slash)        |
+| `/reviews/`                                | `/profile/reviews`             |                                              |
+| `/reviews/new/`                            | `/reviews/new`                 |                                              |
+| `/profile/`                                | `/profile`                     |                                              |
+| `/search/`                                 | `/search`                      |                                              |
+| `/login/`                                  | `/auth/login`                  |                                              |
+| `/cognito-callback/`                       | `/auth/callback`               |                                              |
+| `/logout/`                                 | `/auth/logout`                 | POST                                         |
+| `/about/` `/privacy/` `/terms/` `/browse/` | same w/o slash                 |                                              |
+| clubs/_ schedule/_ (out of scope)          | `/browse`                      | preserve SEO juice; or 410 later             |
 
 Q&A views (`new_question`, etc.) are **dead code** in Django (imported, no urlpatterns) — no redirect needed.
 

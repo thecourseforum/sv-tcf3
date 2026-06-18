@@ -153,6 +153,16 @@ to honor prior owner decisions:
   `/my-reviews`; subject links `/browse/<MN>`→`/<MN>`; added real logo + favicon. **(P2)** about-page member/history
   photos + UVA-library banner assets were not carried from tcf2 — graceful initials/placeholder fallback used; source them later.
 
+### D12 — Browse groups by DEPARTMENT, real /department/[id] page (owner-requested)
+
+Owner: browse should list **department names** (no subject code), because a department spans
+multiple subdepartment codes (e.g. History = HIST/HIEU/HIAF/… 8 codes; 24 of 95 depts are multi-code).
+Faithful fix (matches tcf2): browse lists department names → link to a real **`/department/[id]`** page
+that aggregates ALL the department's subdepartments' courses (grouped by subdept). This REPLACES the
+prior `/department/<id>`→`/<MN>` 301 redirect (D2) — that redirect is removed; the route now serves a page.
+Reverts D11's department-card code badge (codes belong on the dept page's per-subdept groups, not the browse list).
+Subject route `/[mnemonic]` stays for direct subdept links + search results.
+
 ### D8 — Dev DB seeding (owner-requested)
 
 `pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset

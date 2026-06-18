@@ -171,7 +171,7 @@ describe("resolveLegacyRedirect", () => {
             expect(result).toBeNull();
         });
 
-        it("/department/7 returns null when DB lookup yields no rows", async () => {
+        it("/department/7 returns null (handled by real route, not redirect)", async () => {
             const result = await resolveLegacyRedirect(url("/department/7"));
             expect(result).toBeNull();
         });
