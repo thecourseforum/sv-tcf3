@@ -186,40 +186,36 @@ export async function upsertVote(
     userId: number,
     value: 1 | -1,
 ): Promise<VoteResult | null> {
+    // Mutate first, in its own statement. A data-modifying CTE is NOT visible to
+    // a SELECT that aggregates the same table in the same query (Postgres uses the
+    // pre-mutation snapshot), so the upsert and the sum read must be separate.
+    await db.execute(sql`
+        INSERT INTO vote (value, review_id, user_id)
+        VALUES (${value}, ${reviewId}, ${userId})
+        ON CONFLICT (user_id, review_id) DO UPDATE SET value = ${value}
+    `);
+
     const rows = await db.execute<{
         sum_votes: string;
-        user_vote: number;
         course_id: number;
         instructor_id: number;
         subdept_mnemonic: string;
         dept_id: number;
         review_user_id: number;
     }>(sql`
-        WITH upserted AS (
-            INSERT INTO vote (value, review_id, user_id)
-            VALUES (${value}, ${reviewId}, ${userId})
-            ON CONFLICT (user_id, review_id) DO UPDATE SET value = ${value}
-            RETURNING review_id
-        ),
-        review_ctx AS (
-            SELECT r.id, r.course_id, r.instructor_id, r.user_id AS review_user_id,
-                   sd.mnemonic AS subdept_mnemonic, sd.department_id AS dept_id
-            FROM review r
-            JOIN course c ON c.id = r.course_id
-            JOIN subdepartment sd ON sd.id = c.subdepartment_id
-            WHERE r.id = ${reviewId}
-        )
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
-            ${value} AS user_vote,
-            rc.course_id,
-            rc.instructor_id,
-            rc.subdept_mnemonic,
-            rc.dept_id,
-            rc.review_user_id
-        FROM review_ctx rc
-        LEFT JOIN vote v ON v.review_id = rc.id
-        GROUP BY rc.course_id, rc.instructor_id, rc.subdept_mnemonic, rc.dept_id, rc.review_user_id
+            r.course_id,
+            r.instructor_id,
+            sd.mnemonic AS subdept_mnemonic,
+            sd.department_id AS dept_id,
+            r.user_id AS review_user_id
+        FROM review r
+        JOIN course c ON c.id = r.course_id
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        LEFT JOIN vote v ON v.review_id = r.id
+        WHERE r.id = ${reviewId}
+        GROUP BY r.course_id, r.instructor_id, sd.mnemonic, sd.department_id, r.user_id
     `);
 
     if (rows.length === 0) return null;
@@ -227,7 +223,7 @@ export async function upsertVote(
 
     return {
         sumVotes: parseInt(r.sum_votes, 10),
-        userVote: r.user_vote,
+        userVote: value,
         courseId: r.course_id,
         instructorId: r.instructor_id,
         subdeptMnemonic: r.subdept_mnemonic,
@@ -244,6 +240,13 @@ export async function clearVote(
     reviewId: number,
     userId: number,
 ): Promise<VoteResult | null> {
+    // Delete first (separate statement — see upsertVote for why the aggregate
+    // read must not share a query with the data-modifying statement).
+    await db.execute(sql`
+        DELETE FROM vote
+        WHERE review_id = ${reviewId} AND user_id = ${userId}
+    `);
+
     const rows = await db.execute<{
         sum_votes: string;
         course_id: number;
@@ -252,28 +255,19 @@ export async function clearVote(
         dept_id: number;
         review_user_id: number;
     }>(sql`
-        WITH deleted AS (
-            DELETE FROM vote
-            WHERE review_id = ${reviewId} AND user_id = ${userId}
-        ),
-        review_ctx AS (
-            SELECT r.id, r.course_id, r.instructor_id, r.user_id AS review_user_id,
-                   sd.mnemonic AS subdept_mnemonic, sd.department_id AS dept_id
-            FROM review r
-            JOIN course c ON c.id = r.course_id
-            JOIN subdepartment sd ON sd.id = c.subdepartment_id
-            WHERE r.id = ${reviewId}
-        )
         SELECT
             COALESCE(SUM(v.value), 0)::text AS sum_votes,
-            rc.course_id,
-            rc.instructor_id,
-            rc.subdept_mnemonic,
-            rc.dept_id,
-            rc.review_user_id
-        FROM review_ctx rc
-        LEFT JOIN vote v ON v.review_id = rc.id
-        GROUP BY rc.course_id, rc.instructor_id, rc.subdept_mnemonic, rc.dept_id, rc.review_user_id
+            r.course_id,
+            r.instructor_id,
+            sd.mnemonic AS subdept_mnemonic,
+            sd.department_id AS dept_id,
+            r.user_id AS review_user_id
+        FROM review r
+        JOIN course c ON c.id = r.course_id
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        LEFT JOIN vote v ON v.review_id = r.id
+        WHERE r.id = ${reviewId}
+        GROUP BY r.course_id, r.instructor_id, sd.mnemonic, sd.department_id, r.user_id
     `);
 
     if (rows.length === 0) return null;

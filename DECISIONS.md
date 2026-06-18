@@ -109,6 +109,27 @@ Final `schema.ts` reflects post-0003 state; `seed.ts` updated to match. **Conser
 not by rewriting 0000-0002, so existing bootstrap/round-trip stays valid; index set kept minimal but covers search +
 the documented read paths (course/instructor/dept/review lookups).
 
+### D10 — Testing (owner-requested) + bugs the integration layer caught
+
+Vitest on **Nix-provided Chromium** (no system Chrome): 3 projects — `unit` (node), `components`
+(browser, vitest-browser-svelte), `integration` (node + ephemeral seeded Postgres via `scripts/test-db.sh`).
+playwright/@playwright/test pinned to **1.60.0** to match nixpkgs `playwright-driver`; vitest 4 needs
+`@vitest/browser-playwright` factory (P1). `browser.screenshotFailures=false` + `__screenshots__/` gitignored
+(no pixel snapshots — env-fragile). `pnpm test` = unit+components (no DB); `pnpm test:integration` opt-in (needs docker).
+Coverage: 51/51 components, pure-logic units (cache tags/headers/purge, redirects, param matchers, auth error-map/SECRET_HASH/config),
+and DB integration (aggregate formulas, search, /me, grades, mutations). ~494 default + 64 integration tests.
+
+**Real source bugs the integration tests caught + I FIXED (src/lib/server/db/queries):**
+
+- `me.ts getMePersonalization`: `review_id = ANY(${reviewIds})` → Postgres "op ANY/ALL requires array". Fixed to
+  `IN (${sql.join(...)})` with bound params. This is the donut-hole `/api/me` vote/owned filter — was broken for any page passing reviewIds.
+- `mutations.ts upsertVote`/`clearVote`: (a) data-modifying CTE + same-query aggregate read saw the PRE-mutation snapshot →
+  returned `sumVotes` stale by the just-cast vote; (b) `userVote` returned as string. Fixed by splitting mutation and
+  aggregate into separate statements; `userVote` returns the numeric `value`. Integration tests tightened to assert exact post-fix behavior.
+
+**(P2, open)** `scripts/seed.ts` attributes some reviews to the wrong instructor (section indexing bug) — affects only
+synthetic dev-data realism, NOT product code; integration tests assert against actual seeded values so they pass. Fix the seed later if dev data needs to be instructor-accurate.
+
 ### D8 — Dev DB seeding (owner-requested)
 
 `pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset

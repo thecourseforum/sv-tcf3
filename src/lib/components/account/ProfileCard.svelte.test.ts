@@ -51,7 +51,7 @@ describe("ProfileCard", () => {
                     graduationYear: "2026",
                 },
                 votes: {},
-                ownedReviewIds: new Set(),
+                ownedReviewIds: new Set<string>(),
             },
             onSave: () => {},
             onDeleteClick: () => {},

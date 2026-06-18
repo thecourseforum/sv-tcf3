@@ -4,19 +4,21 @@
 
 The test suite uses **Vitest 4** with two test projects:
 
-| Project      | Environment        | File pattern                                    | Purpose                |
-| ------------ | ------------------ | ----------------------------------------------- | ---------------------- |
-| `unit`       | Node.js            | `src/lib/utils/**/*.{test,spec}.ts`             | Pure logic / utilities |
-|              |                    | `src/lib/server/**/*.{test,spec}.ts`            | Server-side logic      |
-|              |                    | `src/params/**/*.{test,spec}.ts`                | Route param matchers   |
-| `components` | Browser (Chromium) | `src/lib/components/**/*.svelte.{test,spec}.ts` | Svelte component tests |
+| Project       | Environment        | File pattern                                    | Purpose                  |
+| ------------- | ------------------ | ----------------------------------------------- | ------------------------ |
+| `unit`        | Node.js            | `src/lib/utils/**/*.{test,spec}.ts`             | Pure logic / utilities   |
+|               |                    | `src/lib/server/**/*.{test,spec}.ts`            | Server-side logic        |
+|               |                    | `src/params/**/*.{test,spec}.ts`                | Route param matchers     |
+| `components`  | Browser (Chromium) | `src/lib/components/**/*.svelte.{test,spec}.ts` | Svelte component tests   |
+| `integration` | Node.js            | `src/lib/server/db/**/*.integration.test.ts`    | DB query layer (real PG) |
 
 ## Running tests
 
 ```bash
-pnpm test              # run all projects
+pnpm test              # run unit + components (no DB required)
 pnpm test:unit         # run only unit tests (fast, no browser)
 pnpm test:components   # run only component tests (Nix chromium)
+pnpm test:integration  # run DB integration tests (requires test-db.sh)
 pnpm test:watch        # interactive watch mode
 ```
 
@@ -137,10 +139,52 @@ describe("myFunction", () => {
 - **Headless**: All browser tests run headless. To debug visually, temporarily set
   `headless: false` in `vitest.config.ts`.
 
+## Integration tests (database query layer)
+
+The third vitest project `integration` runs queries against a real ephemeral Postgres
+seeded with deterministic fixture data. This catches formula drift, aggregation bugs,
+and search index regressions.
+
+| Project       | Environment | File pattern                                 | Purpose                     |
+| ------------- | ----------- | -------------------------------------------- | --------------------------- |
+| `integration` | Node.js     | `src/lib/server/db/**/*.integration.test.ts` | Query layer against real DB |
+
+### Running integration tests
+
+```bash
+# 1. Start the ephemeral test database (docker required):
+./scripts/test-db.sh
+
+# 2. Export the connection string it prints:
+export DATABASE_URL="postgres://tcf:tcf@localhost:55444/tcf_test"
+
+# 3. Run integration tests:
+pnpm test:integration
+
+# 4. Tear down when done:
+./scripts/test-db.sh stop
+```
+
+The `test-db.sh` script is idempotent: re-running it when the container exists
+re-seeds the database. The seed is deterministic so test assertions use exact values.
+
+### How it works
+
+- `scripts/test-db.sh` starts a Postgres 16 container, applies migrations 0000-0003
+  via `docker exec psql`, and runs the seed script.
+- The integration vitest project aliases `$env/dynamic/private` to a mock that reads
+  `DATABASE_URL` from `process.env`, allowing the real query modules to execute.
+- A `globalSetup` file verifies DB connectivity before tests run.
+- The `*.integration.test.ts` suffix ensures these files are excluded from the
+  `unit` project (which would fail without a DB).
+
+### Note on `pnpm test`
+
+The default `pnpm test` runs only `unit` + `components` projects. Integration tests
+are opt-in via `pnpm test:integration` because they require docker and a running DB.
+
 ## Future phases (TODO)
 
-- **Integration tests**: Tests against the real database (ephemeral Postgres via
-  docker-compose or testcontainers). Will be a third vitest project.
 - **Playwright e2e tests**: Full end-to-end tests using `@playwright/test` directly
   against the running app (compose stack). Separate config, not part of vitest.
 - **CI integration**: Configure the test scripts in CI with the Nix devShell so

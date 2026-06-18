@@ -22,6 +22,7 @@ export default defineConfig({
                         "src/lib/server/**/*.{test,spec}.ts",
                         "src/params/**/*.{test,spec}.ts",
                     ],
+                    exclude: ["**/*.integration.test.ts"],
                 },
             },
             {
@@ -39,6 +40,24 @@ export default defineConfig({
                         screenshotFailures: false,
                         instances: [{ browser: "chromium" }],
                     },
+                },
+            },
+            {
+                extends: true,
+                resolve: {
+                    alias: {
+                        $lib: new URL("./src/lib", import.meta.url).pathname,
+                        "$env/dynamic/private": new URL(
+                            "./src/lib/server/db/env-mock.ts",
+                            import.meta.url,
+                        ).pathname,
+                    },
+                },
+                test: {
+                    name: "integration",
+                    environment: "node",
+                    include: ["src/lib/server/db/**/*.integration.test.ts"],
+                    globalSetup: ["src/lib/server/db/integration.setup.ts"],
                 },
             },
         ],

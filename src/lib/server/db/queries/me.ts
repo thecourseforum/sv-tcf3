@@ -54,11 +54,15 @@ export async function getMePersonalization(
     // Votes
     let voteRows: Array<{ review_id: number; value: number }>;
     if (reviewIds && reviewIds.length > 0) {
+        const idList = sql.join(
+            reviewIds.map((id) => sql`${id}`),
+            sql`, `,
+        );
         voteRows = await db.execute<{ review_id: number; value: number }>(sql`
             SELECT review_id, value
             FROM vote
             WHERE user_id = ${userId}
-              AND review_id = ANY(${reviewIds})
+              AND review_id IN (${idList})
         `);
     } else {
         voteRows = await db.execute<{ review_id: number; value: number }>(sql`
@@ -78,10 +82,14 @@ export async function getMePersonalization(
     // Owned review IDs
     let ownedReviewIds: string[];
     if (reviewIds && reviewIds.length > 0) {
+        const idList = sql.join(
+            reviewIds.map((id) => sql`${id}`),
+            sql`, `,
+        );
         const ownedRows = await db.execute<{ id: number }>(sql`
             SELECT id FROM review
             WHERE user_id = ${userId}
-              AND id = ANY(${reviewIds})
+              AND id IN (${idList})
         `);
         ownedReviewIds = ownedRows.map((r) => String(r.id));
     } else {
