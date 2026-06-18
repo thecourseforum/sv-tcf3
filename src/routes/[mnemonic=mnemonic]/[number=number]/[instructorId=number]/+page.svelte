@@ -123,7 +123,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <span
-                    class="inline-flex items-center rounded-full bg-[var(--primary)] px-3 py-1 text-sm font-medium text-white"
+                    class="inline-flex items-center rounded bg-[var(--primary)] px-3 py-2 text-sm font-medium text-white"
                 >
                     Last taught: {data.semesterLastTaught}
                 </span>
@@ -209,7 +209,7 @@
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-xl font-semibold text-[var(--fg)]">Sections</h2>
                 <span
-                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--primary)] px-2 text-sm font-bold text-white"
+                    class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--bg-muted)] px-2 text-xs font-semibold text-[var(--fg)]"
                 >
                     {data.sections.length}
                 </span>

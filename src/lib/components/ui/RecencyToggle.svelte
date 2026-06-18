@@ -16,8 +16,10 @@
     } = $props();
 </script>
 
+<!-- Segmented box toggle (tcf2 .recency-toggle): bg-muted container, rounded
+     (not pill), p-1; each option rounded-md, active gets bg-elevated + shadow. -->
 <div
-    class="inline-flex items-center rounded-full bg-[var(--bg-muted)] p-0.5"
+    class="inline-flex items-center rounded bg-[var(--bg-muted)] p-1"
     role="radiogroup"
     aria-label="Time range"
 >
@@ -27,7 +29,7 @@
                 href={buildHref(option.value)}
                 role="radio"
                 aria-checked={selected === option.value}
-                class="rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 no-underline
+                class="rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors duration-150
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1
                     {selected === option.value
                     ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
@@ -40,7 +42,7 @@
                 type="button"
                 role="radio"
                 aria-checked={selected === option.value}
-                class="rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150
+                class="rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1
                     {selected === option.value
                     ? 'bg-[var(--bg-elevated)] text-[var(--fg)] shadow-sm'
