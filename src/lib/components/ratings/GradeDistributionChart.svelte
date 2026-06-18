@@ -27,17 +27,19 @@
     let viewModeOverride: "pie" | "bar" | null = $state(null);
     const viewMode = $derived(viewModeOverride ?? initialView);
 
+    // Grade colors match tcf2's chart: A-band deep→light blue, then B/C in a
+    // light→dark orange ramp, DFW rust. (Not a green/yellow/red traffic light.)
     const gradeEntries = $derived([
-        { label: "A+", value: grades.a_plus, color: "#16a34a" },
-        { label: "A", value: grades.a, color: "#22c55e" },
-        { label: "A-", value: grades.a_minus, color: "#4ade80" },
-        { label: "B+", value: grades.b_plus, color: "#3b82f6" },
-        { label: "B", value: grades.b, color: "#60a5fa" },
-        { label: "B-", value: grades.b_minus, color: "#93c5fd" },
-        { label: "C+", value: grades.c_plus, color: "#eab308" },
-        { label: "C", value: grades.c, color: "#facc15" },
-        { label: "C-", value: grades.c_minus, color: "#fde047" },
-        { label: "DFW", value: grades.dfw, color: "#ef4444" },
+        { label: "A+", value: grades.a_plus, color: "#1d4ed8" },
+        { label: "A", value: grades.a, color: "#3b82f6" },
+        { label: "A-", value: grades.a_minus, color: "#60a5fa" },
+        { label: "B+", value: grades.b_plus, color: "#93c5fd" },
+        { label: "B", value: grades.b, color: "#fed7aa" },
+        { label: "B-", value: grades.b_minus, color: "#fdba74" },
+        { label: "C+", value: grades.c_plus, color: "#fb923c" },
+        { label: "C", value: grades.c, color: "#f97316" },
+        { label: "C-", value: grades.c_minus, color: "#ea580c" },
+        { label: "DFW", value: grades.dfw, color: "#9a3412" },
     ] as const);
 
     const total = $derived(gradeEntries.reduce((sum, e) => sum + e.value, 0));
