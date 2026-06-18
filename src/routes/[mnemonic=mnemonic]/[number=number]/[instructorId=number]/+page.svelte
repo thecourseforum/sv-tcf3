@@ -12,7 +12,7 @@
         { label: "Home", href: "/" },
         {
             label: data.course.mnemonic,
-            href: `/browse/${data.course.mnemonic}`,
+            href: `/${data.course.mnemonic}`,
         },
         {
             label: `${data.course.mnemonic} ${data.course.number}`,

@@ -111,13 +111,13 @@ export async function resolveLegacyRedirect(
         return null;
     }
 
-    // ─── /department/<id> → /browse/<MN> ──────────────────────────────────────
+    // ─── /department/<id> → /<MN> (top-level subject route) ───────────────────
     const deptIdMatch = pathname.match(/^\/department\/(\d+)$/);
     if (deptIdMatch) {
         const deptId = parseInt(deptIdMatch[1], 10);
         const mnemonic = await lookupSubdeptMnemonicByDeptId(deptId);
         if (mnemonic) {
-            return { location: `/browse/${mnemonic}`, status: 301 };
+            return { location: `/${mnemonic}`, status: 301 };
         }
         return null;
     }

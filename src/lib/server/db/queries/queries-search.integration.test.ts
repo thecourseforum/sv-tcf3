@@ -142,7 +142,7 @@ describe("searchSubdepartments", () => {
         expect(cs).toBeDefined();
         expect(cs!.name).toBe("Computer Science");
         expect(cs!.departmentName).toBe("Computer Science");
-        expect(cs!.href).toBe("/browse/CS");
+        expect(cs!.href).toBe("/CS");
     });
 
     it("finds by full name", async () => {

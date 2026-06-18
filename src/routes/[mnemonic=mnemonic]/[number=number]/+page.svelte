@@ -13,7 +13,7 @@
     const breadcrumbItems = $derived([
         {
             label: course.subdepartment.name,
-            href: `/browse/${course.mnemonic}`,
+            href: `/${course.mnemonic}`,
         },
         { label: `${course.mnemonic} ${course.number}` },
     ]);

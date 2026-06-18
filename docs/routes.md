@@ -12,9 +12,10 @@ src/routes/
   +page.svelte / +page.server.ts          # / landing
   about/+page.svelte                       # /about
   privacy/+page.svelte  terms/+page.svelte # /privacy /terms
-  browse/+page.svelte / .server.ts         # /browse (all schools grid)
-  browse/[mnemonic]/+page.svelte/.server   # /browse/CS (subject/dept listing; replaces /department/:id)
+  browse/+page.svelte / .server.ts         # /browse (all schools grid + advanced search)
   search/+page.svelte / .server.ts         # /search?q=&page=
+  # NOTE: subject/dept listing is the TOP-LEVEL mnemonic route /[mnemonic] below
+  #       (e.g. /CS), NOT /browse/CS. /department/<id> 301-redirects to /<MN>.
   [mnemonic=mnemonic]/[number=number]/+page.svelte/.server          # /CS/2100 course
   [mnemonic=mnemonic]/[number=number]/[instructorId=number]/...      # /CS/2100/456 course-instructor (?sort=)
   instructor/[instructorId=number]/+page.svelte/.server             # /instructor/456
@@ -40,7 +41,7 @@ src/routes/
 | `/course/<MN>/<num>/`                      | `/<MN>/<num>`                  | trailing-slash drop + uppercase mnemonic |
 | `/course/<id>/<instr>/`                    | `/<MN>/<num>/<instr>`          | look up mnemonic+number from course_id   |
 | `/course/<id>/<instr>/sort=<m>`            | `/<MN>/<num>/<instr>?sort=<m>` | path→query                               |
-| `/department/<id>/`                        | `/browse/<MN>`                 | look up mnemonic from dept/subdept id    |
+| `/department/<id>/`                        | `/<MN>`                        | look up mnemonic from dept/subdept id    |
 | `/instructor/<id>/`                        | `/instructor/<id>`             | shape unchanged (drop trailing slash)    |
 | `/reviews/`                                | `/profile/reviews`             |                                          |
 | `/reviews/new/`                            | `/reviews/new`                 |                                          |

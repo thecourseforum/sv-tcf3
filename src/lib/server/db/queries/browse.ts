@@ -78,7 +78,7 @@ export async function getSchoolsWithDepartments(): Promise<BrowseSchool[]> {
             id: row.subdept_id,
             mnemonic: row.subdept_mnemonic,
             name: row.subdept_name,
-            href: `/browse/${row.subdept_mnemonic}`,
+            href: `/${row.subdept_mnemonic}`,
         });
     }
 

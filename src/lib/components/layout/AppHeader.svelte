@@ -88,8 +88,10 @@
             class="flex shrink-0 items-center gap-2 text-[var(--fg)] hover:opacity-80 transition-opacity"
             aria-label="theCourseForum home"
         >
-            <Icon name="GraduationCap" size="lg" />
-            <span class="hidden text-lg font-semibold sm:inline">tCF</span>
+            <img src="/logo.svg" alt="" class="h-7 w-7" />
+            <span class="hidden text-lg font-semibold sm:inline"
+                >theCourseForum</span
+            >
         </a>
 
         <!-- Desktop nav links -->

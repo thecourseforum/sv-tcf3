@@ -229,7 +229,7 @@ export async function searchSubdepartments(
         mnemonic: r.mnemonic,
         name: r.name,
         departmentName: r.department_name,
-        href: `/browse/${r.mnemonic}`,
+        href: `/${r.mnemonic}`,
         similarity: parseFloat(r.sim),
     }));
 }
