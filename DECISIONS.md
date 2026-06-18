@@ -95,6 +95,20 @@ through because data must load _between_ 0000 and 0001.) Verified round-trip: 16
 - **(P2)** `section` enrollment/waitlist/units_min/max columns restored (were missing from old-sv-tcf3's schema).
 - Out-of-scope tables (club*/schedule*/question/answer/blogpost/section_time) kept WITH data + declared in schema.ts for extensibility.
 
+### D9 — Idiomatic schema refactor (owner-requested, supersedes parts of D7)
+
+Owner directives (2026-06-17): (a) **drop `review.toxicity_category` + `toxicity_rating`** entirely; (b) rename
+**everything** to idiomatic Drizzle/JS style — not just tables but **all columns, PKs, FKs, unique + check constraints,
+sequences** — dropping Django-generated names (e.g. `tcf_website_review_course_id_e3ad0f0e_fk_...`) in favor of clean
+drizzle-default names; (c) **reset ALL indexes**: drop every inherited Django index, then rebuild ONLY the indexes the
+new app actually needs (trigram GIN for search + FK/lookup indexes the real query patterns require). Django over-indexed;
+start from zero and add back deliberately.
+Implemented as NEW migrations `0003+` (preserving the "dump loads onto 0000" invariant): the chain still goes
+old→infra-drop→rename→**0003 idiomatic cleanup** (drop toxicity, rename constraints/cols, drop+rebuild indexes).
+Final `schema.ts` reflects post-0003 state; `seed.ts` updated to match. **Conservative:** done as additive migrations,
+not by rewriting 0000-0002, so existing bootstrap/round-trip stays valid; index set kept minimal but covers search +
+the documented read paths (course/instructor/dept/review lookups).
+
 ### D8 — Dev DB seeding (owner-requested)
 
 `pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset

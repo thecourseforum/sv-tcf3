@@ -707,14 +707,12 @@ async function seed() {
     console.log(`       Inserted ${sectionIds.length} sections.\n`);
 
     // --- Section instructors ---
-    await db
-        .insert(sectionInstructors)
-        .values(
-            sectionDefs.map((s, idx) => ({
-                sectionId: sectionIds[idx],
-                instructorId: instrIds[s.instrIdx],
-            })),
-        );
+    await db.insert(sectionInstructors).values(
+        sectionDefs.map((s, idx) => ({
+            sectionId: sectionIds[idx],
+            instructorId: instrIds[s.instrIdx],
+        })),
+    );
 
     // --- Reviews ---
     console.log("[11/14] Inserting reviews...");
@@ -883,8 +881,6 @@ async function seed() {
                 semesterId: semesterIds[r.semIdx],
                 userId: userIds[r.userIdx],
                 hidden: false,
-                toxicityCategory: "none",
-                toxicityRating: 0,
             })),
         )
         .returning({ id: reviews.id });

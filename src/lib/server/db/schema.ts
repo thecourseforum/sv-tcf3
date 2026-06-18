@@ -54,18 +54,27 @@ export const departments = pgTable(
             .notNull()
             .references(() => schools.id),
     },
-    (table) => [unique().on(table.name, table.schoolId)],
+    (table) => [
+        unique().on(table.name, table.schoolId),
+        index("department_school_id_idx").on(table.schoolId),
+    ],
 );
 
-export const subdepartments = pgTable("subdepartment", {
-    id: serial().primaryKey(),
-    name: varchar({ length: 255 }).notNull(),
-    description: text().notNull(),
-    mnemonic: varchar({ length: 255 }).notNull().unique(),
-    departmentId: integer()
-        .notNull()
-        .references(() => departments.id),
-});
+export const subdepartments = pgTable(
+    "subdepartment",
+    {
+        id: serial().primaryKey(),
+        name: varchar({ length: 255 }).notNull(),
+        description: text().notNull(),
+        mnemonic: varchar({ length: 255 }).notNull().unique(),
+        departmentId: integer()
+            .notNull()
+            .references(() => departments.id),
+    },
+    (table) => [
+        index("subdepartment_department_id_idx").on(table.departmentId),
+    ],
+);
 
 export const semesters = pgTable(
     "semester",
@@ -105,6 +114,7 @@ export const courses = pgTable(
             "gin",
             table.title.op("gin_trgm_ops"),
         ),
+        index("course_subdepartment_id_idx").on(table.subdepartmentId),
         unique().on(table.subdepartmentId, table.number),
     ],
 );
@@ -240,8 +250,6 @@ export const reviews = pgTable(
             .references(() => users.id),
         hidden: boolean().notNull(),
         email: varchar(),
-        toxicityCategory: varchar().notNull(),
-        toxicityRating: integer().notNull(),
         clubId: integer().references(() => clubs.id),
     },
     (table) => [
@@ -299,43 +307,59 @@ export const votes = pgTable(
             .notNull()
             .references(() => users.id),
     },
-    (table) => [unique().on(table.userId, table.reviewId)],
+    (table) => [
+        index("vote_review_id_idx").on(table.reviewId),
+        unique().on(table.userId, table.reviewId),
+    ],
 );
 
-export const courseGrades = pgTable("course_grade", {
-    id: serial().primaryKey(),
-    average: doublePrecision(),
-    aPlus: integer().notNull(),
-    a: integer().notNull(),
-    aMinus: integer().notNull(),
-    bPlus: integer().notNull(),
-    b: integer().notNull(),
-    bMinus: integer().notNull(),
-    cPlus: integer().notNull(),
-    c: integer().notNull(),
-    cMinus: integer().notNull(),
-    totalEnrolled: integer().notNull(),
-    courseId: integer().references(() => courses.id),
-    dfw: integer().notNull(),
-});
+export const courseGrades = pgTable(
+    "course_grade",
+    {
+        id: serial().primaryKey(),
+        average: doublePrecision(),
+        aPlus: integer().notNull(),
+        a: integer().notNull(),
+        aMinus: integer().notNull(),
+        bPlus: integer().notNull(),
+        b: integer().notNull(),
+        bMinus: integer().notNull(),
+        cPlus: integer().notNull(),
+        c: integer().notNull(),
+        cMinus: integer().notNull(),
+        totalEnrolled: integer().notNull(),
+        courseId: integer().references(() => courses.id),
+        dfw: integer().notNull(),
+    },
+    (table) => [index("course_grade_course_id_idx").on(table.courseId)],
+);
 
-export const courseInstructorGrades = pgTable("course_instructor_grade", {
-    id: serial().primaryKey(),
-    average: doublePrecision(),
-    aPlus: integer().notNull(),
-    a: integer().notNull(),
-    aMinus: integer().notNull(),
-    bPlus: integer().notNull(),
-    b: integer().notNull(),
-    bMinus: integer().notNull(),
-    cPlus: integer().notNull(),
-    c: integer().notNull(),
-    cMinus: integer().notNull(),
-    totalEnrolled: integer().notNull(),
-    courseId: integer().references(() => courses.id),
-    instructorId: integer().references(() => instructors.id),
-    dfw: integer().notNull(),
-});
+export const courseInstructorGrades = pgTable(
+    "course_instructor_grade",
+    {
+        id: serial().primaryKey(),
+        average: doublePrecision(),
+        aPlus: integer().notNull(),
+        a: integer().notNull(),
+        aMinus: integer().notNull(),
+        bPlus: integer().notNull(),
+        b: integer().notNull(),
+        bMinus: integer().notNull(),
+        cPlus: integer().notNull(),
+        c: integer().notNull(),
+        cMinus: integer().notNull(),
+        totalEnrolled: integer().notNull(),
+        courseId: integer().references(() => courses.id),
+        instructorId: integer().references(() => instructors.id),
+        dfw: integer().notNull(),
+    },
+    (table) => [
+        index("course_instructor_grade_course_id_instructor_id_idx").on(
+            table.courseId,
+            table.instructorId,
+        ),
+    ],
+);
 
 export const savedCourses = pgTable(
     "saved_course",
@@ -373,27 +397,18 @@ export const clubCategories = pgTable("club_category", {
     slug: varchar({ length: 255 }).notNull().unique(),
 });
 
-export const clubs = pgTable(
-    "club",
-    {
-        id: integer().primaryKey().generatedByDefaultAsIdentity(),
-        name: varchar({ length: 255 }).notNull(),
-        description: text().notNull(),
-        combinedName: varchar({ length: 255 }).notNull(),
-        applicationRequired: boolean().notNull(),
-        photoUrl: varchar({ length: 255 }).notNull(),
-        meetingTime: varchar({ length: 255 }).notNull(),
-        categoryId: integer()
-            .notNull()
-            .references(() => clubCategories.id),
-    },
-    (table) => [
-        index("club_combined_name_gin_idx").using(
-            "gin",
-            table.combinedName.op("gin_trgm_ops"),
-        ),
-    ],
-);
+export const clubs = pgTable("club", {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    name: varchar({ length: 255 }).notNull(),
+    description: text().notNull(),
+    combinedName: varchar({ length: 255 }).notNull(),
+    applicationRequired: boolean().notNull(),
+    photoUrl: varchar({ length: 255 }).notNull(),
+    meetingTime: varchar({ length: 255 }).notNull(),
+    categoryId: integer()
+        .notNull()
+        .references(() => clubCategories.id),
+});
 
 export const questions = pgTable("question", {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
