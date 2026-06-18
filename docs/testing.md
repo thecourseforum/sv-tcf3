@@ -183,9 +183,65 @@ re-seeds the database. The seed is deterministic so test assertions use exact va
 The default `pnpm test` runs only `unit` + `components` projects. Integration tests
 are opt-in via `pnpm test:integration` because they require docker and a running DB.
 
+## End-to-end tests (Playwright)
+
+Full browser e2e tests using `@playwright/test` against the built SvelteKit app
+with a real seeded Postgres database.
+
+### Running e2e tests
+
+```bash
+# Prerequisites: pnpm build (produces build/index.js) + docker available
+pnpm build
+pnpm test:e2e          # run all e2e specs
+pnpm test:e2e:ui       # interactive Playwright UI mode
+```
+
+The test suite automatically:
+
+1. Starts an ephemeral Postgres container (port 55444), applies migrations, and seeds.
+2. Launches `node build/index.js` on port 4173.
+3. Runs specs against the live app.
+4. Tears down the DB container on completion.
+
+### Target environment
+
+**Option (A): Built node server + ephemeral seeded PG** (default, used by `pnpm test:e2e`).
+No Varnish or cognito-local — tests exercise the app's own cache headers and public
+read paths. The login page renders and is tested for form behavior, but a live
+login round-trip requires cognito-local (see below).
+
+### Browser: Nix-provided Chromium
+
+Same as component tests — the Nix devshell exports `PLAYWRIGHT_BROWSERS_PATH` pointing
+to the pinned Playwright 1.60.0 browser bundle. No browser download happens at runtime.
+The `@playwright/test` npm package must stay pinned at 1.60.0 to match.
+
+### Spec files and coverage
+
+| Spec file                       | Flows tested                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `e2e/home.spec.ts`              | Landing page, hero search, nav header, footer                                                   |
+| `e2e/browse-and-course.spec.ts` | Browse schools, subject listing, course page, course-instructor page (reviews, ratings, grades) |
+| `e2e/search.spec.ts`            | Search page, course results, instructor results (tab switch), result links                      |
+| `e2e/donut-hole-cache.spec.ts`  | Public Cache-Control + Cache-Tag + xkey headers, anonymous state, /api/me private/no-store      |
+| `e2e/auth.spec.ts`              | Login page rendering, form validation, forgot/signup links                                      |
+| `e2e/review-flow.spec.ts`       | (Skipped) Review submission — requires cognito-local                                            |
+
+### Flows requiring cognito-local (skipped by default)
+
+- Live login round-trip (`auth.spec.ts` skipped test)
+- Review submission flow (`review-flow.spec.ts`)
+
+To test these, use the full docker-compose stack (target B) with cognito-local
+running and the app's `COGNITO_ENDPOINT` pointing to it.
+
+### Note on `pnpm test`
+
+The default `pnpm test` runs only unit + component tests. E2e tests are opt-in
+via `pnpm test:e2e` because they require docker, a build step, and are heavier.
+
 ## Future phases (TODO)
 
-- **Playwright e2e tests**: Full end-to-end tests using `@playwright/test` directly
-  against the running app (compose stack). Separate config, not part of vitest.
-- **CI integration**: Configure the test scripts in CI with the Nix devShell so
-  `PLAYWRIGHT_BROWSERS_PATH` is available.
+- **CI integration**: Configure the e2e test scripts in CI with the Nix devShell so
+  `PLAYWRIGHT_BROWSERS_PATH` is available and docker is accessible.

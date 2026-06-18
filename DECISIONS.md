@@ -130,6 +130,14 @@ and DB integration (aggregate formulas, search, /me, grades, mutations). ~494 de
 **(P2, open)** `scripts/seed.ts` attributes some reviews to the wrong instructor (section indexing bug) — affects only
 synthetic dev-data realism, NOT product code; integration tests assert against actual seeded values so they pass. Fix the seed later if dev data needs to be instructor-accurate.
 
+**Playwright e2e (Track C):** `pnpm test:e2e` — Playwright on the SAME Nix Chromium (pinned 1.60.0, no downloads),
+target = built `node build/index.js` + ephemeral seeded PG launched by `webServer`/`scripts/e2e-server.sh`, torn down by globalTeardown.
+Specs (e2e/): home, browse→subject→course→course-instructor, search, **donut-hole-cache** (asserts `/CS/2100` returns
+`Cache-Control: public, s-maxage=604800, swr` + `Cache-Tag: course:1, subdept:CS, dept:1` + `xkey`; `/api/me` unauth = `private, no-store`
+anonymous JSON), auth (native login form + validation). **19 pass, 2 skip** (live-login + review-flow gated on cognito-local,
+which target A omits — run under compose/target B to exercise them). Not in default `pnpm test` (needs docker).
+**(P1)** playwright.config DATABASE_URL hardcoded to the test DB (port 55444) to avoid leaking the devshell's default (5432) into e2e.
+
 ### D8 — Dev DB seeding (owner-requested)
 
 `pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset
