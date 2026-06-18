@@ -167,15 +167,13 @@
             {/each}
         </div>
     {:else}
-        <!-- Pie chart — large, centered, no legend (matches tcf2 Chart.js
-             legend:{display:false}; per-slice hover tooltips via <title>). -->
-        <div
-            class="flex flex-1 items-center justify-center"
-            style="height: 280px;"
-        >
+        <!-- Pie chart — fills the 280px-tall container like tcf2's Chart.js
+             canvas (no legend; per-slice hover tooltips via <title>). -->
+        <div class="flex flex-1 items-center justify-center py-2">
             <svg
                 viewBox="0 0 100 100"
-                class="h-full max-h-64 w-auto"
+                class="h-70 max-h-full w-auto max-w-full"
+                style="height: 280px;"
                 role="img"
                 aria-label="Grade distribution pie chart"
             >
