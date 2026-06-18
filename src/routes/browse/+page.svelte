@@ -1,0 +1,138 @@
+<script lang="ts">
+    import AdvancedSearchForm from "$lib/components/catalog/AdvancedSearchForm.svelte";
+    import SchoolSection from "$lib/components/catalog/SchoolSection.svelte";
+    import BrowseResultsList from "$lib/components/catalog/BrowseResultsList.svelte";
+    import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
+    import type {
+        CourseCardProps,
+        PaginationState,
+    } from "$lib/components/catalog/BrowseResultsList.svelte";
+
+    let { data } = $props();
+
+    // Build grouped results for BrowseResultsList when searching
+    let grouped = $derived.by(() => {
+        if (!data.searchResults) return {};
+        const result: Record<
+            string,
+            { deptId: number; subdeptName: string; courses: CourseCardProps[] }
+        > = {};
+        for (const course of data.searchResults.items) {
+            const key = course.mnemonic;
+            if (!result[key]) {
+                result[key] = {
+                    deptId: 0,
+                    subdeptName: `${course.mnemonic} - Courses`,
+                    courses: [],
+                };
+            }
+            result[key].courses.push({
+                mnemonic: course.mnemonic,
+                number: String(course.number),
+                title: course.title,
+                semesterLastTaught: course.semesterLastTaught,
+                description: course.description,
+                averageRating: course.averageRating,
+                averageDifficulty: course.averageDifficulty,
+                averageGpa: course.averageGpa,
+                href: course.href,
+            });
+        }
+        return result;
+    });
+
+    let pageObj: PaginationState | null = $derived.by(() => {
+        if (!data.searchResults || data.searchResults.totalPages <= 1)
+            return null;
+        return {
+            currentPage: data.searchResults.page,
+            totalPages: data.searchResults.totalPages,
+            baseHref: "/browse",
+            anchor: "results",
+        };
+    });
+
+    // Determine if any advanced filter params are active (for AdvancedSearchForm)
+    let hasAdvancedParams = $derived(
+        !!(data.values.sort || data.values.discipline || data.values.days),
+    );
+
+    // Map schools to SchoolSection props: flatten subdepartments as "departments"
+    let schoolSections = $derived(
+        data.schools.map((school) => {
+            const departments = school.departments.flatMap((dept) =>
+                dept.subdepartments.map((sd) => ({
+                    name: `${sd.mnemonic} - ${sd.name}`,
+                    href: sd.href,
+                })),
+            );
+            return {
+                id: school.id,
+                name: school.name,
+                departmentCount: departments.length,
+                departments,
+            };
+        }),
+    );
+</script>
+
+<svelte:head>
+    <title>Browse Courses | theCourseForum</title>
+    <meta
+        name="description"
+        content="Browse all schools, departments, and subjects at UVA. Use advanced search to filter courses by semester, school, subject, discipline, and days."
+    />
+</svelte:head>
+
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Browse" }]} />
+
+    <div class="mt-6">
+        <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
+            Browse Courses
+        </h1>
+        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+            Explore all schools and departments, or use the filters below to
+            find specific courses.
+        </p>
+    </div>
+
+    <!-- Advanced Search Form -->
+    <div class="mt-8">
+        <AdvancedSearchForm
+            action="/browse"
+            semesterChoices={data.formChoices.semesterChoices}
+            schoolChoices={data.formChoices.schoolChoices}
+            subjectChoices={data.formChoices.subjectChoices}
+            sortChoices={data.formChoices.sortChoices}
+            disciplineChoices={data.formChoices.disciplineChoices}
+            daysChoices={data.formChoices.daysChoices}
+            values={data.values}
+            {hasAdvancedParams}
+        />
+    </div>
+
+    <!-- Results or School Grid -->
+    <div class="mt-10" id="results">
+        {#if data.isSearching}
+            <BrowseResultsList
+                {grouped}
+                total={data.searchResults?.total ?? 0}
+                {pageObj}
+                emptyTitle="No courses found"
+                emptyDescription="Try adjusting your filter criteria or clearing some filters."
+            />
+        {:else}
+            <div class="flex flex-col gap-4">
+                {#each schoolSections as school (school.id)}
+                    <SchoolSection
+                        id={school.id}
+                        name={school.name}
+                        departmentCount={school.departmentCount}
+                        departments={school.departments}
+                    />
+                {/each}
+            </div>
+        {/if}
+    </div>
+</div>

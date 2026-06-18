@@ -1,0 +1,47 @@
+import { fail, redirect } from "@sveltejs/kit";
+import type { Actions, PageServerLoad } from "./$types";
+import { signUp } from "$lib/server/auth";
+import { setPrivateNoStore } from "$lib/server/cache";
+
+export const load: PageServerLoad = async ({ setHeaders }) => {
+    setPrivateNoStore(setHeaders);
+    return {};
+};
+
+export const actions: Actions = {
+    default: async ({ request, setHeaders }) => {
+        setPrivateNoStore(setHeaders);
+
+        const formData = await request.formData();
+        const email = (formData.get("email") as string)?.trim() ?? "";
+        const password = (formData.get("password") as string) ?? "";
+        const firstName = (formData.get("firstName") as string)?.trim() ?? "";
+        const lastName = (formData.get("lastName") as string)?.trim() ?? "";
+
+        if (!email || !password) {
+            return fail(400, {
+                error: "Email and password are required.",
+                email,
+                firstName,
+                lastName,
+            });
+        }
+
+        const result = await signUp(email, password, {
+            givenName: firstName || undefined,
+            familyName: lastName || undefined,
+        });
+
+        if (!result.ok) {
+            return fail(400, {
+                error: result.message,
+                email,
+                firstName,
+                lastName,
+            });
+        }
+
+        // Redirect to verification page
+        redirect(303, `/auth/verify?username=${encodeURIComponent(email)}`);
+    },
+};

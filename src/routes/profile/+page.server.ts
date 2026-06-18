@@ -1,0 +1,142 @@
+import { redirect, fail } from "@sveltejs/kit";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import type { PageServerLoad, Actions } from "./$types";
+import { setPrivateNoStore } from "$lib/server/cache";
+import { globalSignOut, clearSession } from "$lib/server/auth";
+import { db } from "$lib/server/db";
+import { users } from "$lib/server/db/schema";
+
+// =============================================================================
+// Validation
+// =============================================================================
+
+const profileSchema = z.object({
+    firstName: z
+        .string()
+        .min(1, "First name is required")
+        .max(150, "First name must be 150 characters or fewer"),
+    lastName: z
+        .string()
+        .min(1, "Last name is required")
+        .max(150, "Last name must be 150 characters or fewer"),
+    graduationYear: z.string().refine(
+        (val) => {
+            if (val === "") return true; // optional
+            const num = Number(val);
+            return Number.isInteger(num) && num >= 1900 && num <= 2100;
+        },
+        { message: "Graduation year must be a valid year (1900-2100)" },
+    ),
+});
+
+// =============================================================================
+// Load
+// =============================================================================
+
+export const load: PageServerLoad = async ({ locals, setHeaders }) => {
+    if (!locals.user) {
+        redirect(302, "/auth/login?redirectTo=/profile");
+    }
+
+    setPrivateNoStore(setHeaders);
+
+    return {
+        user: {
+            firstName: locals.user.firstName,
+            lastName: locals.user.lastName,
+            graduationYear:
+                locals.user.graduationYear != null
+                    ? String(locals.user.graduationYear)
+                    : "",
+        },
+    };
+};
+
+// =============================================================================
+// Actions
+// =============================================================================
+
+export const actions: Actions = {
+    /**
+     * Save profile changes (firstName, lastName, graduationYear).
+     */
+    save: async ({ request, locals, setHeaders }) => {
+        if (!locals.user) {
+            redirect(302, "/auth/login?redirectTo=/profile");
+        }
+
+        setPrivateNoStore(setHeaders);
+
+        const formData = await request.formData();
+        const raw = {
+            firstName: (formData.get("firstName") as string) ?? "",
+            lastName: (formData.get("lastName") as string) ?? "",
+            graduationYear: (formData.get("graduationYear") as string) ?? "",
+        };
+
+        const result = profileSchema.safeParse(raw);
+        if (!result.success) {
+            const fieldErrors: Record<string, string> = {};
+            for (const issue of result.error.issues) {
+                const field = issue.path[0] as string;
+                if (!fieldErrors[field]) {
+                    fieldErrors[field] = issue.message;
+                }
+            }
+            return fail(400, {
+                user: raw,
+                formErrors: fieldErrors,
+            });
+        }
+
+        const { firstName, lastName, graduationYear } = result.data;
+
+        await db
+            .update(users)
+            .set({
+                firstName,
+                lastName,
+                graduationYear:
+                    graduationYear === "" ? null : Number(graduationYear),
+            })
+            .where(eq(users.id, locals.user.id));
+
+        return {
+            user: {
+                firstName,
+                lastName,
+                graduationYear,
+            },
+            formErrors: {} as Record<string, string>,
+        };
+    },
+
+    /**
+     * Delete the user's profile and sign out.
+     */
+    delete: async ({ cookies, locals, setHeaders }) => {
+        if (!locals.user) {
+            redirect(302, "/auth/login?redirectTo=/profile");
+        }
+
+        setPrivateNoStore(setHeaders);
+
+        // Soft-delete: mark user as inactive
+        await db
+            .update(users)
+            .set({ isActive: false })
+            .where(eq(users.id, locals.user.id));
+
+        // Best-effort sign out from Cognito
+        const accessToken = cookies.get("tcf_access_token");
+        if (accessToken) {
+            await globalSignOut(accessToken).catch(() => {
+                // Swallow — stale token is fine, we clear cookies anyway
+            });
+        }
+
+        clearSession(cookies);
+        redirect(303, "/");
+    },
+};

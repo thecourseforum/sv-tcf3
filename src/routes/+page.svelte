@@ -1,2 +1,7 @@
-<h1 class="text-4xl font-bold" style="color: var(--primary);">sv-tcf3</h1>
-<p class="mt-2 text-stone-500">theCourseForum, rebuilt with SvelteKit.</p>
+<script lang="ts">
+    import LandingPage from "$lib/components/landing/LandingPage.svelte";
+
+    let { data } = $props();
+</script>
+
+<LandingPage modeNoun="course" spotlightReviews={data.spotlightReviews} />
