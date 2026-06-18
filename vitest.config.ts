@@ -1,0 +1,42 @@
+import tailwindcss from "@tailwindcss/vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vitest/config";
+import { playwright } from "@vitest/browser-playwright";
+
+export default defineConfig({
+    plugins: [tailwindcss(), svelte()],
+    resolve: {
+        alias: {
+            $lib: new URL("./src/lib", import.meta.url).pathname,
+        },
+    },
+    test: {
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: "unit",
+                    environment: "node",
+                    include: [
+                        "src/lib/utils/**/*.{test,spec}.ts",
+                        "src/lib/server/**/*.{test,spec}.ts",
+                        "src/params/**/*.{test,spec}.ts",
+                    ],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: "components",
+                    include: ["src/lib/components/**/*.svelte.{test,spec}.ts"],
+                    browser: {
+                        enabled: true,
+                        provider: playwright(),
+                        headless: true,
+                        instances: [{ browser: "chromium" }],
+                    },
+                },
+            },
+        ],
+    },
+});

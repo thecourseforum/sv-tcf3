@@ -36,7 +36,7 @@
           pname = "sv-tcf3";
           version = "0.0.1";
           src = ./.;
-          hash = "sha256-IzExF3t4x8jzitYeQ7junhZw/ylvpgGcJ9dex529Tws=";
+          hash = "sha256-W2j3XbHiNGRVQHmW4qpUl47ObLJhs3zHu49yFbzVJko=";
           fetcherVersion = 3;
         };
 
@@ -159,6 +159,8 @@
             # Formatting tools available directly in the devShell
             treefmtEval.config.build.wrapper
             pkgs.nixfmt-rfc-style
+            # Playwright browsers (Nix-built, pinned to playwright-driver version)
+            pkgs.playwright-driver.browsers
           ];
 
           # Keep node/pnpm fully self-contained inside the project; never touch any
@@ -170,7 +172,13 @@
             # Default local dev database URL (overridden by .env / docker-compose).
             export DATABASE_URL="''${DATABASE_URL:-postgres://tcf:tcf@localhost:5432/tcf}"
             export NODE_ENV="''${NODE_ENV:-development}"
+
+            # Playwright: use Nix-provided browsers instead of downloading
+            export PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright-driver.browsers}"
+            export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
+
             echo "sv-tcf3 dev shell  •  node $(node --version)  •  pnpm $(pnpm --version)  •  $(pg_restore --version)"
+            echo "  Playwright browsers: $PLAYWRIGHT_BROWSERS_PATH"
           '';
         };
 
