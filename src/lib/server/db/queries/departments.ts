@@ -56,24 +56,17 @@ export async function getDepartmentById(
 // listCoursesByDepartment
 // =============================================================================
 
-export interface DepartmentSubdepartmentGroup {
-    mnemonic: string;
-    name: string;
-    courses: CourseListItem[];
-}
-
 export interface DepartmentCoursesResult {
-    subdepartments: DepartmentSubdepartmentGroup[];
+    courses: CourseListItem[];
     total: number;
 }
 
 /**
- * List all courses across ALL subdepartments of a department, grouped by subdepartment.
- * Honors the same recency filter as listCoursesBySubdepartment:
+ * List all courses across ALL subdepartments of a department as a SINGLE FLAT
+ * list ordered by course number (tcf2: order_by("number", "subdepartment__name")
+ * — subjects mixed together, not grouped). Honors the recency filter:
  * - latest=true: only courses taught in the latest semester
  * - latest=false: courses taught in the last 5 years
- *
- * Returns courses grouped by subdepartment (mnemonic ASC, then course number ASC).
  */
 export async function listCoursesByDepartment(
     departmentId: number,
@@ -127,46 +120,32 @@ export async function listCoursesByDepartment(
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
         JOIN semester sem ON sem.id = c.semester_last_taught_id
         WHERE sd.department_id = ${departmentId} ${semesterFilter}
-        ORDER BY sd.mnemonic ASC, c.number ASC
+        ORDER BY c.number ASC, sd.name ASC
     `);
 
-    // Group by subdepartment
-    const subdeptMap = new Map<
-        string,
-        { mnemonic: string; name: string; courses: CourseListItem[] }
-    >();
-
-    for (const r of rows) {
-        let group = subdeptMap.get(r.mnemonic);
-        if (!group) {
-            group = { mnemonic: r.mnemonic, name: r.subdept_name, courses: [] };
-            subdeptMap.set(r.mnemonic, group);
-        }
-        group.courses.push({
-            id: r.id,
-            title: r.title,
-            description: r.description,
-            number: r.number,
-            mnemonic: r.mnemonic,
-            combinedMnemonicNumber: r.combined_mnemonic_number,
-            semesterLastTaught:
-                r.semester_season && r.semester_year
-                    ? formatSemesterLabel({
-                          season: r.semester_season,
-                          year: r.semester_year,
-                      })
-                    : null,
-            averageRating: r.avg_rating ? parseFloat(r.avg_rating) : null,
-            averageDifficulty: r.avg_difficulty
-                ? parseFloat(r.avg_difficulty)
+    // Flat list ordered by course number — subjects mixed together (tcf2 behavior),
+    // NOT grouped by subdepartment.
+    const courses: CourseListItem[] = rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        description: r.description,
+        number: r.number,
+        mnemonic: r.mnemonic,
+        combinedMnemonicNumber: r.combined_mnemonic_number,
+        semesterLastTaught:
+            r.semester_season && r.semester_year
+                ? formatSemesterLabel({
+                      season: r.semester_season,
+                      year: r.semester_year,
+                  })
                 : null,
-            averageGpa: r.avg_gpa ? parseFloat(r.avg_gpa) : null,
-            href: `/${r.mnemonic}/${r.number}`,
-        });
-    }
+        averageRating: r.avg_rating ? parseFloat(r.avg_rating) : null,
+        averageDifficulty: r.avg_difficulty
+            ? parseFloat(r.avg_difficulty)
+            : null,
+        averageGpa: r.avg_gpa ? parseFloat(r.avg_gpa) : null,
+        href: `/${r.mnemonic}/${r.number}`,
+    }));
 
-    const subdepartments = Array.from(subdeptMap.values());
-    const total = rows.length;
-
-    return { subdepartments, total };
+    return { courses, total: courses.length };
 }

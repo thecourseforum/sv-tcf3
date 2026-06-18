@@ -67,7 +67,6 @@ export {
     getDepartmentById,
     listCoursesByDepartment,
     type DepartmentInfo,
-    type DepartmentSubdepartmentGroup,
     type DepartmentCoursesResult,
 } from "./departments";
 

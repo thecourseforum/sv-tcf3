@@ -1,35 +1,10 @@
 <script lang="ts">
-    import BrowseResultsList from "$lib/components/catalog/BrowseResultsList.svelte";
+    import CourseCard from "$lib/components/catalog/CourseCard.svelte";
+    import EmptyState from "$lib/components/ui/EmptyState.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
-    import type { CourseCardProps } from "$lib/components/catalog/BrowseResultsList.svelte";
 
     let { data } = $props();
-
-    let grouped = $derived.by(() => {
-        const result: Record<
-            string,
-            { deptId: number; subdeptName: string; courses: CourseCardProps[] }
-        > = {};
-        for (const subdept of data.subdepartments) {
-            result[subdept.mnemonic] = {
-                deptId: data.department.id,
-                subdeptName: `${subdept.mnemonic} - ${subdept.name}`,
-                courses: subdept.courses.map((c) => ({
-                    mnemonic: c.mnemonic,
-                    number: String(c.number),
-                    title: c.title,
-                    semesterLastTaught: c.semesterLastTaught,
-                    description: c.description,
-                    averageRating: c.averageRating,
-                    averageDifficulty: c.averageDifficulty,
-                    averageGpa: c.averageGpa,
-                    href: c.href,
-                })),
-            };
-        }
-        return result;
-    });
 
     let breadcrumbItems = $derived([
         { label: data.department.schoolName, href: "/browse" },
@@ -77,12 +52,27 @@
         />
     </div>
 
-    <BrowseResultsList
-        {grouped}
-        total={data.total}
-        pageObj={null}
-        emptyTitle="No courses found"
-        {emptyDescription}
-        showGroupHeadings={true}
-    />
+    <p class="text-sm text-[var(--fg-muted)]">
+        {data.total} course{data.total === 1 ? "" : "s"} found
+    </p>
+
+    {#if data.courses.length > 0}
+        <div class="flex flex-col gap-3">
+            {#each data.courses as course (course.id)}
+                <CourseCard
+                    mnemonic={course.mnemonic}
+                    number={String(course.number)}
+                    title={course.title}
+                    semesterLastTaught={course.semesterLastTaught}
+                    description={course.description}
+                    averageRating={course.averageRating}
+                    averageDifficulty={course.averageDifficulty}
+                    averageGpa={course.averageGpa}
+                    href={course.href}
+                />
+            {/each}
+        </div>
+    {:else}
+        <EmptyState title="No courses found" description={emptyDescription} />
+    {/if}
 </div>

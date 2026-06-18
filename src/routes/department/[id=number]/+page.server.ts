@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 
     return {
         department,
-        subdepartments: result.subdepartments,
+        courses: result.courses,
         total: result.total,
         latest,
     };
