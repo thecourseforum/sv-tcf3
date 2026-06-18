@@ -74,7 +74,8 @@
         data.schools.map((school) => {
             const departments = school.departments.flatMap((dept) =>
                 dept.subdepartments.map((sd) => ({
-                    name: `${sd.mnemonic} - ${sd.name}`,
+                    code: sd.mnemonic,
+                    name: sd.name,
                     href: sd.href,
                 })),
             );

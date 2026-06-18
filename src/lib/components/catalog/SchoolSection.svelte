@@ -13,7 +13,7 @@
         id: number;
         name: string;
         departmentCount: number;
-        departments: Array<{ name: string; href: string }>;
+        departments: Array<{ name: string; href: string; code?: string }>;
         defaultOpen?: boolean;
     } = $props();
 
@@ -35,7 +35,7 @@
             {open ? 'rounded-t-xl border-b-transparent' : 'rounded-xl'}"
     >
         <span
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-[var(--fg-muted)]"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-blue-100)] text-[var(--primary)] dark:bg-[var(--bg-muted)]"
         >
             <GraduationCap class="h-5 w-5" aria-hidden="true" />
         </span>
@@ -61,7 +61,11 @@
             class="grid grid-cols-1 gap-2 rounded-b-xl border border-t-0 border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
             {#each departments as dept (dept.href)}
-                <DepartmentCard name={dept.name} href={dept.href} />
+                <DepartmentCard
+                    name={dept.name}
+                    href={dept.href}
+                    code={dept.code}
+                />
             {/each}
         </div>
     {/if}
