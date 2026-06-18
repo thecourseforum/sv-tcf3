@@ -67,7 +67,7 @@
 
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-[var(--fg)]">Search Results</h1>
+        <h1 class="text-4xl font-normal text-[var(--fg)]">Search Results</h1>
         {#if data.q}
             <p class="mt-1 text-sm text-[var(--fg-muted)]">
                 Showing matches for <span

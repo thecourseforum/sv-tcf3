@@ -51,7 +51,7 @@
 
     <!-- Course Header -->
     <header class="mt-6">
-        <h1 class="text-3xl font-normal text-[var(--primary)]">
+        <h1 class="text-3xl font-normal text-[var(--primary)] sm:text-4xl">
             {course.mnemonic}
             {course.number}
         </h1>

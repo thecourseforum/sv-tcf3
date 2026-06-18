@@ -25,15 +25,13 @@
 
     let colorClass = $derived(getRatingColorClass(value, colorScale));
 
+    // tcf2 .rating-stat__value = text-xl/bold in cards (text-lg when compact);
+    // .rating-stat__label = text-xs (never sub-12px).
     let valueSizeClass = $derived(
-        size === "sm" ? "text-base font-bold" : "text-xl font-bold",
+        size === "sm" ? "text-lg font-bold" : "text-xl font-bold",
     );
 
-    let labelSizeClass = $derived(
-        size === "sm"
-            ? "text-[0.65rem] uppercase tracking-wide"
-            : "text-xs uppercase tracking-wide",
-    );
+    let labelSizeClass = $derived("text-xs uppercase tracking-wide");
 </script>
 
 <div

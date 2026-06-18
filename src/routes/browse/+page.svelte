@@ -100,7 +100,7 @@
     <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Browse" }]} />
 
     <div class="mt-6">
-        <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
+        <h1 class="text-4xl font-normal text-[var(--fg)]">
             {#if data.isSearching}
                 Search Results
             {:else}

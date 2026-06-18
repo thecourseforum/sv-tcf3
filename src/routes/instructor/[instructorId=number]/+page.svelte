@@ -87,7 +87,7 @@
             class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
         >
             <div>
-                <h1 class="text-3xl font-bold text-[var(--fg)]">
+                <h1 class="text-4xl font-normal text-[var(--fg)]">
                     {instructor.fullName}
                 </h1>
                 {#if instructor.email}

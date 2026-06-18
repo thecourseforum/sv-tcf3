@@ -80,7 +80,11 @@ describe("RatingStat", () => {
             size: "sm",
         });
 
-        const valueEl = screen.container.querySelector(".text-base");
+        // tcf2 .rating-stat__value is text-lg when compact (never text-base);
+        // label stays text-xs (12px), not sub-12px.
+        const valueEl = screen.container.querySelector(".text-lg");
         expect(valueEl).not.toBeNull();
+        const labelEl = screen.container.querySelector(".text-xs");
+        expect(labelEl).not.toBeNull();
     });
 });
