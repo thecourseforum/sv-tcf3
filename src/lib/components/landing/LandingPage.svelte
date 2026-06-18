@@ -30,13 +30,13 @@
     <section
         class="flex w-full max-w-3xl flex-col items-center gap-6 text-center"
     >
-        <div class="flex items-center gap-4">
+        <div class="flex items-center justify-center gap-6">
             <img
                 src="/logo.svg"
                 alt="theCourseForum logo"
-                class="h-16 w-16 sm:h-20 sm:w-20"
-                width="80"
-                height="80"
+                class="h-20 w-20 shrink-0 md:h-44 md:w-44"
+                width="180"
+                height="180"
             />
             <div class="text-left">
                 <h1
@@ -44,7 +44,9 @@
                 >
                     theCourseForum
                 </h1>
-                <p class="text-base text-[var(--fg-muted)]">
+                <p
+                    class="text-lg leading-relaxed text-[var(--fg-muted)] md:text-xl"
+                >
                     connecting you to the {modeNoun}s you love.
                 </p>
             </div>
