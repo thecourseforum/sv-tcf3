@@ -1,0 +1,267 @@
+<script lang="ts">
+    import type { MePersonalization } from "$lib/types/me";
+    import { ANONYMOUS_ME } from "$lib/types/me";
+    import SearchBar from "$lib/components/ui/SearchBar.svelte";
+    import Dropdown from "$lib/components/ui/Dropdown.svelte";
+    import Button from "$lib/components/ui/Button.svelte";
+    import Icon from "$lib/components/ui/Icon.svelte";
+    import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
+
+    let {
+        currentRoute = "/",
+        showSearch = true,
+        mode = "courses",
+        me = ANONYMOUS_ME,
+    }: {
+        currentRoute?: string;
+        showSearch?: boolean;
+        mode?: "courses" | "clubs";
+        me?: MePersonalization;
+    } = $props();
+
+    let mobileMenuOpen = $state(false);
+    let userDropdownOpen = $state(false);
+    let darkMode = $state(false);
+
+    let modeOptions: [
+        { label: string; value: string },
+        { label: string; value: string },
+    ] = [
+        { label: "Courses", value: "courses" },
+        { label: "Clubs", value: "clubs" },
+    ];
+
+    function handleModeSelect(value: string) {
+        // Navigate to the selected mode root
+        if (typeof window !== "undefined") {
+            window.location.href = value === "clubs" ? "/clubs" : "/";
+        }
+    }
+
+    function toggleTheme() {
+        darkMode = !darkMode;
+        if (typeof document !== "undefined") {
+            document.documentElement.setAttribute(
+                "data-theme",
+                darkMode ? "dark" : "light",
+            );
+        }
+    }
+
+    function toggleMobileMenu() {
+        mobileMenuOpen = !mobileMenuOpen;
+    }
+
+    $effect(() => {
+        if (typeof document !== "undefined") {
+            darkMode =
+                document.documentElement.getAttribute("data-theme") === "dark";
+        }
+    });
+
+    let navLinks = $derived([
+        {
+            label: "Browse",
+            href: "/browse",
+            active: currentRoute.startsWith("/browse"),
+        },
+        {
+            label: "Departments",
+            href: "/departments",
+            active: currentRoute.startsWith("/departments"),
+        },
+        {
+            label: "About",
+            href: "/about",
+            active: currentRoute.startsWith("/about"),
+        },
+    ]);
+</script>
+
+<header
+    class="sticky top-0 z-200 h-16 border-b border-[var(--border)] bg-[var(--bg)]"
+>
+    <div class="mx-auto flex h-full max-w-[80rem] items-center gap-4 px-4">
+        <!-- Logo -->
+        <a
+            href="/"
+            class="flex shrink-0 items-center gap-2 text-[var(--fg)] hover:opacity-80 transition-opacity"
+            aria-label="theCourseForum home"
+        >
+            <Icon name="GraduationCap" size="lg" />
+            <span class="hidden text-lg font-semibold sm:inline">tCF</span>
+        </a>
+
+        <!-- Desktop nav links -->
+        <nav
+            class="hidden items-center gap-1 md:flex"
+            aria-label="Main navigation"
+        >
+            {#each navLinks as link (link.href)}
+                <a
+                    href={link.href}
+                    class="rounded px-3 py-1.5 text-sm font-medium transition-colors duration-150
+                        {link.active
+                        ? 'text-[var(--fg)] bg-[var(--bg-muted)]'
+                        : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                    aria-current={link.active ? "page" : undefined}
+                >
+                    {link.label}
+                </a>
+            {/each}
+        </nav>
+
+        <!-- Mode toggle -->
+        <div class="hidden md:block">
+            <RecencyToggle
+                options={modeOptions}
+                selected={mode}
+                onSelect={handleModeSelect}
+            />
+        </div>
+
+        <!-- Spacer -->
+        <div class="flex-1"></div>
+
+        <!-- Search bar (desktop) -->
+        {#if showSearch}
+            <div class="hidden w-64 lg:block">
+                <SearchBar
+                    variant="default"
+                    placeholder="Search {mode}..."
+                    action="/search"
+                    {mode}
+                />
+            </div>
+        {/if}
+
+        <!-- Theme toggle -->
+        <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            onclick={toggleTheme}
+            aria-label={darkMode
+                ? "Switch to light theme"
+                : "Switch to dark theme"}
+        >
+            {#snippet children()}
+                <Icon name={darkMode ? "Sun" : "Moon"} size="sm" />
+            {/snippet}
+        </Button>
+
+        <!-- User menu / Sign in -->
+        {#if me.isAuthenticated && me.user}
+            <Dropdown
+                id="user-menu"
+                align="right"
+                bind:open={userDropdownOpen}
+                triggerAriaLabel="User menu"
+            >
+                {#snippet trigger()}
+                    <span
+                        class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white"
+                    >
+                        {me.user?.firstName?.charAt(
+                            0,
+                        )}{me.user?.lastName?.charAt(0)}
+                    </span>
+                {/snippet}
+                {#snippet children()}
+                    <div class="px-3 py-2 border-b border-[var(--border)]">
+                        <p class="text-sm font-medium text-[var(--fg)]">
+                            {me.user?.firstName}
+                            {me.user?.lastName}
+                        </p>
+                        <p class="text-xs text-[var(--fg-muted)]">
+                            {me.user?.email}
+                        </p>
+                    </div>
+                    <a
+                        href="/profile"
+                        role="menuitem"
+                        class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                    >
+                        Profile
+                    </a>
+                    <a
+                        href="/my-reviews"
+                        role="menuitem"
+                        class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                    >
+                        My Reviews
+                    </a>
+                    <div class="border-t border-[var(--border)] mt-1 pt-1">
+                        <a
+                            href="/logout"
+                            role="menuitem"
+                            class="block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                        >
+                            Sign Out
+                        </a>
+                    </div>
+                {/snippet}
+            </Dropdown>
+        {:else}
+            <Button variant="primary" size="sm" href="/login">
+                {#snippet children()}
+                    Sign In
+                {/snippet}
+            </Button>
+        {/if}
+
+        <!-- Mobile menu toggle -->
+        <button
+            type="button"
+            class="inline-flex items-center justify-center rounded p-2 text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] md:hidden
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onclick={toggleMobileMenu}
+        >
+            <Icon name={mobileMenuOpen ? "X" : "Menu"} size="md" />
+        </button>
+    </div>
+
+    <!-- Mobile menu panel -->
+    {#if mobileMenuOpen}
+        <nav
+            class="border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:hidden"
+            aria-label="Mobile navigation"
+        >
+            {#if showSearch}
+                <div class="mb-3">
+                    <SearchBar
+                        variant="default"
+                        placeholder="Search {mode}..."
+                        action="/search"
+                        {mode}
+                    />
+                </div>
+            {/if}
+
+            <div class="mb-3">
+                <RecencyToggle
+                    options={modeOptions}
+                    selected={mode}
+                    onSelect={handleModeSelect}
+                />
+            </div>
+
+            <div class="flex flex-col gap-1">
+                {#each navLinks as link (link.href)}
+                    <a
+                        href={link.href}
+                        class="rounded px-3 py-2 text-sm font-medium transition-colors
+                            {link.active
+                            ? 'text-[var(--fg)] bg-[var(--bg-muted)]'
+                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-muted)]'}"
+                        aria-current={link.active ? "page" : undefined}
+                    >
+                        {link.label}
+                    </a>
+                {/each}
+            </div>
+        </nav>
+    {/if}
+</header>

@@ -1,0 +1,93 @@
+<script lang="ts">
+    import CourseCard from "$lib/components/catalog/CourseCard.svelte";
+    import Pagination from "$lib/components/ui/Pagination.svelte";
+
+    export interface CourseCardProps {
+        mnemonic: string;
+        number: string;
+        title: string;
+        semesterLastTaught: string | null;
+        description: string | null;
+        averageRating: number | null;
+        averageDifficulty: number | null;
+        averageGpa: number | null;
+        href: string;
+    }
+
+    export interface PaginationState {
+        currentPage: number;
+        totalPages: number;
+        baseHref: string;
+        anchor?: string;
+    }
+
+    let {
+        grouped,
+        total,
+        pageObj = null,
+        emptyTitle = "No results found",
+        emptyDescription = "Try adjusting your search or filter criteria.",
+    }: {
+        grouped: Record<
+            string,
+            { deptId: number; subdeptName: string; courses: CourseCardProps[] }
+        >;
+        total: number;
+        pageObj?: PaginationState | null;
+        emptyTitle?: string;
+        emptyDescription?: string;
+    } = $props();
+
+    let departmentKeys = $derived(Object.keys(grouped));
+    let isEmpty = $derived(departmentKeys.length === 0);
+
+    let currentPage = $state(pageObj?.currentPage ?? 1);
+
+    function handlePageChange(page: number) {
+        currentPage = page;
+    }
+</script>
+
+<section aria-label="Browse results" class="flex flex-col gap-8">
+    {#if isEmpty}
+        <div
+            class="flex flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-16 text-center"
+        >
+            <h2 class="text-lg font-semibold text-[var(--fg)]">{emptyTitle}</h2>
+            <p class="text-sm text-[var(--fg-muted)]">{emptyDescription}</p>
+        </div>
+    {:else}
+        <p class="text-sm text-[var(--fg-muted)]">
+            {total} course{total === 1 ? "" : "s"} found
+        </p>
+
+        {#each departmentKeys as key (key)}
+            {@const dept = grouped[key]}
+            <div class="flex flex-col gap-4">
+                <h2
+                    class="border-b border-[var(--border)] pb-2 text-base font-semibold text-[var(--fg)]"
+                >
+                    {dept.subdeptName}
+                </h2>
+                <div class="flex flex-col gap-3">
+                    {#each dept.courses as course (course.href)}
+                        <CourseCard {...course} />
+                    {/each}
+                </div>
+            </div>
+        {/each}
+
+        {#if pageObj && pageObj.totalPages > 1}
+            <div class="flex justify-center pt-4">
+                <Pagination
+                    {currentPage}
+                    totalPages={pageObj.totalPages}
+                    baseHref={pageObj.baseHref}
+                    anchor={pageObj.anchor ?? ""}
+                    ariaLabel="Browse results pagination"
+                    onPageChange={handlePageChange}
+                />
+            </div>
+        {/if}
+    {/if}
+</section>

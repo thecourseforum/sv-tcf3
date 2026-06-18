@@ -1,0 +1,283 @@
+/**
+ * Browse queries — data access for school/department/subject grid and advanced search.
+ */
+import { db } from "../index";
+import { sql, type SQL } from "drizzle-orm";
+import { paginate, type PaginatedResult } from "./helpers";
+
+// =============================================================================
+// getSchoolsWithDepartments
+// =============================================================================
+
+export interface BrowseDepartment {
+    id: number;
+    name: string;
+    subdepartments: Array<{
+        id: number;
+        mnemonic: string;
+        name: string;
+        href: string;
+    }>;
+}
+
+export interface BrowseSchool {
+    id: number;
+    name: string;
+    departments: BrowseDepartment[];
+}
+
+/**
+ * Get all schools with their departments and subdepartments.
+ * Shaped for the /browse page (SchoolSection → DepartmentCard grid).
+ */
+export async function getSchoolsWithDepartments(): Promise<BrowseSchool[]> {
+    const rows = await db.execute<{
+        school_id: number;
+        school_name: string;
+        dept_id: number;
+        dept_name: string;
+        subdept_id: number;
+        subdept_mnemonic: string;
+        subdept_name: string;
+    }>(sql`
+        SELECT
+            s.id AS school_id,
+            s.name AS school_name,
+            d.id AS dept_id,
+            d.name AS dept_name,
+            sd.id AS subdept_id,
+            sd.mnemonic AS subdept_mnemonic,
+            sd.name AS subdept_name
+        FROM school s
+        JOIN department d ON d.school_id = s.id
+        JOIN subdepartment sd ON sd.department_id = d.id
+        ORDER BY s.name ASC, d.name ASC, sd.mnemonic ASC
+    `);
+
+    // Group by school → department → subdepartments
+    const schoolMap = new Map<number, BrowseSchool>();
+
+    for (const row of rows) {
+        let school = schoolMap.get(row.school_id);
+        if (!school) {
+            school = {
+                id: row.school_id,
+                name: row.school_name,
+                departments: [],
+            };
+            schoolMap.set(row.school_id, school);
+        }
+
+        let dept = school.departments.find((d) => d.id === row.dept_id);
+        if (!dept) {
+            dept = { id: row.dept_id, name: row.dept_name, subdepartments: [] };
+            school.departments.push(dept);
+        }
+
+        dept.subdepartments.push({
+            id: row.subdept_id,
+            mnemonic: row.subdept_mnemonic,
+            name: row.subdept_name,
+            href: `/browse/${row.subdept_mnemonic}`,
+        });
+    }
+
+    return Array.from(schoolMap.values());
+}
+
+// =============================================================================
+// advancedSearch
+// =============================================================================
+
+export interface AdvancedSearchFilters {
+    query?: string;
+    semesterId?: number;
+    schoolId?: number;
+    subdepartmentId?: number;
+    disciplineId?: number;
+    days?: string[]; // e.g. ['monday', 'wednesday']
+    sort?: "number" | "rating" | "difficulty" | "gpa";
+    sortOrder?: "asc" | "desc";
+}
+
+export interface AdvancedSearchCourse {
+    id: number;
+    title: string;
+    description: string;
+    number: number;
+    mnemonic: string;
+    combinedMnemonicNumber: string;
+    semesterLastTaught: string | null;
+    averageRating: number | null;
+    averageDifficulty: number | null;
+    averageGpa: number | null;
+    href: string;
+}
+
+/**
+ * Advanced search with structured filters (semester, school, subject, discipline, days, sort).
+ * Supports pagination.
+ *
+ * Builds a dynamic query using drizzle's sql tagged template for proper parameterization.
+ */
+export async function advancedSearch(
+    filters: AdvancedSearchFilters,
+    options: { page?: number; pageSize?: number } = {},
+): Promise<PaginatedResult<AdvancedSearchCourse>> {
+    const page = options.page ?? 1;
+    const pageSize = options.pageSize ?? 25;
+    const offset = (page - 1) * pageSize;
+
+    // Build WHERE fragments using drizzle sql`` (parameterized)
+    const conditions: SQL[] = [sql`1=1`];
+
+    if (filters.query) {
+        conditions.push(
+            sql`(c.combined_mnemonic_number % ${filters.query} OR c.title % ${filters.query})`,
+        );
+    }
+
+    if (filters.semesterId) {
+        conditions.push(sql`c.semester_last_taught_id = ${filters.semesterId}`);
+    }
+
+    if (filters.schoolId) {
+        conditions.push(sql`sch.id = ${filters.schoolId}`);
+    }
+
+    if (filters.subdepartmentId) {
+        conditions.push(sql`sd.id = ${filters.subdepartmentId}`);
+    }
+
+    if (filters.disciplineId) {
+        conditions.push(
+            sql`EXISTS (SELECT 1 FROM course_discipline cd WHERE cd.course_id = c.id AND cd.discipline_id = ${filters.disciplineId})`,
+        );
+    }
+
+    if (filters.days && filters.days.length > 0) {
+        // Only allow known day columns to prevent injection
+        const validDays = new Set([
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+        ]);
+        const safeDays = filters.days.filter((d) => validDays.has(d));
+        if (safeDays.length > 0) {
+            const dayCondition = safeDays
+                .map((day) => `st.${day} = false`)
+                .join(" AND ");
+            conditions.push(
+                sql`EXISTS (
+                    SELECT 1 FROM section sec
+                    JOIN section_time st ON st.section_id = sec.id
+                    WHERE sec.course_id = c.id AND ${sql.raw(dayCondition)}
+                )`,
+            );
+        }
+    }
+
+    // Combine conditions with AND
+    const whereClause = sql.join(conditions, sql` AND `);
+
+    // ORDER BY (safe — enum-only values, no user strings)
+    const sortOrder = filters.sortOrder === "desc" ? "DESC" : "ASC";
+    let orderByRaw: string;
+    switch (filters.sort) {
+        case "rating":
+            orderByRaw = `avg_rating ${sortOrder} NULLS LAST`;
+            break;
+        case "difficulty":
+            orderByRaw = `avg_difficulty ${sortOrder} NULLS LAST`;
+            break;
+        case "gpa":
+            orderByRaw = `avg_gpa ${sortOrder} NULLS LAST`;
+            break;
+        case "number":
+        default:
+            orderByRaw = `sd.mnemonic ASC, c.number ${sortOrder}`;
+            break;
+    }
+
+    // Count
+    const countRows = await db.execute<{ cnt: string }>(sql`
+        SELECT COUNT(*)::text AS cnt
+        FROM course c
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN department d ON d.id = sd.department_id
+        JOIN school sch ON sch.id = d.school_id
+        WHERE ${whereClause}
+    `);
+    const total = parseInt(countRows[0]?.cnt ?? "0", 10);
+
+    // Results
+    const rows = await db.execute<{
+        id: number;
+        title: string;
+        description: string;
+        number: number;
+        mnemonic: string;
+        combined_mnemonic_number: string;
+        semester_season: string | null;
+        semester_year: number | null;
+        avg_rating: string | null;
+        avg_difficulty: string | null;
+        avg_gpa: string | null;
+    }>(sql`
+        SELECT
+            c.id,
+            c.title,
+            c.description,
+            c.number,
+            sd.mnemonic,
+            c.combined_mnemonic_number,
+            sem.season AS semester_season,
+            sem.year AS semester_year,
+            (
+                SELECT AVG((r.instructor_rating + r.enjoyability + r.recommendability) / 3.0)
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+            ) AS avg_rating,
+            (
+                SELECT AVG(r.difficulty)
+                FROM review r WHERE r.course_id = c.id AND r.hidden = false
+            ) AS avg_difficulty,
+            (
+                SELECT AVG(cg.average)
+                FROM course_grade cg WHERE cg.course_id = c.id
+            ) AS avg_gpa
+        FROM course c
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN department d ON d.id = sd.department_id
+        JOIN school sch ON sch.id = d.school_id
+        JOIN semester sem ON sem.id = c.semester_last_taught_id
+        WHERE ${whereClause}
+        ORDER BY ${sql.raw(orderByRaw)}
+        LIMIT ${pageSize} OFFSET ${offset}
+    `);
+
+    const items: AdvancedSearchCourse[] = rows.map((r) => {
+        const semLabel =
+            r.semester_season && r.semester_year
+                ? `${r.semester_season.charAt(0).toUpperCase() + r.semester_season.slice(1).toLowerCase()} ${r.semester_year}`
+                : null;
+        return {
+            id: r.id,
+            title: r.title,
+            description: r.description,
+            number: r.number,
+            mnemonic: r.mnemonic,
+            combinedMnemonicNumber: r.combined_mnemonic_number,
+            semesterLastTaught: semLabel,
+            averageRating: r.avg_rating ? parseFloat(r.avg_rating) : null,
+            averageDifficulty: r.avg_difficulty
+                ? parseFloat(r.avg_difficulty)
+                : null,
+            averageGpa: r.avg_gpa ? parseFloat(r.avg_gpa) : null,
+            href: `/${r.mnemonic}/${r.number}`,
+        };
+    });
+
+    return paginate(items, total, page, pageSize);
+}
