@@ -3,9 +3,12 @@ import type { PageServerLoad } from "./$types";
 import {
     getCourseByMnemonicNumber,
     getInstructorById,
-    getReviewsForCourseInstructor,
+    getPaginatedReviewsForCourseInstructor,
     countReviewsForCourseInstructor,
     getCourseInstructorGrades,
+    getSectionsForCourseInstructor,
+    getReviewLLMSummary,
+    getSemesterLastTaughtForPair,
     type ReviewSortMethod,
 } from "$lib/server/db/queries";
 import {
@@ -22,6 +25,8 @@ const VALID_SORTS: ReviewSortMethod[] = [
     "highest",
     "lowest",
 ];
+
+const REVIEWS_PER_PAGE = 10;
 
 export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
     const mnemonic = params.mnemonic.toUpperCase();
@@ -41,6 +46,10 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
         ? (sortParam as ReviewSortMethod)
         : "recent";
 
+    // Parse page from query string
+    const pageParam = url.searchParams.get("page");
+    const page = pageParam ? Math.max(1, parseInt(pageParam, 10) || 1) : 1;
+
     // Load course
     const course = await getCourseByMnemonicNumber(mnemonic, courseNumber);
     if (!course) {
@@ -53,18 +62,34 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
         error(404, "Instructor not found");
     }
 
-    // Load reviews, count, and grades in parallel
-    const [reviews, reviewCount, grades] = await Promise.all([
-        getReviewsForCourseInstructor(course.id, instructorId, sort),
+    // Load reviews (paginated), count, grades, sections, summary, and semester last taught in parallel
+    const [
+        paginatedReviews,
+        reviewCount,
+        grades,
+        sectionsResult,
+        reviewSummary,
+        semesterLastTaught,
+    ] = await Promise.all([
+        getPaginatedReviewsForCourseInstructor(
+            course.id,
+            instructorId,
+            sort,
+            page,
+            REVIEWS_PER_PAGE,
+        ),
         countReviewsForCourseInstructor(course.id, instructorId),
         getCourseInstructorGrades(course.id, instructorId),
+        getSectionsForCourseInstructor(course.id, instructorId),
+        getReviewLLMSummary(course.id, instructorId),
+        getSemesterLastTaughtForPair(course.id, instructorId),
     ]);
 
     // Compute per-dimension averages from reviews for RatingsPanel
-    const ratingAverages = computeRatingAverages(reviews);
+    const ratingAverages = computeRatingAverages(paginatedReviews.items);
 
     // Extract review IDs for client-side /api/me hydration
-    const reviewIds = reviews.map((r) => r.id);
+    const reviewIds = paginatedReviews.items.map((r) => r.id);
 
     // Set public cache headers (anonymous page)
     setPublicCache(setHeaders, [
@@ -91,7 +116,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
             lastName: instructor.lastName,
             fullName: instructor.fullName,
         },
-        reviews: reviews.map((r) => ({
+        reviews: paginatedReviews.items.map((r) => ({
             id: String(r.id),
             authorName: "Anonymous",
             semester: r.semesterLabel,
@@ -130,6 +155,13 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
               }
             : null,
         sort,
+        page,
+        totalPages: paginatedReviews.totalPages,
+        sections: sectionsResult.sections,
+        semCode: sectionsResult.semCode,
+        isCurrentSemester: sectionsResult.isCurrentSemester,
+        reviewSummary,
+        semesterLastTaught: semesterLastTaught ?? "Unknown",
     };
 };
 

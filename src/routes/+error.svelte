@@ -2,27 +2,43 @@
     import { page } from "$app/state";
 </script>
 
+<svelte:head>
+    <title>{page.status} | theCourseForum</title>
+</svelte:head>
+
 <div
     class="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center"
 >
-    <h1 class="text-6xl font-bold tracking-tight text-[var(--fg)]">
-        {page.status}
-    </h1>
+    <img
+        src="/logo.svg"
+        alt="theCourseForum logo"
+        width="120"
+        height="120"
+        class="mb-6"
+    />
 
     {#if page.status === 404}
+        <h1 class="text-5xl font-bold tracking-tight text-[var(--fg)]">
+            Oops!
+        </h1>
         <p class="mt-4 text-lg text-[var(--fg-muted)]">
-            Page not found. The URL you requested does not exist.
+            Looks like this page doesn't exist. Go back <a
+                href="/"
+                class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
+                >home</a
+            >.
         </p>
     {:else}
+        <h1 class="text-5xl font-bold tracking-tight text-[var(--fg)]">
+            {page.status}
+        </h1>
         <p class="mt-4 text-lg text-[var(--fg-muted)]">
-            {page.error?.message ?? "Something went wrong."}
+            {page.error?.message ?? "Something went wrong."} Go back
+            <a
+                href="/"
+                class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
+                >home</a
+            >.
         </p>
     {/if}
-
-    <a
-        href="/"
-        class="mt-8 inline-flex items-center rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
-    >
-        Back to home
-    </a>
 </div>

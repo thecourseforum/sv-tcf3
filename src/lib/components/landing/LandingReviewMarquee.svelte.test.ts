@@ -33,7 +33,7 @@ describe("LandingReviewMarquee", () => {
         await render(LandingReviewMarquee, { items: sampleItems });
 
         await expect
-            .element(page.getByRole("marquee", { name: "Spotlight reviews" }))
+            .element(page.getByRole("marquee", { name: "Recent reviews" }))
             .toBeInTheDocument();
     });
 

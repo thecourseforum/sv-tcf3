@@ -25,5 +25,3 @@
 <Story name="Default" {template} args={{ mode: "courses" }} />
 
 <Story name="DarkTheme" template={darkTemplate} args={{ mode: "courses" }} />
-
-<Story name="ClubsMode" {template} args={{ mode: "clubs" }} />

@@ -14,7 +14,7 @@
 
 {#if items.length > 0}
     <section
-        aria-label="Spotlight reviews"
+        aria-label="Recent reviews"
         class="relative w-full overflow-hidden py-6"
         role="marquee"
         onmouseenter={() => (isPaused = true)}

@@ -3,7 +3,7 @@
  */
 import { db } from "../index";
 import { sql } from "drizzle-orm";
-import { formatSemesterLabel } from "./helpers";
+import { formatSemesterLabel, paginate, type PaginatedResult } from "./helpers";
 
 // =============================================================================
 // getInstructorById
@@ -33,16 +33,25 @@ export interface InstructorDetail {
     averageDifficulty: number | null;
     averageGpa: number | null;
     totalReviews: number;
-    courses: InstructorCourseBreakdown[];
+    courses: PaginatedResult<InstructorCourseBreakdown>;
+    isTeachingCurrentSemester: boolean;
 }
+
+const PAGE_SIZE = 20;
 
 /**
  * Get an instructor by ID with overall averages and per-course breakdown.
+ * Supports recency filtering (latest semester vs last 5 years) and pagination.
  * Returns null if not found or hidden.
  */
 export async function getInstructorById(
     id: number,
+    options: { latest?: boolean; page?: number } = {},
 ): Promise<InstructorDetail | null> {
+    const latest = options.latest ?? true;
+    const page = options.page ?? 1;
+    const offset = (page - 1) * PAGE_SIZE;
+
     // Basic instructor info
     const instrRows = await db.execute<{
         id: number;
@@ -82,7 +91,47 @@ export async function getInstructorById(
         WHERE cig.instructor_id = ${id}
     `);
 
-    // Per-course breakdown
+    // Determine current semester for is_teaching check
+    const [currentSem] = await db.execute<{
+        number: number;
+    }>(sql`
+        SELECT number FROM semester ORDER BY number DESC LIMIT 1
+    `);
+    const currentSemNumber = currentSem?.number ?? 0;
+
+    // Build semester filter for course listing
+    const semesterFilter = latest
+        ? sql`AND latest_sem.number = ${currentSemNumber}`
+        : sql`AND latest_sem.year >= (SELECT year - 5 FROM semester WHERE number = ${currentSemNumber})`;
+
+    // Count total courses matching filter (excluding sub-1000)
+    const [countRow] = await db.execute<{ cnt: string }>(sql`
+        WITH instructor_courses AS (
+            SELECT DISTINCT c.id AS course_id
+            FROM section_instructor si
+            JOIN section s ON s.id = si.section_id
+            JOIN course c ON c.id = s.course_id
+            WHERE si.instructor_id = ${id}
+              AND c.number >= 1000
+        )
+        SELECT COUNT(*)::text AS cnt
+        FROM instructor_courses ic
+        JOIN course c ON c.id = ic.course_id
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN LATERAL (
+            SELECT sem.season, sem.year, sem.number
+            FROM section s
+            JOIN section_instructor si ON si.section_id = s.id
+            JOIN semester sem ON sem.id = s.semester_id
+            WHERE s.course_id = c.id AND si.instructor_id = ${id}
+            ORDER BY sem.number DESC
+            LIMIT 1
+        ) latest_sem ON true
+        WHERE 1=1 ${semesterFilter}
+    `);
+    const total = parseInt(countRow?.cnt ?? "0", 10);
+
+    // Per-course breakdown with pagination and recency filter (excluding sub-1000)
     const courseRows = await db.execute<{
         course_id: number;
         title: string;
@@ -95,6 +144,7 @@ export async function getInstructorById(
         review_count: string;
         latest_semester_season: string;
         latest_semester_year: number;
+        latest_semester_number: number;
     }>(sql`
         WITH instructor_courses AS (
             SELECT DISTINCT c.id AS course_id
@@ -102,6 +152,7 @@ export async function getInstructorById(
             JOIN section s ON s.id = si.section_id
             JOIN course c ON c.id = s.course_id
             WHERE si.instructor_id = ${id}
+              AND c.number >= 1000
         )
         SELECT
             c.id AS course_id,
@@ -130,7 +181,8 @@ export async function getInstructorById(
                 WHERE r.course_id = c.id AND r.instructor_id = ${id} AND r.hidden = false
             ) AS review_count,
             latest_sem.season AS latest_semester_season,
-            latest_sem.year AS latest_semester_year
+            latest_sem.year AS latest_semester_year,
+            latest_sem.number AS latest_semester_number
         FROM instructor_courses ic
         JOIN course c ON c.id = ic.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
@@ -143,8 +195,15 @@ export async function getInstructorById(
             ORDER BY sem.number DESC
             LIMIT 1
         ) latest_sem ON true
+        WHERE 1=1 ${semesterFilter}
         ORDER BY sd.name ASC, c.number ASC
+        LIMIT ${PAGE_SIZE} OFFSET ${offset}
     `);
+
+    // Check if any course in the result set is from the current semester
+    const isTeachingCurrentSemester = courseRows.some(
+        (r) => r.latest_semester_number === currentSemNumber,
+    );
 
     const courses: InstructorCourseBreakdown[] = courseRows.map((r) => ({
         courseId: r.course_id,
@@ -177,6 +236,7 @@ export async function getInstructorById(
             : null,
         averageGpa: overallGpa?.avg_gpa ? parseFloat(overallGpa.avg_gpa) : null,
         totalReviews: parseInt(overallStats?.total_reviews ?? "0", 10),
-        courses,
+        courses: paginate(courses, total, page, PAGE_SIZE),
+        isTeachingCurrentSemester,
     };
 }

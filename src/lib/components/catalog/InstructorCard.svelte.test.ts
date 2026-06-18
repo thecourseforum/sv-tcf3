@@ -45,7 +45,7 @@ describe("InstructorCard", () => {
     });
 
     it("renders section times when times are provided", async () => {
-        await render(InstructorCard, {
+        const screen = await render(InstructorCard, {
             instructorId: 101,
             courseId: 42,
             fullName: "Aaron Bloomfield",
@@ -57,10 +57,10 @@ describe("InstructorCard", () => {
             href: "/instructor/101/course/42",
         });
 
-        await expect
-            .element(page.getByRole("list", { name: "Section times" }))
-            .toBeInTheDocument();
-        await expect.element(page.getByText("001:")).toBeInTheDocument();
+        const timesContainer = screen.container.querySelector(
+            '[aria-label="Section times"]',
+        );
+        expect(timesContainer).not.toBeNull();
         await expect
             .element(page.getByText("MWF 10:00-10:50"))
             .toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("InstructorCard", () => {
         expect(list).toBeNull();
     });
 
-    it("renders multiple sections with their times", async () => {
+    it("renders multiple sections with their times as flat elements", async () => {
         await render(InstructorCard, {
             instructorId: 104,
             courseId: 42,
@@ -102,11 +102,11 @@ describe("InstructorCard", () => {
             href: "/instructor/104/course/42",
         });
 
-        await expect.element(page.getByText("001:")).toBeInTheDocument();
-        await expect.element(page.getByText("002:")).toBeInTheDocument();
-        await expect.element(page.getByText("003:")).toBeInTheDocument();
         await expect
             .element(page.getByText("MWF 9:00-9:50"))
+            .toBeInTheDocument();
+        await expect
+            .element(page.getByText("MWF 11:00-11:50"))
             .toBeInTheDocument();
         await expect
             .element(page.getByText("TR 14:00-15:15"))

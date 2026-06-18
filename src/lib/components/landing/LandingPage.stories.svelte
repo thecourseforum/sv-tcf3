@@ -13,72 +13,38 @@
 
     const sampleReviews = [
         {
-            href: "/courses/CS/2150/reviews/1",
+            href: "/CS/2150/42",
             text: "Excellent course that covers data structures in depth. The projects are challenging but rewarding.",
-            source: "CS 2150 - Program & Data Representation",
+            source: "CS 2150 · Mark Floryan",
         },
         {
-            href: "/courses/ECON/2010/reviews/2",
+            href: "/ECON/2010/7",
             text: "Professor explains concepts clearly and the exams are fair. Would highly recommend.",
-            source: "ECON 2010 - Principles of Economics",
+            source: "ECON 2010 · Kenneth Elzinga",
         },
         {
-            href: "/courses/PSYC/1010/reviews/3",
+            href: "/PSYC/1010/15",
             text: "Fun intro class with engaging lectures. Light workload and interesting material.",
-            source: "PSYC 1010 - Introduction to Psychology",
+            source: "PSYC 1010 · Dennis Proffitt",
         },
         {
-            href: "/courses/MATH/3351/reviews/4",
+            href: "/MATH/3351/22",
             text: "Tough but essential for engineering majors. Office hours are a must.",
-            source: "MATH 3351 - Elementary Linear Algebra",
+            source: "MATH 3351 · Thomas Humphries",
         },
         {
-            href: "/courses/ENGR/1624/reviews/5",
+            href: "/ENGR/1624/31",
             text: "Great hands-on introduction to engineering. The team project is a highlight.",
-            source: "ENGR 1624 - Introduction to Engineering",
+            source: "ENGR 1624 · Chloe Edwards",
         },
     ];
-
-    const authenticatedMe = {
-        isAuthenticated: true,
-        user: {
-            id: 42,
-            firstName: "Jordan",
-            lastName: "Lee",
-            email: "jl4zx@virginia.edu",
-            graduationYear: "2026",
-        },
-        votes: {},
-        ownedReviewIds: new Set<string>(),
-    };
-
-    const anonymousMe = {
-        isAuthenticated: false,
-        user: null,
-        votes: {},
-        ownedReviewIds: new Set<string>(),
-    };
 </script>
 
 <Story
-    name="AuthenticatedCoursesMode"
+    name="CoursesMode"
     args={{
         modeNoun: "course",
         spotlightReviews: sampleReviews,
-        me: authenticatedMe,
-    }}
->
-    {#snippet template(args: Props)}
-        <LandingPage {...args} />
-    {/snippet}
-</Story>
-
-<Story
-    name="UnauthenticatedCoursesMode"
-    args={{
-        modeNoun: "course",
-        spotlightReviews: sampleReviews,
-        me: anonymousMe,
     }}
 >
     {#snippet template(args: Props)}
@@ -102,7 +68,6 @@
                 source: "Hiking Club",
             },
         ],
-        me: anonymousMe,
     }}
 >
     {#snippet template(args: Props)}
@@ -115,7 +80,6 @@
     args={{
         modeNoun: "course",
         spotlightReviews: [],
-        me: authenticatedMe,
     }}
 >
     {#snippet template(args: Props)}
@@ -128,7 +92,6 @@
     args={{
         modeNoun: "course",
         spotlightReviews: sampleReviews,
-        me: anonymousMe,
     }}
 >
     {#snippet template(args: Props)}

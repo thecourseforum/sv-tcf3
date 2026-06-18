@@ -3,13 +3,46 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Course reviews, ratings, and schedule tools for UVA students."
+        />
+        <meta name="keywords" content="UVA, courses, reviews, theCourseForum" />
+        <!-- Open Graph -->
+        <meta property="og:title" content="theCourseForum" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://www.thecourseforum.com" />
+        <meta property="og:image" content="%sveltekit.assets%/logo.png" />
+        <meta
+            property="og:description"
+            content="Explore course reviews, ratings, and insights to help you make informed decisions at UVA."
+        />
+        <meta property="og:site_name" content="theCourseForum" />
+        <meta property="og:locale" content="en_US" />
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="theCourseForum" />
+        <meta
+            name="twitter:description"
+            content="Explore course reviews, ratings, and insights to help you make informed decisions at UVA."
+        />
+        <meta name="twitter:image" content="%sveltekit.assets%/logo.png" />
+        <meta name="twitter:site" content="@theCourseForum" />
         <link
             rel="icon"
             href="%sveltekit.assets%/favicon.svg"
             type="image/svg+xml"
         />
+        <!-- Dark mode init to prevent FOUC -->
+        <script>
+            (function () {
+                var saved = localStorage.getItem("theme");
+                var theme = saved || "light";
+                document.documentElement.setAttribute("data-theme", theme);
+            })();
+        </script>
         %sveltekit.head%
-        <!--        Google Tag Manager -->
+        <!-- Google Tag Manager -->
         <script>
             (function (w, d, s, l, i) {
                 w[l] = w[l] || [];
@@ -25,7 +58,7 @@
                 f.parentNode.insertBefore(j, f);
             })(window, document, "script", "dataLayer", "GTM-54T5TXX");
         </script>
-        <!--Google AdSense-->
+        <!-- Google AdSense -->
         <script
             data-ad-client="ca-pub-1816162577232603"
             async
@@ -34,6 +67,12 @@
     </head>
 
     <body data-sveltekit-preload-data="hover">
+        <!-- Skip to main content -->
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:absolute focus:z-[9999] focus:bg-[var(--primary)] focus:px-4 focus:py-2 focus:text-white"
+            >Skip to main content</a
+        >
         <div style="display: contents">%sveltekit.body%</div>
         <!-- Google Tag Manager (noscript) -->
         <noscript

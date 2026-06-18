@@ -39,10 +39,15 @@ describe("AppHeader", () => {
         expect(desktopAboutLink!.getAttribute("aria-current")).toBeNull();
     });
 
-    it("shows Sign In button when anonymous (not authenticated)", async () => {
-        await render(AppHeader);
+    it("shows Sign In button linking to /auth/login when anonymous", async () => {
+        const screen = await render(AppHeader);
 
         await expect.element(page.getByText("Sign In")).toBeInTheDocument();
+
+        const signInLink = screen.container.querySelector(
+            'a[href="/auth/login"]',
+        );
+        expect(signInLink).not.toBeNull();
     });
 
     it("shows user initials avatar when authenticated", async () => {
@@ -67,6 +72,76 @@ describe("AppHeader", () => {
         // Sign In should not be present
         const signInLocator = page.getByText("Sign In");
         await expect.element(signInLocator).not.toBeInTheDocument();
+    });
+
+    it("shows My Profile and My Reviews in user dropdown", async () => {
+        const me: MePersonalization = {
+            isAuthenticated: true,
+            user: {
+                id: 1,
+                firstName: "Jane",
+                lastName: "Doe",
+                email: "jd4ab@virginia.edu",
+                graduationYear: "2025",
+            },
+            votes: {},
+            ownedReviewIds: new Set(),
+        };
+
+        const screen = await render(AppHeader, { me });
+
+        // Open the user dropdown
+        const userMenuBtn = screen.container.querySelector(
+            'button[aria-label="User menu"]',
+        ) as HTMLElement;
+        expect(userMenuBtn).not.toBeNull();
+        userMenuBtn.click();
+        await new Promise((r) => requestAnimationFrame(r));
+
+        const profileLink =
+            screen.container.querySelector('a[href="/profile"]');
+        expect(profileLink).not.toBeNull();
+        expect(profileLink!.textContent?.trim()).toBe("My Profile");
+
+        const reviewsLink = screen.container.querySelector(
+            'a[href="/profile/reviews"]',
+        );
+        expect(reviewsLink).not.toBeNull();
+        expect(reviewsLink!.textContent?.trim()).toBe("My Reviews");
+    });
+
+    it("renders logout as a POST form", async () => {
+        const me: MePersonalization = {
+            isAuthenticated: true,
+            user: {
+                id: 1,
+                firstName: "Jane",
+                lastName: "Doe",
+                email: "jd4ab@virginia.edu",
+                graduationYear: "2025",
+            },
+            votes: {},
+            ownedReviewIds: new Set(),
+        };
+
+        const screen = await render(AppHeader, { me });
+
+        // Open the user dropdown
+        const userMenuBtn = screen.container.querySelector(
+            'button[aria-label="User menu"]',
+        ) as HTMLElement;
+        expect(userMenuBtn).not.toBeNull();
+        userMenuBtn.click();
+        await new Promise((r) => requestAnimationFrame(r));
+
+        const logoutForm = screen.container.querySelector(
+            'form[action="/auth/logout"][method="post"]',
+        );
+        expect(logoutForm).not.toBeNull();
+
+        const logoutButton = logoutForm!.querySelector('button[type="submit"]');
+        expect(logoutButton).not.toBeNull();
+        expect(logoutButton!.textContent?.trim()).toBe("Sign Out");
     });
 
     it("shows search bar when showSearch is true", async () => {
@@ -101,13 +176,6 @@ describe("AppHeader", () => {
             'input[placeholder="Search clubs..."]',
         );
         expect(searchInput).not.toBeNull();
-    });
-
-    it("renders mode toggle with Courses and Clubs options", async () => {
-        await render(AppHeader, { mode: "courses" });
-
-        await expect.element(page.getByText("Courses")).toBeInTheDocument();
-        await expect.element(page.getByText("Clubs")).toBeInTheDocument();
     });
 
     it("has a theme toggle button", async () => {

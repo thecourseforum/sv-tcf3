@@ -107,14 +107,10 @@ describe("AboutPage", () => {
         await render(AboutPage, baseProps);
 
         await expect
-            .element(page.getByText("About theCourseForum"))
+            .element(page.getByRole("heading", { name: "theCourseForum" }))
             .toBeInTheDocument();
         await expect
-            .element(
-                page.getByText(
-                    "Built by students, for students at the University of Virginia.",
-                ),
-            )
+            .element(page.getByText("Connecting you to the courses you love."))
             .toBeInTheDocument();
     });
 
@@ -131,13 +127,18 @@ describe("AboutPage", () => {
             .element(page.getByRole("heading", { name: "Executive Team" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByRole("heading", { name: "Engineering" }))
+            .element(page.getByRole("heading", { name: "Engineering Team" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByRole("heading", { name: "Design", exact: true }))
+            .element(
+                page.getByRole("heading", {
+                    name: "Design Team",
+                    exact: true,
+                }),
+            )
             .toBeInTheDocument();
         await expect
-            .element(page.getByRole("heading", { name: "Marketing" }))
+            .element(page.getByRole("heading", { name: "Marketing Team" }))
             .toBeInTheDocument();
 
         // Member names should appear
@@ -167,22 +168,22 @@ describe("AboutPage", () => {
         const teamPanel = screen.container.querySelector("#panel-team");
         expect(teamPanel!.hasAttribute("hidden")).toBe(true);
 
-        // History content should appear
-        await expect.element(page.getByText("Our History")).toBeInTheDocument();
+        // History content should appear (timeline cards)
         await expect
-            .element(page.getByText(/founded in 2004/))
+            .element(page.getByRole("heading", { name: "Founding" }))
             .toBeInTheDocument();
-
-        // Founders should appear in history panel
-        await expect
-            .element(page.getByText("David Wilson"))
-            .toBeInTheDocument();
+        await expect.element(page.getByText(/Fall 2005/)).toBeInTheDocument();
     });
 
     it("switches to contributors tab and shows contributor groups", async () => {
         await render(AboutPage, baseProps);
 
         await page.getByRole("tab", { name: /Contributors/ }).click();
+
+        // Founders section appears in contributors tab
+        await expect
+            .element(page.getByText("David Wilson"))
+            .toBeInTheDocument();
 
         await expect
             .element(page.getByText("Fall 2024 Contributors"))
@@ -202,7 +203,7 @@ describe("AboutPage", () => {
         await page.getByRole("tab", { name: /Contributors/ }).click();
 
         await expect
-            .element(page.getByText("No contributors to display yet."))
+            .element(page.getByText("No contributors available."))
             .toBeInTheDocument();
     });
 
@@ -215,7 +216,9 @@ describe("AboutPage", () => {
             .element(page.getByRole("heading", { name: "Our Sponsors" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByText(/made possible by generous support/))
+            .element(
+                page.getByText(/sponsors help us keep theCourseForum running/),
+            )
             .toBeInTheDocument();
     });
 });

@@ -50,18 +50,18 @@ async function getDisciplineChoices(): Promise<Array<[string, string]>> {
 
 // Static choices (no DB query needed)
 const SORT_CHOICES: Array<[string, string]> = [
-    ["number", "Course number"],
-    ["rating", "Rating"],
-    ["difficulty", "Difficulty"],
-    ["gpa", "GPA"],
+    ["number", "Course # (A-Z)"],
+    ["rating", "Rating (High-Low)"],
+    ["gpa", "GPA (High-Low)"],
+    ["difficulty", "Difficulty (Low-High)"],
 ];
 
 const DAYS_CHOICES: Array<[string, string]> = [
-    ["monday", "Monday"],
-    ["tuesday", "Tuesday"],
-    ["wednesday", "Wednesday"],
-    ["thursday", "Thursday"],
-    ["friday", "Friday"],
+    ["monday", "M"],
+    ["tuesday", "T"],
+    ["wednesday", "W"],
+    ["thursday", "Th"],
+    ["friday", "F"],
 ];
 
 // =============================================================================
@@ -75,10 +75,46 @@ const ADVANCED_SEARCH_PARAMS = [
     "sort",
     "discipline",
     "days",
+    "course_number",
+    "title",
+    "min_gpa",
+    "component",
+    "instructor",
+    "description",
+    "units_min",
+    "units_max",
+    "open_sections",
+    "start_time",
+    "end_time",
 ] as const;
 
 function hasSearchParams(url: URL): boolean {
     return ADVANCED_SEARCH_PARAMS.some((p) => url.searchParams.has(p));
+}
+
+// =============================================================================
+// Reorder schools so CLAS and SEAS appear first
+// =============================================================================
+
+function reorderSchools(schools: BrowseSchool[]): BrowseSchool[] {
+    const clasNames = [
+        "College of Arts & Sciences",
+        "College of Arts and Sciences",
+    ];
+    const seasNames = [
+        "School of Engineering & Applied Science",
+        "School of Engineering and Applied Science",
+    ];
+
+    const clas = schools.find((s) => clasNames.some((n) => s.name.includes(n)));
+    const seas = schools.find((s) => seasNames.some((n) => s.name.includes(n)));
+    const rest = schools.filter((s) => s !== clas && s !== seas);
+
+    const ordered: BrowseSchool[] = [];
+    if (clas) ordered.push(clas);
+    if (seas) ordered.push(seas);
+    ordered.push(...rest);
+    return ordered;
 }
 
 // =============================================================================
@@ -90,7 +126,7 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 
     // Always load the schools grid + form choices in parallel
     const [
-        schools,
+        schoolsRaw,
         semesterChoices,
         schoolChoices,
         subjectChoices,
@@ -103,6 +139,9 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
         getDisciplineChoices(),
     ]);
 
+    // Reorder schools: CLAS and SEAS first
+    const schools = reorderSchools(schoolsRaw);
+
     // Parse current filter values from URL
     const values = {
         semester: url.searchParams.get("semester") ?? undefined,
@@ -111,6 +150,17 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
         sort: url.searchParams.get("sort") ?? undefined,
         discipline: url.searchParams.get("discipline") ?? undefined,
         days: url.searchParams.get("days") ?? undefined,
+        course_number: url.searchParams.get("course_number") ?? undefined,
+        title: url.searchParams.get("title") ?? undefined,
+        min_gpa: url.searchParams.get("min_gpa") ?? undefined,
+        component: url.searchParams.get("component") ?? undefined,
+        instructor: url.searchParams.get("instructor") ?? undefined,
+        description: url.searchParams.get("description") ?? undefined,
+        units_min: url.searchParams.get("units_min") ?? undefined,
+        units_max: url.searchParams.get("units_max") ?? undefined,
+        open_sections: url.searchParams.get("open_sections") ?? undefined,
+        start_time: url.searchParams.get("start_time") ?? undefined,
+        end_time: url.searchParams.get("end_time") ?? undefined,
     };
 
     // If advanced-search params present, run the search
@@ -137,8 +187,11 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
             if (!isNaN(parsed)) filters.subdepartmentId = parsed;
         }
         if (values.discipline) {
-            const parsed = parseInt(values.discipline, 10);
-            if (!isNaN(parsed)) filters.disciplineId = parsed;
+            const ids = values.discipline
+                .split(",")
+                .map((s) => parseInt(s, 10))
+                .filter((n) => !isNaN(n));
+            if (ids.length > 0) filters.disciplineId = ids[0];
         }
         if (values.days) {
             filters.days = values.days.split(",").filter(Boolean);
@@ -155,6 +208,14 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
             ) {
                 filters.sort = values.sort as AdvancedSearchFilters["sort"];
             }
+        }
+        if (values.course_number) {
+            filters.query = values.course_number;
+        }
+        if (values.title) {
+            filters.query = filters.query
+                ? `${filters.query} ${values.title}`
+                : values.title;
         }
 
         searchResults = await advancedSearch(filters, { page });

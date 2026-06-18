@@ -22,7 +22,7 @@
             if (!result[key]) {
                 result[key] = {
                     deptId: 0,
-                    subdeptName: `${course.mnemonic} - Courses`,
+                    subdeptName: `${course.mnemonic}`,
                     courses: [],
                 };
             }
@@ -54,7 +54,19 @@
 
     // Determine if any advanced filter params are active (for AdvancedSearchForm)
     let hasAdvancedParams = $derived(
-        !!(data.values.sort || data.values.discipline || data.values.days),
+        !!(
+            data.values.sort ||
+            data.values.discipline ||
+            data.values.days ||
+            data.values.component ||
+            data.values.instructor ||
+            data.values.description ||
+            data.values.units_min ||
+            data.values.units_max ||
+            data.values.open_sections ||
+            data.values.start_time ||
+            data.values.end_time
+        ),
     );
 
     // Map schools to SchoolSection props: flatten subdepartments as "departments"
@@ -77,7 +89,7 @@
 </script>
 
 <svelte:head>
-    <title>Browse Courses | theCourseForum</title>
+    <title>Browse | theCourseForum</title>
     <meta
         name="description"
         content="Browse all schools, departments, and subjects at UVA. Use advanced search to filter courses by semester, school, subject, discipline, and days."
@@ -89,11 +101,21 @@
 
     <div class="mt-6">
         <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
-            Browse Courses
+            {#if data.isSearching}
+                Search Results
+            {:else}
+                Browse
+            {/if}
         </h1>
         <p class="mt-2 text-sm text-[var(--fg-muted)]">
-            Explore all schools and departments, or use the filters below to
-            find specific courses.
+            {#if data.isSearching}
+                {data.searchResults?.total ?? 0} course{(data.searchResults
+                    ?.total ?? 0) === 1
+                    ? ""
+                    : "s"} found.
+            {:else}
+                Find courses and instructors across all UVA departments.
+            {/if}
         </p>
     </div>
 

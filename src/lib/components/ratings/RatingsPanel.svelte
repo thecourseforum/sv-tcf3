@@ -74,7 +74,7 @@
             colorVariant={ratingVariant(difficulty, "difficulty")}
         />
         <RatingBar
-            label="Recommendability"
+            label="Recommend"
             value={recommendability}
             max={5}
             colorVariant={ratingVariant(recommendability, "rating")}
@@ -110,7 +110,7 @@
             compact
         />
         <RatingBar
-            label="Homework"
+            label="Other"
             value={amountHomework}
             max={5}
             colorVariant={ratingVariant(amountHomework, "difficulty")}

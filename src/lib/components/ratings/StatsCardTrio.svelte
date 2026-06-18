@@ -29,10 +29,5 @@
         format="decimal1"
         colorScale="difficulty"
     />
-    <StatsCard
-        value={gpa}
-        label="Average GPA"
-        format="decimal2"
-        colorScale="gpa"
-    />
+    <StatsCard value={gpa} label="GPA" format="decimal2" colorScale="gpa" />
 </div>

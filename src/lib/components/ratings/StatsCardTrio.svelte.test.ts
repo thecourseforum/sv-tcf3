@@ -18,7 +18,7 @@ describe("StatsCardTrio", () => {
 
         await expect.element(page.getByText("Rating")).toBeInTheDocument();
         await expect.element(page.getByText("Difficulty")).toBeInTheDocument();
-        await expect.element(page.getByText("Average GPA")).toBeInTheDocument();
+        await expect.element(page.getByText("GPA")).toBeInTheDocument();
     });
 
     it("renders placeholders when all values are null", async () => {

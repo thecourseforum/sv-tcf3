@@ -6,13 +6,16 @@ import { sql } from "drizzle-orm";
 /**
  * Landing page load — anonymous, publicly cached.
  *
- * Loads a handful of recent review snippets for the spotlight marquee.
+ * Loads recent review snippets for the spotlight marquee.
  * Does NOT read cookies/session (donut-hole rule).
  */
-export const load: PageServerLoad = async ({ setHeaders }) => {
+export const load: PageServerLoad = async ({ url, setHeaders }) => {
     setPublicCache(setHeaders, [browseTag()]);
 
-    // Fetch a few recent non-empty review snippets for the marquee
+    const mode = url.searchParams.get("mode") ?? "courses";
+    const modeNoun: "course" | "club" = mode === "clubs" ? "club" : "course";
+
+    // Fetch recent non-empty review snippets for the marquee
     let spotlightReviews: Array<{
         href: string;
         text: string;
@@ -24,32 +27,42 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
             text: string;
             course_mnemonic: string;
             course_number: number;
-            course_title: string;
+            instructor_id: number;
+            instructor_first_name: string;
+            instructor_last_name: string;
         }>(sql`
             SELECT
                 r.text,
                 sd.mnemonic AS course_mnemonic,
                 c.number AS course_number,
-                c.title AS course_title
+                i.id AS instructor_id,
+                i.first_name AS instructor_first_name,
+                i.last_name AS instructor_last_name
             FROM review r
             JOIN course c ON c.id = r.course_id
             JOIN subdepartment sd ON sd.id = c.subdepartment_id
+            JOIN instructor i ON i.id = r.instructor_id
             WHERE r.hidden = false
               AND r.text != ''
               AND LENGTH(r.text) >= 30
+              AND c.number BETWEEN 1000 AND 9999
+              AND r.instructor_id IS NOT NULL
             ORDER BY r.created DESC
-            LIMIT 8
+            LIMIT 10
         `);
 
         spotlightReviews = rows.map((r) => ({
-            href: `/${r.course_mnemonic}/${r.course_number}`,
-            text: r.text.length > 200 ? r.text.slice(0, 197) + "..." : r.text,
-            source: `${r.course_mnemonic} ${r.course_number} — ${r.course_title}`,
+            href: `/${r.course_mnemonic}/${r.course_number}/${r.instructor_id}`,
+            text:
+                r.text.length > 120
+                    ? r.text.slice(0, 117).trimEnd() + "..."
+                    : r.text,
+            source: `${r.course_mnemonic} ${r.course_number} · ${r.instructor_first_name} ${r.instructor_last_name}`,
         }));
     } catch {
         // If the query fails (e.g. empty DB), the landing page still renders fine
         spotlightReviews = [];
     }
 
-    return { spotlightReviews };
+    return { spotlightReviews, modeNoun };
 };

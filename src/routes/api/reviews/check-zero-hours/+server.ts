@@ -2,14 +2,16 @@ import { json, error } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { z } from "zod";
 import { setPrivateNoStore } from "$lib/server/cache";
-import { checkZeroHours } from "$lib/server/db/queries/mutations";
 
 const checkZeroHoursSchema = z.object({
-    courseId: z.number().int().positive(),
+    amountReading: z.number().min(0).max(20),
+    amountWriting: z.number().min(0).max(20),
+    amountGroup: z.number().min(0).max(20),
+    amountHomework: z.number().min(0).max(20),
 });
 
 /**
- * POST /api/reviews/check-zero-hours — check if a course has zero credit hours.
+ * POST /api/reviews/check-zero-hours — check if total workload hours sum to zero.
  * Requires authentication (locals.user).
  * Returns { zero: boolean }.
  */
@@ -33,8 +35,9 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
         );
     }
 
-    const { courseId } = parsed.data;
-    const zero = await checkZeroHours(courseId);
+    const { amountReading, amountWriting, amountGroup, amountHomework } =
+        parsed.data;
+    const total = amountReading + amountWriting + amountGroup + amountHomework;
 
-    return json({ zero });
+    return json({ zero: total === 0 });
 };

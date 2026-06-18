@@ -33,7 +33,7 @@
                 amountHomework: r.amountHomework,
                 totalHours: r.hoursPerWeek,
                 sumVotes: r.sumVotes,
-                subjectHref: r.course.href,
+                subjectHref: `/${r.course.mnemonic}/${r.course.number}/${r.instructor.id}`,
                 subjectLabel: `${r.course.mnemonic} ${r.course.number} — ${r.instructor.fullName}`,
             }),
         ),
@@ -46,6 +46,20 @@
         url.searchParams.set("page", String(page));
         window.location.href = url.toString();
     }
+
+    function handleDelete(id: string) {
+        // Submit a POST form to delete the review
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = `?/delete&reviewId=${id}`;
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "reviewId";
+        input.value = id;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
 </script>
 
 <MyReviewsPage
@@ -56,4 +70,5 @@
     mode="courses"
     {me}
     onPageChange={handlePageChange}
+    onDelete={handleDelete}
 />

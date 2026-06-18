@@ -6,6 +6,7 @@
         selectedSemester = "",
         selectedInstructor = "",
         disabled = false,
+        loading = false,
         onSemesterChange,
         onInstructorChange,
         error,
@@ -16,6 +17,7 @@
         selectedSemester?: string;
         selectedInstructor?: string;
         disabled?: boolean;
+        loading?: boolean;
         onSemesterChange?: (id: string) => void;
         onInstructorChange?: (id: string) => void;
         error?: string;
@@ -50,20 +52,26 @@
             for="logistics-semester"
             class="text-sm font-medium text-[var(--fg)]"
         >
-            Semester
+            {mode === "club" ? "When did you join?" : "When did you take this?"}
         </label>
         <select
             id="logistics-semester"
             class="h-10 w-full appearance-none rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 pr-8 text-sm text-[var(--fg)] transition focus:border-[var(--ring)] focus:outline-none focus:ring-3 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
             value={selectedSemester}
             onchange={handleSemesterChange}
-            {disabled}
+            disabled={disabled || loading}
             aria-required="true"
         >
-            <option value="" disabled>Select semester...</option>
-            {#each semesters as semester (semester.id)}
-                <option value={semester.id}>{semester.label}</option>
-            {/each}
+            {#if disabled}
+                <option value="" disabled>Select a course first</option>
+            {:else if loading}
+                <option value="" disabled>Loading terms...</option>
+            {:else}
+                <option value="" disabled>Select term...</option>
+                {#each semesters as semester (semester.id)}
+                    <option value={semester.id}>{semester.label}</option>
+                {/each}
+            {/if}
         </select>
     </div>
 
@@ -93,8 +101,7 @@
                         : undefined}
                 >
                     {#if !instructors}
-                        <option value="" disabled>Loading instructors...</option
-                        >
+                        <option value="" disabled>Loading...</option>
                     {:else if instructors.length === 0}
                         <option value="" disabled
                             >No instructors available</option

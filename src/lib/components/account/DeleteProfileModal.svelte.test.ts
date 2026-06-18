@@ -26,13 +26,15 @@ describe("DeleteProfileModal", () => {
             .element(page.getByRole("heading", { name: "Delete Profile" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByText(/irreversible/))
+            .element(page.getByText(/cannot be undone/))
             .toBeInTheDocument();
         await expect
             .element(page.getByRole("button", { name: "Cancel" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByRole("button", { name: "Delete Profile" }))
+            .element(
+                page.getByRole("button", { name: "Yes, Delete My Profile" }),
+            )
             .toBeInTheDocument();
     });
 
@@ -89,7 +91,9 @@ describe("DeleteProfileModal", () => {
             onConfirm,
         });
 
-        await page.getByRole("button", { name: "Delete Profile" }).click();
+        await page
+            .getByRole("button", { name: "Yes, Delete My Profile" })
+            .click();
         expect(onConfirm).toHaveBeenCalledOnce();
     });
 });

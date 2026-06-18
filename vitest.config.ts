@@ -27,6 +27,15 @@ export default defineConfig({
             },
             {
                 extends: true,
+                resolve: {
+                    alias: {
+                        $lib: new URL("./src/lib", import.meta.url).pathname,
+                        "$app/navigation": new URL(
+                            "./src/lib/__mocks__/app-navigation.ts",
+                            import.meta.url,
+                        ).pathname,
+                    },
+                },
                 test: {
                     name: "components",
                     include: ["src/lib/components/**/*.svelte.{test,spec}.ts"],

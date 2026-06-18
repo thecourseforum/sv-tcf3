@@ -60,11 +60,11 @@ describe("AdvancedSearchForm", () => {
         expect(form!.getAttribute("aria-label")).toBe("Advanced course search");
     });
 
-    it("renders the three primary filter labels (Semester, School, Subject)", async () => {
+    it("renders the three primary filter labels (Term, Department, Subject)", async () => {
         await render(AdvancedSearchForm, baseProps);
 
-        await expect.element(page.getByText("Semester")).toBeInTheDocument();
-        await expect.element(page.getByText("School")).toBeInTheDocument();
+        await expect.element(page.getByText("Term")).toBeInTheDocument();
+        await expect.element(page.getByText("Department")).toBeInTheDocument();
         await expect.element(page.getByText("Subject")).toBeInTheDocument();
     });
 
@@ -101,9 +101,11 @@ describe("AdvancedSearchForm", () => {
         expect(toggleBtn).not.toBeNull();
 
         // Advanced labels should be visible
-        await expect.element(page.getByText("Sort by")).toBeInTheDocument();
+        await expect.element(page.getByText("Sort By")).toBeInTheDocument();
         await expect.element(page.getByText("Discipline")).toBeInTheDocument();
-        await expect.element(page.getByText("Days")).toBeInTheDocument();
+        await expect
+            .element(page.getByText("Days & Times"))
+            .toBeInTheDocument();
     });
 
     it("toggles advanced filters on button click", async () => {
@@ -113,14 +115,14 @@ describe("AdvancedSearchForm", () => {
         expect(screen.container.querySelector("#advanced-filters")).toBeNull();
 
         // Click the toggle button
-        const toggleBtn = page.getByText("Advanced filters");
+        const toggleBtn = page.getByText("Advanced");
         await toggleBtn.click();
 
         // Now advanced section should appear
         const advancedSection =
             screen.container.querySelector("#advanced-filters");
         expect(advancedSection).not.toBeNull();
-        await expect.element(page.getByText("Sort by")).toBeInTheDocument();
+        await expect.element(page.getByText("Sort By")).toBeInTheDocument();
     });
 
     it("renders hidden inputs with correct names for form submission", async () => {

@@ -42,9 +42,7 @@ describe("RatingsPanel", () => {
             .element(page.getByText("Enjoyability"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Difficulty")).toBeInTheDocument();
-        await expect
-            .element(page.getByText("Recommendability"))
-            .toBeInTheDocument();
+        await expect.element(page.getByText("Recommend")).toBeInTheDocument();
         await expect.element(page.getByText("4.5")).toBeInTheDocument();
         await expect.element(page.getByText("4.2")).toBeInTheDocument();
         await expect.element(page.getByText("3.1")).toBeInTheDocument();
@@ -67,7 +65,7 @@ describe("RatingsPanel", () => {
         await expect.element(page.getByText("Reading")).toBeInTheDocument();
         await expect.element(page.getByText("Writing")).toBeInTheDocument();
         await expect.element(page.getByText("Group Work")).toBeInTheDocument();
-        await expect.element(page.getByText("Homework")).toBeInTheDocument();
+        await expect.element(page.getByText("Other")).toBeInTheDocument();
         await expect.element(page.getByText("3.8")).toBeInTheDocument();
         await expect.element(page.getByText("2.1")).toBeInTheDocument();
         await expect.element(page.getByText("1.5")).toBeInTheDocument();

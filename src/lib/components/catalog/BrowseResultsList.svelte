@@ -63,7 +63,12 @@
                 <h2
                     class="border-b border-[var(--border)] pb-2 text-base font-semibold text-[var(--fg)]"
                 >
-                    {dept.subdeptName}
+                    <a
+                        href="/{key}"
+                        class="text-[var(--primary)] hover:underline"
+                    >
+                        {dept.subdeptName}
+                    </a>
                 </h2>
                 <div class="flex flex-col gap-3">
                     {#each dept.courses as course (course.href)}

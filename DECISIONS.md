@@ -138,6 +138,21 @@ anonymous JSON), auth (native login form + validation). **19 pass, 2 skip** (liv
 which target A omits — run under compose/target B to exercise them). Not in default `pnpm test` (needs docker).
 **(P1)** playwright.config DATABASE_URL hardcoded to the test DB (port 55444) to avoid leaking the devshell's default (5432) into e2e.
 
+### D11 — Parity pass with tcf2 (owner-requested 2026-06-18)
+
+Goal: routes+components must match theCourseForum2's ACTUAL structure/linking/content, not just its design
+language (components were built from a derived manifest → invented links/sections/copy). Ran a 12-group parity
+audit (`docs/parity-plan.md`, scores 30–62) then a batched fix workflow. **Two audit recommendations OVERRIDDEN**
+to honor prior owner decisions:
+
+- Audit said revert to Cognito **hosted-UI SSO redirect** + delete signup/forgot. **REJECTED** — owner chose native
+  in-app auth (D-Auth); we keep native pages, only fixed Sign-In href `/login`→`/auth/login` + logout as POST.
+- Audit said add **Schedule/clubs nav** links. **REJECTED** — out of scope (D-Scope); re-adding recreates the dead-link
+  bug. Mode param may be read without breaking, but no club content / no `/schedule` nav.
+  Also fixed earlier in this pass (pre-workflow): removed invented dead links `/departments`, `/review`, `/contact`,
+  `/my-reviews`; subject links `/browse/<MN>`→`/<MN>`; added real logo + favicon. **(P2)** about-page member/history
+  photos + UVA-library banner assets were not carried from tcf2 — graceful initials/placeholder fallback used; source them later.
+
 ### D8 — Dev DB seeding (owner-requested)
 
 `pnpm db:seed` populates a freshly-migrated DB with a small, deterministic, FK-consistent synthetic dataset

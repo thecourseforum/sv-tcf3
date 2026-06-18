@@ -7,10 +7,11 @@ import { checkDuplicateReview } from "$lib/server/db/queries/mutations";
 const checkDuplicateSchema = z.object({
     courseId: z.number().int().positive(),
     instructorId: z.number().int().positive(),
+    semesterId: z.number().int().positive(),
 });
 
 /**
- * POST /api/reviews/check-duplicate — check if a user already reviewed this course-instructor.
+ * POST /api/reviews/check-duplicate — check if a user already reviewed this course-instructor-semester.
  * Requires authentication (locals.user).
  * Returns { duplicate: boolean }.
  */

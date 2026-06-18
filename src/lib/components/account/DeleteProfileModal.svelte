@@ -64,11 +64,11 @@
                     Delete Profile
                 </h2>
                 <p class="mt-2 text-sm text-[var(--fg-muted)]">
-                    This action is <strong
-                        class="font-semibold text-[var(--danger)]"
-                        >irreversible</strong
-                    >. All your reviews, votes, and account data will be
-                    permanently deleted.
+                    <strong>This action cannot be undone.</strong> All of your reviews
+                    and data will be permanently deleted.
+                </p>
+                <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                    Are you sure you want to delete your profile?
                 </p>
             </div>
 
@@ -113,7 +113,7 @@
                             Deleting...
                         </span>
                     {:else}
-                        Delete Profile
+                        Yes, Delete My Profile
                     {/if}
                 </button>
             </div>

@@ -1,29 +1,44 @@
 <script lang="ts">
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
-    import StatsCardTrio from "$lib/components/ratings/StatsCardTrio.svelte";
+    import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
     import InstructorCard from "$lib/components/catalog/InstructorCard.svelte";
-    import GradeDistributionChart from "$lib/components/ratings/GradeDistributionChart.svelte";
 
     let { data } = $props();
 
     const course = $derived(data.course);
     const instructors = $derived(data.instructors);
-    const grades = $derived(data.grades);
+    const disciplines = $derived(data.disciplines);
+    const prerequisites = $derived(data.prerequisites);
 
+    // 3-level breadcrumb: School -> /browse, Dept -> /{mnemonic}, Course (current)
     const breadcrumbItems = $derived([
         {
-            label: course.subdepartment.name,
+            label: course.school.name,
+            href: "/browse",
+        },
+        {
+            label: course.department.name,
             href: `/${course.mnemonic}`,
         },
         { label: `${course.mnemonic} ${course.number}` },
     ]);
+
+    // RecencyToggle options
+    const recencyOptions: [
+        { label: string; value: string },
+        { label: string; value: string },
+    ] = $derived([
+        { label: data.latestSemesterLabel, value: "true" },
+        { label: "Last 5 Years", value: "false" },
+    ]);
+
+    function buildRecencyHref(value: string): string {
+        return `/${course.mnemonic}/${course.number}?latest=${value}`;
+    }
 </script>
 
 <svelte:head>
-    <title
-        >{course.mnemonic}
-        {course.number}: {course.title} | theCourseForum</title
-    >
+    <title>{course.mnemonic} {course.number} | theCourseForum</title>
     <meta
         name="description"
         content="{course.mnemonic} {course.number} - {course.title}. Read reviews, see grade distributions, and find instructors."
@@ -38,70 +53,63 @@
     <header class="mt-6">
         <h1 class="text-2xl font-bold text-[var(--fg)] sm:text-3xl">
             {course.mnemonic}
-            {course.number}: {course.title}
+            {course.number}
         </h1>
-        <p class="mt-1 text-sm text-[var(--fg-muted)]">
-            Last taught: {course.semesterLastTaught.label}
-            {#if course.ratingCount > 0}
-                <span class="mx-1">·</span>
-                {course.ratingCount}
-                {course.ratingCount === 1 ? "review" : "reviews"}
-            {/if}
+        <p class="mt-1 text-lg text-[var(--fg-muted)]">
+            {course.title}
         </p>
     </header>
-
-    <!-- Stats -->
-    <section class="mt-6" aria-label="Course statistics">
-        <StatsCardTrio
-            rating={course.averageRating}
-            difficulty={course.averageDifficulty}
-            gpa={course.averageGpa}
-        />
-    </section>
-
-    <!-- Grade Distribution -->
-    {#if grades}
-        <section class="mt-8" aria-label="Grade distribution">
-            <h2 class="text-lg font-semibold text-[var(--fg)]">
-                Grade Distribution
-            </h2>
-            <div class="mt-3">
-                <GradeDistributionChart
-                    grades={{
-                        a_plus: grades.aPlus,
-                        a: grades.a,
-                        a_minus: grades.aMinus,
-                        b_plus: grades.bPlus,
-                        b: grades.b,
-                        b_minus: grades.bMinus,
-                        c_plus: grades.cPlus,
-                        c: grades.c,
-                        c_minus: grades.cMinus,
-                        dfw: grades.dfw,
-                    }}
-                    averageGpa={grades.averageGpa}
-                    totalEnrolled={grades.totalEnrolled}
-                />
-            </div>
-        </section>
-    {/if}
 
     <!-- Course Description -->
     {#if course.description}
         <section class="mt-8" aria-label="Course description">
-            <h2 class="text-lg font-semibold text-[var(--fg)]">Description</h2>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+            <h2 class="text-lg font-semibold text-[var(--fg)]">
+                Course Description
+            </h2>
+
+            {#if prerequisites || disciplines.length > 0}
+                <div class="mt-3 flex flex-col gap-3">
+                    {#if prerequisites}
+                        <div>
+                            <span class="text-sm font-medium text-[var(--fg)]"
+                                >Prerequisites</span
+                            >
+                            <p class="text-sm text-[var(--fg-muted)]">
+                                {prerequisites}
+                            </p>
+                        </div>
+                    {/if}
+                    {#if disciplines.length > 0}
+                        <div>
+                            <span class="text-sm font-medium text-[var(--fg)]"
+                                >Disciplines</span
+                            >
+                            <p class="text-sm text-[var(--fg-muted)]">
+                                {disciplines.join(", ")}
+                            </p>
+                        </div>
+                    {/if}
+                </div>
+            {/if}
+
+            <p class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
                 {course.description}
             </p>
         </section>
     {/if}
 
     <!-- Instructors -->
-    {#if instructors.length > 0}
-        <section class="mt-8" aria-label="Instructors">
-            <h2 class="text-lg font-semibold text-[var(--fg)]">
-                Instructors ({instructors.length})
-            </h2>
+    <section class="mt-8" aria-label="Instructors">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-[var(--fg)]">Instructors</h2>
+            <RecencyToggle
+                options={recencyOptions}
+                selected={data.latestOnly ? "true" : "false"}
+                buildHref={buildRecencyHref}
+            />
+        </div>
+
+        {#if instructors.length > 0}
             <div class="mt-3 grid gap-3">
                 {#each instructors as instructor (instructor.instructorId)}
                     <InstructorCard
@@ -117,6 +125,18 @@
                     />
                 {/each}
             </div>
-        </section>
-    {/if}
+        {:else}
+            <div
+                class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
+            >
+                <h3 class="text-base font-semibold text-[var(--fg)]">
+                    No instructors this semester
+                </h3>
+                <p class="mt-1 text-sm text-[var(--fg-muted)]">
+                    This course isn't being taught this semester. Try viewing
+                    the last 5 years.
+                </p>
+            </div>
+        {/if}
+    </section>
 </div>

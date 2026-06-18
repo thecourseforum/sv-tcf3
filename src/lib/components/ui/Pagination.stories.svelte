@@ -19,7 +19,7 @@
         totalPages: 1,
         baseHref: "/courses",
         ariaLabel: "Course results pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}
@@ -39,7 +39,7 @@
         totalPages: 10,
         baseHref: "/courses",
         ariaLabel: "Course results pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}
@@ -56,7 +56,7 @@
         totalPages: 10,
         baseHref: "/courses",
         ariaLabel: "Course results pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}
@@ -73,7 +73,7 @@
         totalPages: 10,
         baseHref: "/courses",
         ariaLabel: "Course results pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}
@@ -90,7 +90,7 @@
         totalPages: 4,
         baseHref: "/departments",
         ariaLabel: "Department list pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}
@@ -108,7 +108,7 @@
         baseHref: "/search",
         anchor: "results",
         ariaLabel: "Search results pagination",
-        onPageChange: (page) => console.log("Page:", page),
+        onPageChange: (p) => console.log("Page:", p),
     }}
 >
     {#snippet template(args: PaginationProps)}

@@ -101,7 +101,7 @@ describe("MyReviewsPage", () => {
             .toBeInTheDocument();
     });
 
-    it("renders empty state message for courses mode", async () => {
+    it("renders empty state message when no reviews exist", async () => {
         await render(MyReviewsPage, {
             totalReviewsWritten: 0,
             totalReviewUpvotes: 0,
@@ -116,23 +116,13 @@ describe("MyReviewsPage", () => {
             .toBeInTheDocument();
         await expect
             .element(
-                page.getByText("Start reviewing courses to see them here."),
+                page.getByText(
+                    "Write your first review to help other students.",
+                ),
             )
             .toBeInTheDocument();
-    });
-
-    it("renders empty state message for clubs mode", async () => {
-        await render(MyReviewsPage, {
-            totalReviewsWritten: 0,
-            totalReviewUpvotes: 0,
-            averageReviewRating: null,
-            reviews: { items: [], currentPage: 1, totalPages: 1 },
-            mode: "clubs",
-            me: authenticatedMe,
-        });
-
         await expect
-            .element(page.getByText("Start reviewing clubs to see them here."))
+            .element(page.getByRole("link", { name: "Write a Review" }))
             .toBeInTheDocument();
     });
 

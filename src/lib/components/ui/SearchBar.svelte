@@ -31,9 +31,12 @@
     let focused = $state(false);
     let autocompleteItems = $state<AutocompleteItem[]>([]);
     let autocompleteGroups = $state<AutocompleteGroup[]>([]);
-    let autocompleteVisible = $derived(focused && value.length > 0);
+    let autocompleteVisible = $derived(
+        focused && value.length > 0 && autocompleteGroups.length > 0,
+    );
 
     let inputEl = $state<HTMLInputElement | null>(null);
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
     function handleFocus() {
         focused = true;
@@ -46,9 +49,89 @@
         }, 200);
     }
 
+    async function fetchAutocomplete(query: string) {
+        if (!query || query.length < 2) {
+            autocompleteItems = [];
+            autocompleteGroups = [];
+            return;
+        }
+        try {
+            const res = await fetch(
+                `/api/search?q=${encodeURIComponent(query)}&mode=${mode}`,
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+
+            const groups: AutocompleteGroup[] = [];
+
+            if (data.courses && data.courses.length > 0) {
+                groups.push({
+                    label: "Courses",
+                    hint: groups.length === 0 ? "Tab to select" : undefined,
+                    items: data.courses.map(
+                        (c: {
+                            mnemonic: string;
+                            number: number;
+                            title: string;
+                            href: string;
+                        }) => ({
+                            type: "course" as const,
+                            code: `${c.mnemonic} ${c.number}`,
+                            title: c.title,
+                            href: c.href,
+                        }),
+                    ),
+                });
+            }
+
+            if (data.instructors && data.instructors.length > 0) {
+                groups.push({
+                    label: "Instructors",
+                    hint: groups.length === 0 ? "Tab to select" : undefined,
+                    items: data.instructors.map(
+                        (i: { fullName: string; href: string }) => ({
+                            type: "instructor" as const,
+                            title: i.fullName,
+                            href: i.href,
+                        }),
+                    ),
+                });
+            }
+
+            if (data.subdepartments && data.subdepartments.length > 0) {
+                groups.push({
+                    label: "Departments",
+                    items: data.subdepartments.map(
+                        (d: {
+                            mnemonic: string;
+                            name: string;
+                            href: string;
+                        }) => ({
+                            type: "course" as const,
+                            code: d.mnemonic,
+                            title: d.name,
+                            href: d.href,
+                        }),
+                    ),
+                });
+            }
+
+            autocompleteGroups = groups;
+            autocompleteItems = groups.flatMap((g) => g.items);
+        } catch {
+            // Silently fail on network errors
+        }
+    }
+
     function handleInput(event: Event) {
         const target = event.target as HTMLInputElement;
         value = target.value;
+
+        // Debounced autocomplete fetch
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            fetchAutocomplete(value);
+        }, 250);
     }
 
     function handleKeydown(event: KeyboardEvent) {

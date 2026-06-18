@@ -7,9 +7,16 @@ export {
     getCourseByMnemonicNumber,
     getCourseInstructors,
     listCoursesBySubdepartment,
+    getCourseDisciplines,
+    getLatestSemesterLabel,
+    getSectionsForCourseInstructor,
+    getReviewLLMSummary,
+    getSemesterLastTaughtForPair,
     type CourseDetail,
     type CourseInstructorSummary,
     type CourseListItem,
+    type SectionData,
+    type ReviewSummaryData,
 } from "./courses";
 
 export {
@@ -21,6 +28,7 @@ export {
 export {
     getReviewsForCourseInstructor,
     countReviewsForCourseInstructor,
+    getPaginatedReviewsForCourseInstructor,
     getReviewsByUser,
     type ReviewListItem,
     type UserReviewItem,

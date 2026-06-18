@@ -1,7 +1,10 @@
-import { redirect } from "@sveltejs/kit";
-import type { PageServerLoad } from "./$types";
+import { redirect, fail } from "@sveltejs/kit";
+import type { PageServerLoad, Actions } from "./$types";
 import { setPrivateNoStore } from "$lib/server/cache";
 import { getReviewsByUser } from "$lib/server/db/queries";
+import { db } from "$lib/server/db";
+import { reviews } from "$lib/server/db/schema";
+import { eq, and } from "drizzle-orm";
 
 /**
  * /profile/reviews — My Reviews (PRIVATE page).
@@ -33,4 +36,41 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
         totalReviewUpvotes: result.summaryStats.totalUpvotes,
         averageReviewRating: result.summaryStats.averageRating,
     };
+};
+
+export const actions: Actions = {
+    /**
+     * Delete a review by ID. Verifies the review belongs to the current user.
+     */
+    delete: async ({ request, locals, setHeaders }) => {
+        if (!locals.user) {
+            redirect(302, "/auth/login");
+        }
+
+        setPrivateNoStore(setHeaders);
+
+        const formData = await request.formData();
+        const reviewId = parseInt(
+            (formData.get("reviewId") as string) ?? "0",
+            10,
+        );
+
+        if (!reviewId || !Number.isFinite(reviewId)) {
+            return fail(400, { error: "Invalid review ID" });
+        }
+
+        // Verify ownership and delete (soft-delete by setting hidden=true)
+        await db
+            .update(reviews)
+            .set({ hidden: true })
+            .where(
+                and(
+                    eq(reviews.id, reviewId),
+                    eq(reviews.userId, locals.user.id),
+                ),
+            );
+
+        // Redirect back to the reviews page
+        redirect(303, "/profile/reviews#reviews");
+    },
 };

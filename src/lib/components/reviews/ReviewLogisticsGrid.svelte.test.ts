@@ -10,20 +10,20 @@ const semesters = [
 ];
 
 const instructors = [
-    { id: "1", name: "Dr. Jane Smith" },
-    { id: "2", name: "Prof. John Doe" },
-    { id: "3", name: "Dr. Alice Johnson" },
+    { id: "1", name: "Smith, Jane" },
+    { id: "2", name: "Doe, John" },
+    { id: "3", name: "Johnson, Alice" },
 ];
 
 describe("ReviewLogisticsGrid", () => {
-    it("renders semester dropdown with options in course mode", async () => {
+    it("renders semester dropdown with correct label in course mode", async () => {
         await render(ReviewLogisticsGrid, {
             mode: "course",
             semesters,
         });
 
         await expect
-            .element(page.getByLabelText("Semester"))
+            .element(page.getByLabelText("When did you take this?"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Fall 2025")).toBeInTheDocument();
         await expect.element(page.getByText("Spring 2025")).toBeInTheDocument();
@@ -73,9 +73,7 @@ describe("ReviewLogisticsGrid", () => {
             selectedSemester: "fall-2025",
         });
 
-        await expect
-            .element(page.getByText("Loading instructors..."))
-            .toBeInTheDocument();
+        await expect.element(page.getByText("Loading...")).toBeInTheDocument();
         // Spinner should be visible
         const spinner = screen.container.querySelector(".animate-spin");
         expect(spinner).not.toBeNull();
@@ -123,5 +121,40 @@ describe("ReviewLogisticsGrid", () => {
         const fieldset = screen.container.querySelector("fieldset");
         expect(fieldset).not.toBeNull();
         expect(fieldset!.disabled).toBe(true);
+    });
+
+    it("shows 'Select a course first' when disabled", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            disabled: true,
+        });
+
+        await expect
+            .element(page.getByText("Select a course first"))
+            .toBeInTheDocument();
+    });
+
+    it("shows 'Loading terms...' when loading is true", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            loading: true,
+        });
+
+        await expect
+            .element(page.getByText("Loading terms..."))
+            .toBeInTheDocument();
+    });
+
+    it("shows club mode label 'When did you join?'", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "club",
+            semesters,
+        });
+
+        await expect
+            .element(page.getByLabelText("When did you join?"))
+            .toBeInTheDocument();
     });
 });

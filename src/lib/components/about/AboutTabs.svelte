@@ -11,8 +11,12 @@
 
     const tabs = [
         { id: "history", label: "History", icon: "book-open" },
-        { id: "team", label: "Team", icon: "users" },
-        { id: "contributors", label: "Contributors", icon: "git-merge" },
+        { id: "team", label: "Current Team", icon: "users" },
+        {
+            id: "contributors",
+            label: "Past Contributors",
+            icon: "graduation-cap",
+        },
         { id: "sponsors", label: "Sponsors", icon: "heart" },
     ] as const;
 </script>

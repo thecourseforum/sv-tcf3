@@ -97,12 +97,3 @@
         </div>
     {/snippet}
 </Story>
-
-<Story
-    name="ClubMode"
-    args={{ currentRoute: "/clubs", showSearch: true, mode: "clubs" }}
->
-    {#snippet template(args: StoryArgs)}
-        <AppHeader {...args} />
-    {/snippet}
-</Story>

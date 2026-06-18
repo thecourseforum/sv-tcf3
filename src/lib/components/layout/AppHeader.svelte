@@ -5,7 +5,6 @@
     import Dropdown from "$lib/components/ui/Dropdown.svelte";
     import Button from "$lib/components/ui/Button.svelte";
     import Icon from "$lib/components/ui/Icon.svelte";
-    import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
 
     let {
         currentRoute = "/",
@@ -22,21 +21,6 @@
     let mobileMenuOpen = $state(false);
     let userDropdownOpen = $state(false);
     let darkMode = $state(false);
-
-    let modeOptions: [
-        { label: string; value: string },
-        { label: string; value: string },
-    ] = [
-        { label: "Courses", value: "courses" },
-        { label: "Clubs", value: "clubs" },
-    ];
-
-    function handleModeSelect(value: string) {
-        // Navigate to the selected mode root
-        if (typeof window !== "undefined") {
-            window.location.href = value === "clubs" ? "/clubs" : "/";
-        }
-    }
 
     function toggleTheme() {
         darkMode = !darkMode;
@@ -108,15 +92,6 @@
             {/each}
         </nav>
 
-        <!-- Mode toggle -->
-        <div class="hidden md:block">
-            <RecencyToggle
-                options={modeOptions}
-                selected={mode}
-                onSelect={handleModeSelect}
-            />
-        </div>
-
         <!-- Spacer -->
         <div class="flex-1"></div>
 
@@ -179,28 +154,30 @@
                         role="menuitem"
                         class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
                     >
-                        Profile
+                        My Profile
                     </a>
                     <a
-                        href="/my-reviews"
+                        href="/profile/reviews"
                         role="menuitem"
                         class="block px-3 py-2 text-sm text-[var(--fg)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
                     >
                         My Reviews
                     </a>
                     <div class="border-t border-[var(--border)] mt-1 pt-1">
-                        <a
-                            href="/logout"
-                            role="menuitem"
-                            class="block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
-                        >
-                            Sign Out
-                        </a>
+                        <form method="post" action="/auth/logout">
+                            <button
+                                type="submit"
+                                role="menuitem"
+                                class="w-full text-left block px-3 py-2 text-sm text-[var(--danger)] rounded-md hover:bg-[var(--bg-muted)] transition-colors"
+                            >
+                                Sign Out
+                            </button>
+                        </form>
                     </div>
                 {/snippet}
             </Dropdown>
         {:else}
-            <Button variant="primary" size="sm" href="/login">
+            <Button variant="primary" size="sm" href="/auth/login">
                 {#snippet children()}
                     Sign In
                 {/snippet}
@@ -236,14 +213,6 @@
                     />
                 </div>
             {/if}
-
-            <div class="mb-3">
-                <RecencyToggle
-                    options={modeOptions}
-                    selected={mode}
-                    onSelect={handleModeSelect}
-                />
-            </div>
 
             <div class="flex flex-col gap-1">
                 {#each navLinks as link (link.href)}

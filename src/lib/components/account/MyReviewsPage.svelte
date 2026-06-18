@@ -67,7 +67,26 @@
             </p>
         </div>
     {:else}
-        <h1 class="text-2xl font-semibold text-[var(--fg)] mb-6">My Reviews</h1>
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-semibold text-[var(--fg)]">My Reviews</h1>
+            <a
+                href="/reviews/new"
+                class="inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                >
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                New Review
+            </a>
+        </div>
 
         <!-- Stats row -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -84,14 +103,30 @@
             <div
                 class="text-center py-12 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl"
             >
-                <p class="text-lg font-medium text-[var(--fg)]">
+                <svg
+                    class="mx-auto h-12 w-12 text-[var(--fg-subtle)]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                    ></path>
+                </svg>
+                <p class="mt-4 text-lg font-medium text-[var(--fg)]">
                     No reviews yet
                 </p>
                 <p class="mt-1 text-sm text-[var(--fg-muted)]">
-                    {mode === "courses"
-                        ? "Start reviewing courses to see them here."
-                        : "Start reviewing clubs to see them here."}
+                    Write your first review to help other students.
                 </p>
+                <a
+                    href="/reviews/new"
+                    class="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                >
+                    Write a Review
+                </a>
             </div>
         {:else}
             <div class="flex flex-col gap-4">

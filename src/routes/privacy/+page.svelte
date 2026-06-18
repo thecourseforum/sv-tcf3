@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-    <title>Privacy Policy | theCourseForum</title>
+    <title>Privacy | theCourseForum</title>
     <meta
         name="description"
         content="theCourseForum privacy policy — how we collect and use your personal information."

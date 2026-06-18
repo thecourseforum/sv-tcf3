@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-    <title>Terms of Use | theCourseForum</title>
+    <title>Terms | theCourseForum</title>
     <meta
         name="description"
         content="theCourseForum terms of use — rules and conditions for using the service."

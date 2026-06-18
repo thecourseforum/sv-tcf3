@@ -4,45 +4,43 @@ import { page } from "vitest/browser";
 import ReviewWorkloadField from "./ReviewWorkloadField.svelte";
 
 describe("ReviewWorkloadField", () => {
-    it("renders label and hrs/wk suffix", async () => {
+    it("renders label and hrs suffix", async () => {
         await render(ReviewWorkloadField, {
-            name: "workload",
-            label: "Weekly workload (hours)",
+            name: "amount_reading",
+            label: "Reading",
         });
 
-        await expect
-            .element(page.getByText("Weekly workload (hours)"))
-            .toBeInTheDocument();
-        await expect.element(page.getByText("hrs/wk")).toBeInTheDocument();
+        await expect.element(page.getByText("Reading")).toBeInTheDocument();
+        await expect.element(page.getByText("hrs")).toBeInTheDocument();
     });
 
-    it("renders input with correct id and attributes when no value", async () => {
+    it("renders input with correct id and attributes with default values", async () => {
         const screen = await render(ReviewWorkloadField, {
-            name: "workload",
-            label: "Weekly workload (hours)",
+            name: "amount_reading",
+            label: "Reading",
         });
 
         const input = screen.container.querySelector(
-            "#workload-workload",
+            "#workload-amount_reading",
         ) as HTMLInputElement;
         expect(input).not.toBeNull();
         expect(input!.type).toBe("number");
-        expect(input!.value).toBe("");
+        expect(input!.value).toBe("0");
         expect(input!.placeholder).toBe("0");
         expect(input!.getAttribute("min")).toBe("0");
-        expect(input!.getAttribute("max")).toBe("40");
-        expect(input!.getAttribute("step")).toBe("0.5");
+        expect(input!.getAttribute("max")).toBe("20");
+        expect(input!.getAttribute("step")).toBe("1");
     });
 
     it("renders the provided value", async () => {
         const screen = await render(ReviewWorkloadField, {
-            name: "workload",
-            label: "Weekly workload (hours)",
+            name: "amount_reading",
+            label: "Reading",
             value: 5,
         });
 
         const input = screen.container.querySelector(
-            "#workload-workload",
+            "#workload-amount_reading",
         ) as HTMLInputElement;
         expect(input).not.toBeNull();
         expect(input!.value).toBe("5");
@@ -50,56 +48,58 @@ describe("ReviewWorkloadField", () => {
 
     it("respects custom min and max props", async () => {
         const screen = await render(ReviewWorkloadField, {
-            name: "club_hours",
-            label: "Hours per week for this club",
+            name: "amount_group",
+            label: "Group Work",
             min: 1,
-            max: 20,
+            max: 15,
         });
 
         const input = screen.container.querySelector(
-            "#workload-club_hours",
+            "#workload-amount_group",
         ) as HTMLInputElement;
         expect(input).not.toBeNull();
         expect(input!.getAttribute("min")).toBe("1");
-        expect(input!.getAttribute("max")).toBe("20");
+        expect(input!.getAttribute("max")).toBe("15");
     });
 
     it("calls onChange with name and numeric value on input", async () => {
         const onChange = vi.fn();
         const screen = await render(ReviewWorkloadField, {
-            name: "workload",
-            label: "Weekly workload (hours)",
+            name: "amount_reading",
+            label: "Reading",
             onChange,
         });
 
         const input = screen.container.querySelector(
-            "#workload-workload",
+            "#workload-amount_reading",
         ) as HTMLInputElement;
         expect(input).not.toBeNull();
 
         // Simulate input event
-        input!.value = "7.5";
+        input!.value = "7";
         input!.dispatchEvent(new Event("input", { bubbles: true }));
 
-        expect(onChange).toHaveBeenCalledWith("workload", 7.5);
+        expect(onChange).toHaveBeenCalledWith("amount_reading", 7);
     });
 
-    it("has aria-describedby pointing to the hrs/wk hint", async () => {
+    it("has aria-describedby pointing to the hrs hint", async () => {
         const screen = await render(ReviewWorkloadField, {
-            name: "workload",
-            label: "Weekly workload (hours)",
+            name: "amount_reading",
+            label: "Reading",
         });
 
         const input = screen.container.querySelector(
-            "#workload-workload",
+            "#workload-amount_reading",
         ) as HTMLInputElement;
         expect(input).not.toBeNull();
         expect(input!.getAttribute("aria-describedby")).toBe(
-            "workload-workload-hint",
+            "workload-amount_reading-hint",
         );
 
-        const hint = screen.container.querySelector("#workload-workload-hint");
+        const hint = screen.container.querySelector(
+            "#workload-amount_reading-hint",
+        );
         expect(hint).not.toBeNull();
-        expect(hint!.textContent?.trim()).toBe("hrs/wk");
+        expect(hint!.textContent?.trim()).toBe("hrs");
     });
 });

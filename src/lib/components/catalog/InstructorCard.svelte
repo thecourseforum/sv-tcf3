@@ -43,16 +43,18 @@
             </p>
 
             {#if timeEntries.length > 0}
-                <ul class="mt-2 flex flex-col gap-1" aria-label="Section times">
-                    {#each timeEntries as [section, sectionTimes]}
-                        <li class="text-xs text-[var(--fg-muted)]">
-                            <span class="font-medium text-[var(--fg)]"
-                                >{section}:</span
+                <div
+                    class="mt-2 flex flex-wrap gap-x-3 gap-y-1"
+                    aria-label="Section times"
+                >
+                    {#each timeEntries as [_section, sectionTimes]}
+                        {#each sectionTimes as time}
+                            <span class="text-xs text-[var(--fg-muted)]"
+                                >{time}</span
                             >
-                            {sectionTimes.join(", ")}
-                        </li>
+                        {/each}
                     {/each}
-                </ul>
+                </div>
             {/if}
         </div>
 

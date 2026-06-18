@@ -10,6 +10,9 @@ import {
     semesters,
     reviews,
     courseGrades,
+    courseDisciplines,
+    disciplines,
+    reviewLlmSummaries,
 } from "../schema";
 import { eq, and, sql, count } from "drizzle-orm";
 import { formatSemesterLabel, paginate, type PaginatedResult } from "./helpers";
@@ -161,11 +164,23 @@ export interface CourseInstructorSummary {
 /**
  * Get all instructors who taught a given course, with per-(course,instructor) averages.
  * Returns instructors ordered by most-recent semester taught (desc), then name.
+ * When latestOnly is true, filters to only instructors who taught in the latest semester.
+ * When latestOnly is false, shows all instructors (last 5 years style).
  */
 export async function getCourseInstructors(
     courseId: number,
+    latestOnly: boolean = true,
 ): Promise<CourseInstructorSummary[]> {
     // Find distinct instructors via section_instructor for this course
+    // When latestOnly=true, filter to instructors who taught in the latest semester for this course
+    const recencyFilter = latestOnly
+        ? sql`AND sem.number = (
+                SELECT MAX(sem2.number) FROM section s2
+                JOIN semester sem2 ON sem2.id = s2.semester_id
+                WHERE s2.course_id = ${courseId}
+            )`
+        : sql``;
+
     const rows = await db.execute<{
         instructor_id: number;
         first_name: string;
@@ -191,6 +206,7 @@ export async function getCourseInstructors(
             JOIN semester sem ON sem.id = s.semester_id
             WHERE s.course_id = ${courseId}
               AND i.hidden = false
+              ${recencyFilter}
             GROUP BY i.id, i.first_name, i.last_name, i.full_name
         ),
         instructor_latest AS (
@@ -287,27 +303,32 @@ export interface CourseListItem {
 
 /**
  * List courses for a given subdepartment mnemonic, with computed averages.
- * Supports pagination (limit/offset). Default pageSize = 25.
+ * Supports pagination (limit/offset) and recency filtering. Default pageSize = 25.
  */
 export async function listCoursesBySubdepartment(
     mnemonic: string,
-    options: { page?: number; pageSize?: number } = {},
+    options: { page?: number; pageSize?: number; latest?: boolean } = {},
 ): Promise<PaginatedResult<CourseListItem>> {
     const upperMnemonic = mnemonic.toUpperCase();
     const page = options.page ?? 1;
     const pageSize = options.pageSize ?? 25;
     const offset = (page - 1) * pageSize;
+    const latest = options.latest ?? true;
+
+    // Determine semester filter
+    const semesterFilter = latest
+        ? sql`AND sem.number = (SELECT MAX(s2.number) FROM semester s2)`
+        : sql`AND sem.year >= (SELECT year - 5 FROM semester ORDER BY number DESC LIMIT 1)`;
 
     // Count total
-    const [countRow] = await db
-        .select({ total: count() })
-        .from(courses)
-        .innerJoin(
-            subdepartments,
-            eq(courses.subdepartmentId, subdepartments.id),
-        )
-        .where(eq(subdepartments.mnemonic, upperMnemonic));
-    const total = Number(countRow?.total ?? 0);
+    const [countRow] = await db.execute<{ cnt: string }>(sql`
+        SELECT COUNT(*)::text AS cnt
+        FROM course c
+        JOIN subdepartment sd ON sd.id = c.subdepartment_id
+        JOIN semester sem ON sem.id = c.semester_last_taught_id
+        WHERE sd.mnemonic = ${upperMnemonic} ${semesterFilter}
+    `);
+    const total = parseInt(countRow?.cnt ?? "0", 10);
 
     // Get courses with stats
     const rows = await db.execute<{
@@ -347,7 +368,7 @@ export async function listCoursesBySubdepartment(
         FROM course c
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
         JOIN semester sem ON sem.id = c.semester_last_taught_id
-        WHERE sd.mnemonic = ${upperMnemonic}
+        WHERE sd.mnemonic = ${upperMnemonic} ${semesterFilter}
         ORDER BY c.number ASC
         LIMIT ${pageSize} OFFSET ${offset}
     `);
@@ -375,4 +396,203 @@ export async function listCoursesBySubdepartment(
     }));
 
     return paginate(items, total, page, pageSize);
+}
+
+// =============================================================================
+// getCourseDisciplines
+// =============================================================================
+
+/**
+ * Get discipline names for a course.
+ */
+export async function getCourseDisciplines(
+    courseId: number,
+): Promise<string[]> {
+    const rows = await db
+        .select({ name: disciplines.name })
+        .from(courseDisciplines)
+        .innerJoin(
+            disciplines,
+            eq(courseDisciplines.disciplineId, disciplines.id),
+        )
+        .where(eq(courseDisciplines.courseId, courseId));
+
+    return rows.map((r) => r.name);
+}
+
+// =============================================================================
+// getLatestSemesterLabel
+// =============================================================================
+
+/**
+ * Get the label of the latest semester (most recent by number).
+ */
+export async function getLatestSemesterLabel(): Promise<string> {
+    const [row] = await db.execute<{ season: string; year: number }>(sql`
+        SELECT season, year FROM semester ORDER BY number DESC LIMIT 1
+    `);
+    if (!row) return "Current Semester";
+    return formatSemesterLabel({ season: row.season, year: row.year });
+}
+
+// =============================================================================
+// getSectionsForCourseInstructor
+// =============================================================================
+
+export interface SectionData {
+    number: string;
+    type: string;
+    units: string | null;
+    times: string | null;
+    enrollmentTaken: number;
+    enrollmentLimit: number;
+    waitlistTaken: number;
+    waitlistLimit: number;
+    isLecture: boolean;
+}
+
+/**
+ * Get sections for a course-instructor pair in the latest semester.
+ * Returns empty array if the instructor didn't teach in the current semester.
+ */
+export async function getSectionsForCourseInstructor(
+    courseId: number,
+    instructorId: number,
+): Promise<{
+    sections: SectionData[];
+    semCode: string;
+    isCurrentSemester: boolean;
+}> {
+    const rows = await db.execute<{
+        sis_section_number: number;
+        section_type: string;
+        units: string;
+        section_times: string;
+        enrollment_taken: number | null;
+        enrollment_limit: number | null;
+        waitlist_taken: number | null;
+        waitlist_limit: number | null;
+        sem_number: number;
+        latest_sem_number: number;
+    }>(sql`
+        WITH latest_sem AS (
+            SELECT number FROM semester ORDER BY number DESC LIMIT 1
+        ),
+        pair_latest_sem AS (
+            SELECT MAX(sem.number) AS sem_number
+            FROM section s
+            JOIN section_instructor si ON si.section_id = s.id
+            JOIN semester sem ON sem.id = s.semester_id
+            WHERE s.course_id = ${courseId} AND si.instructor_id = ${instructorId}
+        )
+        SELECT
+            s.sis_section_number,
+            s.section_type,
+            s.units,
+            s.section_times,
+            s.enrollment_taken,
+            s.enrollment_limit,
+            s.waitlist_taken,
+            s.waitlist_limit,
+            pls.sem_number,
+            ls.number AS latest_sem_number
+        FROM section s
+        JOIN section_instructor si ON si.section_id = s.id
+        JOIN semester sem ON sem.id = s.semester_id
+        CROSS JOIN pair_latest_sem pls
+        CROSS JOIN latest_sem ls
+        WHERE s.course_id = ${courseId}
+          AND si.instructor_id = ${instructorId}
+          AND sem.number = pls.sem_number
+        ORDER BY s.sis_section_number ASC
+    `);
+
+    if (rows.length === 0) {
+        return { sections: [], semCode: "", isCurrentSemester: false };
+    }
+
+    const isCurrentSemester = rows[0].sem_number === rows[0].latest_sem_number;
+    const semCode = String(rows[0].sem_number);
+
+    const sectionList: SectionData[] = rows.map((r) => ({
+        number: String(r.sis_section_number),
+        type: r.section_type || "Section",
+        units: r.units || null,
+        times: r.section_times ? r.section_times.replace(/,\s*$/, "") : null,
+        enrollmentTaken: r.enrollment_taken ?? 0,
+        enrollmentLimit: r.enrollment_limit ?? 0,
+        waitlistTaken: r.waitlist_taken ?? 0,
+        waitlistLimit: r.waitlist_limit ?? 0,
+        isLecture:
+            !r.section_type || r.section_type.toLowerCase().startsWith("lec"),
+    }));
+
+    return { sections: sectionList, semCode, isCurrentSemester };
+}
+
+// =============================================================================
+// getReviewLLMSummary
+// =============================================================================
+
+export interface ReviewSummaryData {
+    summaryText: string;
+    updatedAt: string;
+    sourceReviewCount: number;
+}
+
+/**
+ * Get the LLM-generated review summary for a course-instructor pair.
+ * Returns null if no summary exists.
+ */
+export async function getReviewLLMSummary(
+    courseId: number,
+    instructorId: number,
+): Promise<ReviewSummaryData | null> {
+    const [row] = await db
+        .select({
+            summaryText: reviewLlmSummaries.summaryText,
+            updatedAt: reviewLlmSummaries.updatedAt,
+            sourceReviewCount: reviewLlmSummaries.sourceReviewCount,
+        })
+        .from(reviewLlmSummaries)
+        .where(
+            and(
+                eq(reviewLlmSummaries.courseId, courseId),
+                eq(reviewLlmSummaries.instructorId, instructorId),
+            ),
+        )
+        .limit(1);
+
+    if (!row) return null;
+
+    return {
+        summaryText: row.summaryText,
+        updatedAt: row.updatedAt,
+        sourceReviewCount: row.sourceReviewCount,
+    };
+}
+
+// =============================================================================
+// getSemesterLastTaughtForPair
+// =============================================================================
+
+/**
+ * Get the semester label for the last time a given instructor taught a given course.
+ */
+export async function getSemesterLastTaughtForPair(
+    courseId: number,
+    instructorId: number,
+): Promise<string | null> {
+    const [row] = await db.execute<{ season: string; year: number }>(sql`
+        SELECT sem.season, sem.year
+        FROM section s
+        JOIN section_instructor si ON si.section_id = s.id
+        JOIN semester sem ON sem.id = s.semester_id
+        WHERE s.course_id = ${courseId} AND si.instructor_id = ${instructorId}
+        ORDER BY sem.number DESC
+        LIMIT 1
+    `);
+
+    if (!row) return null;
+    return formatSemesterLabel({ season: row.season, year: row.year });
 }

@@ -17,7 +17,7 @@
         Write a Review
     </h1>
     <p class="mt-2 text-[var(--fg-muted)]">
-        Share your experience to help other students make informed decisions.
+        Share your experience to help other students.
     </p>
 
     <div class="mt-8">

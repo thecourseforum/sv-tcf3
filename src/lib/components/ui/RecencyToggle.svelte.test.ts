@@ -84,6 +84,7 @@ describe("RecencyToggle", () => {
         });
         await unselectedRadio.click();
 
+        await expect.poll(() => onSelect.mock.calls.length > 0).toBe(true);
         expect(onSelect).toHaveBeenCalledWith("5yr");
     });
 

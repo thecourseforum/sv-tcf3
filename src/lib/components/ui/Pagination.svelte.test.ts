@@ -22,48 +22,64 @@ describe("Pagination", () => {
         expect(nav).toBeNull();
     });
 
-    it("disables first/prev buttons on the first page", async () => {
-        await render(Pagination, {
+    it("disables first/prev links on the first page", async () => {
+        const screen = await render(Pagination, {
             ...baseProps,
             currentPage: 1,
             totalPages: 10,
         });
 
-        const firstBtn = page.getByRole("button", { name: "Go to first page" });
-        await expect.element(firstBtn).toHaveAttribute("aria-disabled", "true");
+        const firstLink = screen.container.querySelector(
+            'a[aria-label="Go to first page"]',
+        );
+        expect(firstLink).not.toBeNull();
+        expect(firstLink!.getAttribute("aria-disabled")).toBe("true");
 
-        const prevBtn = page.getByRole("button", {
-            name: "Go to previous page",
-        });
-        await expect.element(prevBtn).toHaveAttribute("aria-disabled", "true");
+        const prevLink = screen.container.querySelector(
+            'a[aria-label="Go to previous page"]',
+        );
+        expect(prevLink).not.toBeNull();
+        expect(prevLink!.getAttribute("aria-disabled")).toBe("true");
     });
 
-    it("enables next/last buttons on the first page", async () => {
-        await render(Pagination, {
+    it("enables next/last links on the first page", async () => {
+        const screen = await render(Pagination, {
             ...baseProps,
             currentPage: 1,
             totalPages: 10,
         });
 
-        const nextBtn = page.getByRole("button", { name: "Go to next page" });
-        await expect.element(nextBtn).toHaveAttribute("aria-disabled", "false");
+        const nextLink = screen.container.querySelector(
+            'a[aria-label="Go to next page"]',
+        );
+        expect(nextLink).not.toBeNull();
+        expect(nextLink!.getAttribute("aria-disabled")).toBe("false");
 
-        const lastBtn = page.getByRole("button", { name: "Go to last page" });
-        await expect.element(lastBtn).toHaveAttribute("aria-disabled", "false");
+        const lastLink = screen.container.querySelector(
+            'a[aria-label="Go to last page"]',
+        );
+        expect(lastLink).not.toBeNull();
+        expect(lastLink!.getAttribute("aria-disabled")).toBe("false");
     });
 
-    it("disables next/last buttons on the last page", async () => {
-        await render(Pagination, {
+    it("disables next/last links on the last page", async () => {
+        const screen = await render(Pagination, {
             ...baseProps,
             currentPage: 10,
             totalPages: 10,
         });
 
-        const nextBtn = page.getByRole("button", { name: "Go to next page" });
-        await expect.element(nextBtn).toHaveAttribute("aria-disabled", "true");
+        const nextLink = screen.container.querySelector(
+            'a[aria-label="Go to next page"]',
+        );
+        expect(nextLink).not.toBeNull();
+        expect(nextLink!.getAttribute("aria-disabled")).toBe("true");
 
-        const lastBtn = page.getByRole("button", { name: "Go to last page" });
-        await expect.element(lastBtn).toHaveAttribute("aria-disabled", "true");
+        const lastLink = screen.container.querySelector(
+            'a[aria-label="Go to last page"]',
+        );
+        expect(lastLink).not.toBeNull();
+        expect(lastLink!.getAttribute("aria-disabled")).toBe("true");
     });
 
     it("highlights the current page with aria-current", async () => {
@@ -142,6 +158,24 @@ describe("Pagination", () => {
         );
         expect(page2Link).not.toBeNull();
         expect(page2Link!.getAttribute("href")).toBe("/search?page=2#results");
+    });
+
+    it("preserves existing query params in href", async () => {
+        const screen = await render(Pagination, {
+            currentPage: 1,
+            totalPages: 5,
+            baseHref: "/courses?sort=rating&latest=true",
+            ariaLabel: "Pagination",
+        });
+
+        const page2Link = screen.container.querySelector(
+            'a[aria-label="Go to page 2"]',
+        );
+        expect(page2Link).not.toBeNull();
+        const href = page2Link!.getAttribute("href")!;
+        expect(href).toContain("sort=rating");
+        expect(href).toContain("latest=true");
+        expect(href).toContain("page=2");
     });
 
     it("uses the provided ariaLabel on the nav element", async () => {

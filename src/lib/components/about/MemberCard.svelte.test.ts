@@ -79,7 +79,7 @@ describe("MemberCard", () => {
             .toBeInTheDocument();
     });
 
-    it("renders GitHub link with correct href and label", async () => {
+    it("renders GitHub link with correct href and label (icon only, no @username text)", async () => {
         await render(MemberCard, {
             name: "Sarah Johnson",
             initials: "SJ",
@@ -94,9 +94,6 @@ describe("MemberCard", () => {
         await expect
             .element(link)
             .toHaveAttribute("href", "https://github.com/sarahjohnson");
-        await expect
-            .element(page.getByText("@sarahjohnson"))
-            .toBeInTheDocument();
     });
 
     it("does not render GitHub link when githubUsername is absent", async () => {

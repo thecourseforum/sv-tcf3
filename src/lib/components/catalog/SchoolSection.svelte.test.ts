@@ -54,9 +54,12 @@ describe("SchoolSection", () => {
         expect(content).toBeNull();
 
         // The toggle button should indicate collapsed state
-        const button = screen.container.querySelector("#school-3-heading");
-        expect(button).not.toBeNull();
-        expect(button!.getAttribute("aria-expanded")).toBe("false");
+        const toggleBtn = page.getByRole("button", {
+            name: /School of Engineering/,
+        });
+        await expect
+            .element(toggleBtn)
+            .toHaveAttribute("aria-expanded", "false");
     });
 
     it("shows departments when defaultOpen is true", async () => {
@@ -89,16 +92,20 @@ describe("SchoolSection", () => {
         });
 
         // Initially collapsed
-        const button = screen.container.querySelector("#school-5-heading");
-        expect(button!.getAttribute("aria-expanded")).toBe("false");
+        const toggleBtn = page.getByRole("button", {
+            name: /School of Engineering/,
+        });
+        await expect
+            .element(toggleBtn)
+            .toHaveAttribute("aria-expanded", "false");
 
         // Click to expand
-        await page
-            .getByRole("button", { name: /School of Engineering/ })
-            .click();
+        await toggleBtn.click();
 
         // Now expanded
-        expect(button!.getAttribute("aria-expanded")).toBe("true");
+        await expect
+            .element(toggleBtn)
+            .toHaveAttribute("aria-expanded", "true");
 
         // Content region should appear with department links
         await expect
@@ -121,15 +128,19 @@ describe("SchoolSection", () => {
             defaultOpen: true,
         });
 
-        const button = screen.container.querySelector("#school-6-heading");
-        expect(button!.getAttribute("aria-expanded")).toBe("true");
+        const toggleBtn = page.getByRole("button", {
+            name: /School of Engineering/,
+        });
+        await expect
+            .element(toggleBtn)
+            .toHaveAttribute("aria-expanded", "true");
 
         // Click to collapse
-        await page
-            .getByRole("button", { name: /School of Engineering/ })
-            .click();
+        await toggleBtn.click();
 
-        expect(button!.getAttribute("aria-expanded")).toBe("false");
+        await expect
+            .element(toggleBtn)
+            .toHaveAttribute("aria-expanded", "false");
 
         // Content region should be removed
         const content = screen.container.querySelector("#school-6-content");

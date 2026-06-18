@@ -11,18 +11,6 @@
         tags: ["autodocs"],
     });
 
-    const mockSemesters = [
-        { id: "fall-2025", label: "Fall 2025" },
-        { id: "spring-2025", label: "Spring 2025" },
-        { id: "fall-2024", label: "Fall 2024" },
-    ];
-
-    const mockInstructors = [
-        { id: "1", name: "Dr. Jane Smith" },
-        { id: "2", name: "Prof. John Doe" },
-        { id: "3", name: "Dr. Alice Johnson" },
-    ];
-
     const mockCourse = {
         id: "cs-2150",
         mnemonic: "CS",
@@ -74,7 +62,7 @@
                 mode="course"
                 initialCourse={mockCourse}
                 initialSemester={{ id: "fall-2025", label: "Fall 2025" }}
-                initialInstructor={{ id: "2", name: "Prof. John Doe" }}
+                initialInstructor={{ id: "2", name: "Doe, John" }}
                 {...baseUrls}
             />
         </div>
@@ -103,32 +91,12 @@
                 mode="course"
                 initialCourse={mockCourse}
                 initialSemester={{ id: "fall-2025", label: "Fall 2025" }}
-                initialInstructor={{ id: "1", name: "Dr. Jane Smith" }}
+                initialInstructor={{ id: "1", name: "Smith, Jane" }}
                 {...baseUrls}
                 onSubmit={() => {
                     // Simulates submit in progress - button will show loading
                 }}
             />
-        </div>
-    {/snippet}
-</Story>
-
-<Story name="DuplicateWarningModal">
-    {#snippet template(args: Props)}
-        <div class="max-w-2xl">
-            <ReviewForm
-                {...args}
-                mode="course"
-                initialCourse={mockCourse}
-                initialSemester={{ id: "fall-2025", label: "Fall 2025" }}
-                initialInstructor={{ id: "2", name: "Prof. John Doe" }}
-                {...baseUrls}
-            />
-            <p class="mt-4 text-xs text-[var(--fg-muted)]">
-                Note: The duplicate warning appears when the component's
-                setDuplicateWarning method is called externally after a
-                duplicate check.
-            </p>
         </div>
     {/snippet}
 </Story>

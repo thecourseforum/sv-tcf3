@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 import AppFooter from "./AppFooter.svelte";
 
 describe("AppFooter", () => {
-    it("renders theCourseForum brand in default courses mode", async () => {
+    it("renders theCourseForum brand with tagline", async () => {
         const screen = await render(AppFooter);
 
         const brandEl = screen.container.querySelector(
@@ -16,36 +16,28 @@ describe("AppFooter", () => {
         await expect
             .element(
                 page.getByText(
-                    "Course reviews and ratings by UVA students, for UVA students.",
+                    /Connecting you to the courses you love since 2005/,
                 ),
             )
             .toBeInTheDocument();
     });
 
-    it("renders theClubForum brand in clubs mode", async () => {
+    it("always renders theCourseForum brand regardless of mode", async () => {
         const screen = await render(AppFooter, { mode: "clubs" });
 
         const brandEl = screen.container.querySelector(
             ".text-lg.font-semibold",
         );
         expect(brandEl).not.toBeNull();
-        expect(brandEl!.textContent?.trim()).toBe("theClubForum");
-
-        await expect
-            .element(
-                page.getByText(
-                    "Discover and review student organizations at UVA.",
-                ),
-            )
-            .toBeInTheDocument();
+        expect(brandEl!.textContent?.trim()).toBe("theCourseForum");
     });
 
     it("renders all three nav columns with headings", async () => {
         await render(AppFooter);
 
-        await expect.element(page.getByText("Explore")).toBeInTheDocument();
-        await expect.element(page.getByText("Community")).toBeInTheDocument();
-        await expect.element(page.getByText("Account")).toBeInTheDocument();
+        await expect.element(page.getByText("Product")).toBeInTheDocument();
+        await expect.element(page.getByText("Company")).toBeInTheDocument();
+        await expect.element(page.getByText("Legal")).toBeInTheDocument();
     });
 
     it("renders nav links with correct hrefs", async () => {
@@ -61,34 +53,62 @@ describe("AppFooter", () => {
         expect(reviewLink).not.toBeNull();
         expect(reviewLink!.textContent?.trim()).toBe("Write a Review");
 
-        const profileLink =
-            screen.container.querySelector('a[href="/profile"]');
-        expect(profileLink).not.toBeNull();
-        expect(profileLink!.textContent?.trim()).toBe("Profile");
+        const aboutLink = screen.container.querySelector('a[href="/about"]');
+        expect(aboutLink).not.toBeNull();
+        expect(aboutLink!.textContent?.trim()).toBe("About Us");
+
+        const contactLink = screen.container.querySelector(
+            'a[href="mailto:support@thecourseforum.com"]',
+        );
+        expect(contactLink).not.toBeNull();
+        expect(contactLink!.textContent?.trim()).toBe("Contact");
+
+        const termsLink = screen.container.querySelector('a[href="/terms"]');
+        expect(termsLink).not.toBeNull();
+        expect(termsLink!.textContent?.trim()).toBe("Terms of Service");
+
+        const privacyLink =
+            screen.container.querySelector('a[href="/privacy"]');
+        expect(privacyLink).not.toBeNull();
+        expect(privacyLink!.textContent?.trim()).toBe("Privacy Policy");
     });
 
     it("renders social links with aria-labels and external target", async () => {
         const screen = await render(AppFooter);
 
-        const githubLink = screen.container.querySelector(
-            'a[aria-label="GitHub"]',
+        const discordLink = screen.container.querySelector(
+            'a[aria-label="Discord"]',
         );
-        expect(githubLink).not.toBeNull();
-        expect(githubLink!.getAttribute("href")).toBe(
-            "https://github.com/thecourseforum",
+        expect(discordLink).not.toBeNull();
+        expect(discordLink!.getAttribute("href")).toBe(
+            "https://discord.gg/tAjzH7eyvW",
         );
-        expect(githubLink!.getAttribute("target")).toBe("_blank");
-        expect(githubLink!.getAttribute("rel")).toBe("noopener noreferrer");
-
-        const facebookLink = screen.container.querySelector(
-            'a[aria-label="Facebook"]',
-        );
-        expect(facebookLink).not.toBeNull();
+        expect(discordLink!.getAttribute("target")).toBe("_blank");
+        expect(discordLink!.getAttribute("rel")).toBe("noopener noreferrer");
 
         const instagramLink = screen.container.querySelector(
             'a[aria-label="Instagram"]',
         );
         expect(instagramLink).not.toBeNull();
+        expect(instagramLink!.getAttribute("href")).toBe(
+            "https://www.instagram.com/thecourseforum_uva/",
+        );
+
+        const twitterLink = screen.container.querySelector(
+            'a[aria-label="Twitter"]',
+        );
+        expect(twitterLink).not.toBeNull();
+        expect(twitterLink!.getAttribute("href")).toBe(
+            "https://twitter.com/thecourseforum",
+        );
+
+        const facebookLink = screen.container.querySelector(
+            'a[aria-label="Facebook"]',
+        );
+        expect(facebookLink).not.toBeNull();
+        expect(facebookLink!.getAttribute("href")).toBe(
+            "https://www.facebook.com/thecourseforum",
+        );
     });
 
     it("displays copyright with current year", async () => {

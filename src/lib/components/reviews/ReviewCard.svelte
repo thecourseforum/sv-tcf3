@@ -50,34 +50,32 @@
         onDelete?.(review.id);
     }
 
+    /** Composite average: (instructor + enjoyability + recommendability) / 3 */
+    let averageRating = $derived.by(() => {
+        const i = review.instructor;
+        const e = review.enjoyability;
+        const r = review.recommendability;
+        if (i != null && e != null && r != null) {
+            return ((i + e + r) / 3).toFixed(2);
+        }
+        return null;
+    });
+
     interface CategoryItem {
         label: string;
         value: number;
         scale: RatingScale;
     }
 
+    /** Exactly the 5 categories tcf2 shows: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week */
     let categories = $derived(
         (
             [
-                review.rating != null
-                    ? {
-                          label: "Rating",
-                          value: review.rating,
-                          scale: "rating" as RatingScale,
-                      }
-                    : null,
                 review.instructor != null
                     ? {
                           label: categoryLabels.instructor,
                           value: review.instructor,
                           scale: "rating" as RatingScale,
-                      }
-                    : null,
-                review.difficulty != null
-                    ? {
-                          label: categoryLabels.difficulty,
-                          value: review.difficulty,
-                          scale: "difficulty" as RatingScale,
                       }
                     : null,
                 review.enjoyability != null
@@ -94,38 +92,45 @@
                           scale: "rating" as RatingScale,
                       }
                     : null,
+                review.difficulty != null
+                    ? {
+                          label: categoryLabels.difficulty,
+                          value: review.difficulty,
+                          scale: "difficulty" as RatingScale,
+                      }
+                    : null,
+                review.totalHours != null
+                    ? {
+                          label: "Hours/Week",
+                          value: review.totalHours,
+                          scale: "difficulty" as RatingScale,
+                      }
+                    : null,
             ] as (CategoryItem | null)[]
         ).filter((item): item is CategoryItem => item !== null),
     );
 
-    let workloadItems = $derived(
-        [
-            review.amountHomework != null
-                ? { label: "Homework", value: review.amountHomework }
-                : null,
-            review.amountReading != null
-                ? { label: "Reading", value: review.amountReading }
-                : null,
-            review.amountWriting != null
-                ? { label: "Writing", value: review.amountWriting }
-                : null,
-            review.amountGroup != null
-                ? { label: "Group Work", value: review.amountGroup }
-                : null,
-            review.totalHours != null
-                ? { label: "Hours/Week", value: review.totalHours }
-                : null,
-        ].filter(
-            (item): item is { label: string; value: number } => item !== null,
-        ),
-    );
+    /** Format createdAt date for display in footer */
+    let formattedDate = $derived.by(() => {
+        try {
+            const d = new Date(review.createdAt);
+            if (isNaN(d.getTime())) return review.createdAt;
+            return d.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+            });
+        } catch {
+            return review.createdAt;
+        }
+    });
 </script>
 
 <article
     class="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl p-5 flex flex-col gap-4"
     aria-label="Review by {review.authorName}"
 >
-    <!-- Header: author, semester, subject link, date -->
+    <!-- Header: semester, grade, average badge -->
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span class="font-medium text-[var(--fg)]">{review.authorName}</span>
         <span class="text-[var(--fg-muted)]">{review.semester}</span>
@@ -140,46 +145,15 @@
         {#if review.grade}
             <span class="text-[var(--fg-muted)]">Grade: {review.grade}</span>
         {/if}
-        <time
-            class="ml-auto text-[var(--fg-subtle)] text-xs"
-            datetime={review.createdAt}
-        >
-            {review.createdAt}
-        </time>
-    </header>
-
-    <!-- Category ratings grid -->
-    {#if categories.length > 0}
-        <div class="flex flex-wrap gap-3">
-            {#each categories as cat}
-                <div class="flex items-center gap-1.5 text-sm">
-                    <span class="text-[var(--fg-muted)]">{cat.label}</span>
-                    <span
-                        class="font-semibold {getRatingColorClass(
-                            cat.value,
-                            cat.scale,
-                        )}"
-                    >
-                        {cat.value?.toFixed(0)}/5
-                    </span>
-                </div>
-            {/each}
-        </div>
-    {/if}
-
-    <!-- Workload items -->
-    {#if workloadItems.length > 0}
-        <div class="flex flex-wrap gap-3 text-sm text-[var(--fg-muted)]">
-            {#each workloadItems as item}
-                <span
-                    >{item.label}:
-                    <span class="font-medium text-[var(--fg)]"
-                        >{item.value}</span
-                    ></span
+        {#if averageRating}
+            <div class="ml-auto flex items-center gap-1.5">
+                <span class="font-semibold text-[var(--fg)]"
+                    >{averageRating}</span
                 >
-            {/each}
-        </div>
-    {/if}
+                <span class="text-[var(--fg-muted)] text-xs">Average</span>
+            </div>
+        {/if}
+    </header>
 
     <!-- Body text -->
     {#if review.text}
@@ -188,7 +162,28 @@
         </p>
     {/if}
 
-    <!-- Footer: votes + owned actions -->
+    <!-- Category ratings grid: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week -->
+    {#if categories.length > 0}
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {#each categories as cat}
+                <div class="flex flex-col items-center gap-0.5 text-sm">
+                    <span class="text-[var(--fg-muted)] text-xs"
+                        >{cat.label}</span
+                    >
+                    <span
+                        class="font-semibold {getRatingColorClass(
+                            cat.value,
+                            cat.scale,
+                        )}"
+                    >
+                        {cat.value?.toFixed(1)}
+                    </span>
+                </div>
+            {/each}
+        </div>
+    {/if}
+
+    <!-- Footer: votes + date + owned actions -->
     <footer
         class="flex items-center justify-between pt-1 border-t border-[var(--border)]"
     >
@@ -199,17 +194,25 @@
             onVote={handleVote}
         />
 
-        {#if isOwned && onDelete}
-            <button
-                type="button"
-                class="inline-flex items-center gap-1.5 text-sm text-[var(--danger)] hover:bg-red-500/10 rounded px-2 py-1 transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
-                aria-label="Delete review"
-                onclick={handleDelete}
+        <div class="flex items-center gap-3">
+            {#if isOwned && onDelete}
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 text-sm text-[var(--danger)] hover:bg-red-500/10 rounded px-2 py-1 transition-colors duration-150
+                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+                    aria-label="Delete review"
+                    onclick={handleDelete}
+                >
+                    <Icon name="Trash2" size="sm" ariaHidden={true} />
+                    <span>Delete</span>
+                </button>
+            {/if}
+            <time
+                class="text-[var(--fg-subtle)] text-xs"
+                datetime={review.createdAt}
             >
-                <Icon name="Trash2" size="sm" ariaHidden={true} />
-                <span>Delete</span>
-            </button>
-        {/if}
+                {formattedDate}
+            </time>
+        </div>
     </footer>
 </article>

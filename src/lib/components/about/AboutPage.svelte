@@ -37,22 +37,45 @@
 
     const teamSections = $derived([
         { title: "Executive Team", members: executiveTeam },
-        { title: "Engineering", members: engineeringTeam },
-        { title: "Design", members: designTeam },
-        { title: "Marketing", members: marketingTeam },
+        { title: "Engineering Team", members: engineeringTeam },
+        { title: "Design Team", members: designTeam },
+        { title: "Marketing Team", members: marketingTeam },
     ]);
 </script>
 
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
     <!-- Hero -->
     <header class="mb-8 text-center">
+        <img
+            src="/logo.svg"
+            alt="theCourseForum logo"
+            class="mx-auto mb-4 h-[120px] w-[120px]"
+            width="120"
+            height="120"
+        />
         <h1 class="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
-            About theCourseForum
+            theCourseForum
         </h1>
         <p class="mt-2 text-base text-[var(--fg-muted)]">
-            Built by students, for students at the University of Virginia.
+            Connecting you to the courses you love.
         </p>
     </header>
+
+    <!-- Description -->
+    <div class="mx-auto mb-8 max-w-3xl text-center">
+        <p class="text-sm leading-relaxed text-[var(--fg-muted)]">
+            <strong class="text-[var(--fg)]">theCourseForum</strong> is a place
+            for University of Virginia students to share their academic
+            experiences. These are captured in the form of course reviews, which
+            provide insight, advice, and caution to students before course
+            enrollment. We believe that reading
+            <em>student</em> reflections is the best way to understand a class and
+            its professor without actually experiencing it.
+        </p>
+        <p class="mt-4 text-sm italic text-[var(--fg-muted)]">
+            Of the students, by the students, for the students...
+        </p>
+    </div>
 
     <!-- Tabs -->
     <div class="mb-8">
@@ -68,47 +91,94 @@
             aria-labelledby="tab-history"
             hidden={activeTab !== "history"}
         >
-            <div
-                class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8"
-            >
-                <h2 class="mb-4 text-2xl font-semibold text-[var(--fg)]">
-                    Our History
-                </h2>
-                <div
-                    class="space-y-4 text-sm leading-relaxed text-[var(--fg-muted)]"
+            <div class="grid gap-6 sm:grid-cols-2">
+                <article
+                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
                 >
-                    <p>
-                        theCourseForum was founded in 2004 by University of
-                        Virginia students who wanted a better way to share
-                        course information and help fellow Wahoos make informed
-                        decisions about their classes.
-                    </p>
-                    <p>
-                        Over the years, the platform has grown from a simple
-                        review site into a comprehensive academic resource used
-                        by thousands of UVA students each semester.
-                    </p>
-                    <p>
-                        Today, theCourseForum continues to be maintained and
-                        improved by dedicated student volunteers who believe in
-                        the power of shared knowledge.
-                    </p>
-                </div>
-
-                {#if founders.length > 0}
-                    <h3
-                        class="mb-4 mt-8 text-lg font-semibold text-[var(--fg)]"
-                    >
-                        Founders
-                    </h3>
                     <div
-                        class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+                        class="h-40 bg-gradient-to-br from-blue-500/20 to-blue-700/20 flex items-center justify-center"
                     >
-                        {#each founders as member (member.name)}
-                            <MemberCard {...member} />
-                        {/each}
+                        <span
+                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            aria-hidden="true">2005</span
+                        >
                     </div>
-                {/if}
+                    <div class="p-5">
+                        <h3 class="text-lg font-semibold text-[var(--fg)]">
+                            Founding
+                        </h3>
+                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                            In Fall 2005, Jeff Bordogna and Alan Webb started
+                            theCourseForum to let UVA students share classroom
+                            experiences.
+                        </p>
+                    </div>
+                </article>
+                <article
+                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                >
+                    <div
+                        class="h-40 bg-gradient-to-br from-green-500/20 to-green-700/20 flex items-center justify-center"
+                    >
+                        <span
+                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            aria-hidden="true">2013</span
+                        >
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-semibold text-[var(--fg)]">
+                            Revival
+                        </h3>
+                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                            In 2012-2013, a student engineering team redesigned
+                            the platform and modernized the overall
+                            architecture.
+                        </p>
+                    </div>
+                </article>
+                <article
+                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                >
+                    <div
+                        class="h-40 bg-gradient-to-br from-purple-500/20 to-purple-700/20 flex items-center justify-center"
+                    >
+                        <span
+                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            aria-hidden="true">2017</span
+                        >
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-semibold text-[var(--fg)]">
+                            CIO Era
+                        </h3>
+                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                            In 2017, organizational growth and student impact
+                            led to theCourseForum becoming an official UVA CIO.
+                        </p>
+                    </div>
+                </article>
+                <article
+                    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+                >
+                    <div
+                        class="h-40 bg-gradient-to-br from-orange-500/20 to-orange-700/20 flex items-center justify-center"
+                    >
+                        <span
+                            class="text-4xl font-bold text-[var(--fg-subtle)]"
+                            aria-hidden="true">2020</span
+                        >
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-semibold text-[var(--fg)]">
+                            Django Rebuild
+                        </h3>
+                        <p class="mt-2 text-sm text-[var(--fg-muted)]">
+                            In Spring 2020, the site was rebuilt from scratch in
+                            Django to create a more stable and extensible
+                            platform.
+                        </p>
+                    </div>
+                </article>
             </div>
         </div>
 
@@ -148,8 +218,24 @@
             aria-labelledby="tab-contributors"
             hidden={activeTab !== "contributors"}
         >
-            {#if contributors.length > 0}
-                <div class="space-y-8">
+            <div class="space-y-8">
+                <!-- Founders section first -->
+                {#if founders.length > 0}
+                    <div>
+                        <h2 class="mb-4 text-xl font-semibold text-[var(--fg)]">
+                            Founders
+                        </h2>
+                        <div
+                            class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+                        >
+                            {#each founders as member (member.name)}
+                                <MemberCard {...member} />
+                            {/each}
+                        </div>
+                    </div>
+                {/if}
+
+                {#if contributors.length > 0}
                     {#each contributors as group (group.group_name)}
                         <div>
                             <h2
@@ -166,16 +252,12 @@
                             </div>
                         </div>
                     {/each}
-                </div>
-            {:else}
-                <div
-                    class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
-                >
+                {:else}
                     <p class="text-sm text-[var(--fg-muted)]">
-                        No contributors to display yet.
+                        No contributors available.
                     </p>
-                </div>
-            {/if}
+                {/if}
+            </div>
         </div>
 
         <!-- Sponsors Panel -->
@@ -186,16 +268,35 @@
             hidden={activeTab !== "sponsors"}
         >
             <div
-                class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-center"
+                class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8"
             >
-                <h2 class="mb-4 text-2xl font-semibold text-[var(--fg)]">
+                <h3 class="mb-2 text-lg font-semibold text-[var(--fg)]">
                     Our Sponsors
-                </h2>
-                <p class="text-sm text-[var(--fg-muted)]">
-                    theCourseForum is made possible by generous support from our
-                    sponsors. If you or your organization is interested in
-                    sponsoring, please reach out.
+                </h3>
+                <p class="mb-6 text-sm text-[var(--fg-muted)]">
+                    Our sponsors help us keep theCourseForum running as a free
+                    resource for UVA students.
                 </p>
+                <div class="grid grid-cols-2 gap-6 sm:grid-cols-3">
+                    <article
+                        class="flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6"
+                    >
+                        <span
+                            class="text-center text-sm font-medium text-[var(--fg-muted)]"
+                        >
+                            UVA Parents Fund
+                        </span>
+                    </article>
+                    <article
+                        class="flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-6"
+                    >
+                        <span
+                            class="text-center text-sm font-medium text-[var(--fg-muted)]"
+                        >
+                            UVA Student Council
+                        </span>
+                    </article>
+                </div>
             </div>
         </div>
     </div>

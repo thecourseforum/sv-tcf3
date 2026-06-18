@@ -15,8 +15,8 @@
 <Story
     name="Default"
     args={{
-        name: "workload",
-        label: "Weekly workload (hours)",
+        name: "amount_reading",
+        label: "Reading",
     }}
 >
     {#snippet template(args: StoryArgs)}
@@ -29,8 +29,8 @@
 <Story
     name="FilledValue5"
     args={{
-        name: "workload",
-        label: "Weekly workload (hours)",
+        name: "amount_reading",
+        label: "Reading",
         value: 5,
     }}
 >
@@ -44,10 +44,10 @@
 <Story
     name="AtMax"
     args={{
-        name: "workload",
-        label: "Weekly workload (hours)",
-        value: 40,
-        max: 40,
+        name: "amount_homework",
+        label: "Homework",
+        value: 20,
+        max: 20,
     }}
 >
     {#snippet template(args: StoryArgs)}
@@ -60,8 +60,8 @@
 <Story
     name="Disabled"
     args={{
-        name: "workload",
-        label: "Weekly workload (hours)",
+        name: "amount_writing",
+        label: "Writing",
         value: 3,
     }}
 >
@@ -77,8 +77,8 @@
 <Story
     name="ClubModeLabel"
     args={{
-        name: "club_hours",
-        label: "Hours per week for this club",
+        name: "amount_group",
+        label: "Meetings",
         value: 2,
         max: 20,
     }}

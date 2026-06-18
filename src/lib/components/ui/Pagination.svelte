@@ -16,10 +16,12 @@
     }: {
         currentPage: number;
         totalPages: number;
+        /** Base path (e.g. "/courses") or full path with existing query string (e.g. "/courses?sort=rating"). The page param is merged/replaced. */
         baseHref: string;
         anchor?: string;
         ariaLabel: string;
-        onPageChange: (page: number) => void;
+        /** Optional callback. When omitted, links navigate via native anchor hrefs. When provided, preventDefault stops navigation and the callback handles the page change. */
+        onPageChange?: (page: number) => void;
     } = $props();
 
     /**
@@ -58,15 +60,28 @@
     const hasPrevious = $derived(currentPage > 1);
     const hasNext = $derived(currentPage < totalPages);
 
-    function buildHref(page: number): string {
-        const url = `${baseHref}${baseHref.includes("?") ? "&" : "?"}page=${page}`;
+    /**
+     * Builds href preserving existing query params from baseHref and replacing/adding the page param.
+     */
+    function buildHref(pageNum: number): string {
+        // Split baseHref into path and query string
+        const [path, queryString] = baseHref.split("?");
+        const params = new URLSearchParams(queryString ?? "");
+        // Replace/add page param
+        params.set("page", String(pageNum));
+        const url = `${path}?${params.toString()}`;
         return anchor ? `${url}#${anchor}` : url;
     }
 
-    function handlePageClick(page: number, event: MouseEvent) {
-        event.preventDefault();
-        if (page !== currentPage && page >= 1 && page <= totalPages) {
-            onPageChange(page);
+    function handlePageClick(event: MouseEvent, pageNum: number) {
+        if (
+            onPageChange &&
+            pageNum !== currentPage &&
+            pageNum >= 1 &&
+            pageNum <= totalPages
+        ) {
+            event.preventDefault();
+            onPageChange(pageNum);
         }
     }
 </script>
@@ -82,8 +97,7 @@
                 : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
             aria-label="Go to first page"
             aria-disabled={!hasPrevious}
-            onclick={(e) => handlePageClick(1, e)}
-            role="button"
+            onclick={(e: MouseEvent) => handlePageClick(e, 1)}
             tabindex={hasPrevious ? 0 : -1}
         >
             <ChevronsLeft class="w-4 h-4" />
@@ -99,8 +113,7 @@
                 : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
             aria-label="Go to previous page"
             aria-disabled={!hasPrevious}
-            onclick={(e) => handlePageClick(currentPage - 1, e)}
-            role="button"
+            onclick={(e: MouseEvent) => handlePageClick(e, currentPage - 1)}
             tabindex={hasPrevious ? 0 : -1}
         >
             <ChevronLeft class="w-4 h-4" />
@@ -126,7 +139,7 @@
                     href={buildHref(pageNum)}
                     class="flex min-w-8 h-8 items-center justify-center rounded px-2 text-sm font-medium text-[var(--primary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
                     aria-label="Go to page {pageNum}"
-                    onclick={(e) => handlePageClick(pageNum, e)}
+                    onclick={(e: MouseEvent) => handlePageClick(e, pageNum)}
                 >
                     {pageNum}
                 </a>
@@ -142,8 +155,7 @@
                 : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
             aria-label="Go to next page"
             aria-disabled={!hasNext}
-            onclick={(e) => handlePageClick(currentPage + 1, e)}
-            role="button"
+            onclick={(e: MouseEvent) => handlePageClick(e, currentPage + 1)}
             tabindex={hasNext ? 0 : -1}
         >
             <span class="hidden sm:inline">Next</span>
@@ -159,8 +171,7 @@
                 : 'text-[var(--fg-subtle)] pointer-events-none opacity-50'}"
             aria-label="Go to last page"
             aria-disabled={!hasNext}
-            onclick={(e) => handlePageClick(totalPages, e)}
-            role="button"
+            onclick={(e: MouseEvent) => handlePageClick(e, totalPages)}
             tabindex={hasNext ? 0 : -1}
         >
             <span class="hidden sm:inline">Last</span>

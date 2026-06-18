@@ -6,14 +6,15 @@ import ReviewRatingGroup from "./ReviewRatingGroup.svelte";
 describe("ReviewRatingGroup", () => {
     it("renders label and all 5 rating buttons", async () => {
         await render(ReviewRatingGroup, {
-            name: "instructor",
-            label: "Instructor",
+            name: "instructor_rating",
+            label: "Instructor Rating",
         });
 
-        await expect.element(page.getByText("Instructor")).toBeInTheDocument();
+        await expect
+            .element(page.getByText("Instructor Rating"))
+            .toBeInTheDocument();
 
         // All 5 radio buttons should be present
-        const radios = page.getByRole("radio");
         await expect
             .element(page.getByRole("radio", { name: "1 out of 5" }))
             .toBeInTheDocument();
@@ -23,9 +24,9 @@ describe("ReviewRatingGroup", () => {
     });
 
     it("marks the correct button as selected when value is provided", async () => {
-        const screen = await render(ReviewRatingGroup, {
-            name: "instructor",
-            label: "Instructor",
+        await render(ReviewRatingGroup, {
+            name: "instructor_rating",
+            label: "Instructor Rating",
             value: 3,
         });
 
@@ -54,8 +55,8 @@ describe("ReviewRatingGroup", () => {
 
     it("applies disabled attribute and styles when disabled", async () => {
         const screen = await render(ReviewRatingGroup, {
-            name: "recommend",
-            label: "Recommend",
+            name: "recommendability",
+            label: "Recommendability",
             value: 4,
             disabled: true,
         });
@@ -98,8 +99,8 @@ describe("ReviewRatingGroup", () => {
 
     it("updates selection visually after clicking a new value", async () => {
         await render(ReviewRatingGroup, {
-            name: "instructor",
-            label: "Instructor",
+            name: "instructor_rating",
+            label: "Instructor Rating",
             value: 2,
         });
 

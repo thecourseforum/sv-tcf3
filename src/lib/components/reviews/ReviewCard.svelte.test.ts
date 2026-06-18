@@ -23,14 +23,13 @@ const baseReview: ReviewData = {
 };
 
 describe("ReviewCard", () => {
-    it("renders author name, semester, date, and body text", async () => {
+    it("renders author name, semester, and body text", async () => {
         await render(ReviewCard, { review: baseReview });
 
         await expect
             .element(page.getByText("Anonymous Student"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Fall 2024")).toBeInTheDocument();
-        await expect.element(page.getByText("2024-12-15")).toBeInTheDocument();
         await expect
             .element(
                 page.getByText(
@@ -40,25 +39,45 @@ describe("ReviewCard", () => {
             .toBeInTheDocument();
     });
 
-    it("renders category ratings when present", async () => {
+    it("renders formatted date in footer", async () => {
+        const screen = await render(ReviewCard, { review: baseReview });
+
+        // Date is formatted (e.g. "Dec 15, 2024") not raw ISO
+        const timeEl = screen.container.querySelector("time");
+        expect(timeEl).not.toBeNull();
+        expect(timeEl!.getAttribute("datetime")).toBe("2024-12-15");
+        // Should NOT contain raw ISO format
+        expect(timeEl!.textContent).not.toBe("2024-12-15");
+    });
+
+    it("renders composite average badge when instructor+enjoyability+recommendability are present", async () => {
         await render(ReviewCard, { review: baseReview });
 
-        // Categories display as "value/5"
-        await expect.element(page.getByText("Rating")).toBeInTheDocument();
+        // Average = (4 + 5 + 4) / 3 = 4.33
+        await expect.element(page.getByText("4.33")).toBeInTheDocument();
+        await expect.element(page.getByText("Average")).toBeInTheDocument();
+    });
+
+    it("renders exactly 5 category ratings in grid", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        // The 5 categories: Instructor, Enjoyability, Recommend, Difficulty, Hours/Week
         await expect.element(page.getByText("Instructor")).toBeInTheDocument();
-        await expect.element(page.getByText("Difficulty")).toBeInTheDocument();
         await expect
             .element(page.getByText("Enjoyability"))
             .toBeInTheDocument();
         await expect.element(page.getByText("Recommend")).toBeInTheDocument();
+        await expect.element(page.getByText("Difficulty")).toBeInTheDocument();
+        await expect.element(page.getByText("Hours/Week")).toBeInTheDocument();
     });
 
-    it("renders workload items when present", async () => {
-        await render(ReviewCard, { review: baseReview });
+    it("does not show separate workload subcategory list", async () => {
+        const screen = await render(ReviewCard, { review: baseReview });
 
-        await expect.element(page.getByText("Homework:")).toBeInTheDocument();
-        await expect.element(page.getByText("Reading:")).toBeInTheDocument();
-        await expect.element(page.getByText("Hours/Week:")).toBeInTheDocument();
+        // No separate "Homework:", "Reading:" items outside the grid
+        const textContent = screen.container.textContent ?? "";
+        expect(textContent).not.toContain("Homework:");
+        expect(textContent).not.toContain("Reading:");
     });
 
     it("renders grade when present", async () => {

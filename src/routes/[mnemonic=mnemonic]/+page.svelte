@@ -1,6 +1,7 @@
 <script lang="ts">
     import BrowseResultsList from "$lib/components/catalog/BrowseResultsList.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
+    import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
 
     let { data } = $props();
 
@@ -9,7 +10,7 @@
             ? {
                   [data.mnemonic]: {
                       deptId: 0,
-                      subdeptName: `${data.mnemonic} - ${data.subdepartmentName}`,
+                      subdeptName: data.subdepartmentName,
                       courses: data.courses.items.map((c) => ({
                           mnemonic: c.mnemonic,
                           number: String(c.number),
@@ -31,19 +32,36 @@
             ? {
                   currentPage: data.courses.page,
                   totalPages: data.courses.totalPages,
-                  baseHref: `/${data.mnemonic}`,
+                  baseHref: `/${data.mnemonic}?latest=${data.latest ? "true" : "false"}`,
               }
             : null,
     );
 
     let breadcrumbItems = $derived([
-        { label: "Browse", href: "/browse" },
-        { label: `${data.mnemonic} - ${data.subdepartmentName}` },
+        { label: data.schoolName, href: "/browse" },
+        { label: data.subdepartmentName },
     ]);
+
+    const recencyOptions = [
+        { label: "Latest Semester", value: "true" },
+        { label: "Last 5 Years", value: "false" },
+    ] as [{ label: string; value: string }, { label: string; value: string }];
+
+    let recencySelected = $derived(data.latest ? "true" : "false");
+
+    function buildRecencyHref(value: string): string {
+        return `/${data.mnemonic}?latest=${value}`;
+    }
+
+    let emptyDescription = $derived(
+        data.latest
+            ? "No courses are being offered this semester. Try viewing the last 5 years."
+            : "Consider selecting a different department.",
+    );
 </script>
 
 <svelte:head>
-    <title>{data.mnemonic} - {data.subdepartmentName} | theCourseForum</title>
+    <title>{data.subdepartmentName} | theCourseForum</title>
     <meta
         name="description"
         content="Browse {data.subdepartmentName} ({data.mnemonic}) courses at UVA. View ratings, difficulty, and GPA for all {data.mnemonic} courses."
@@ -53,20 +71,22 @@
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
     <Breadcrumb items={breadcrumbItems} />
 
-    <header class="flex flex-col gap-1">
+    <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold text-[var(--fg)]">
-            {data.mnemonic} - {data.subdepartmentName}
+            {data.subdepartmentName}
         </h1>
-        <p class="text-sm text-[var(--fg-muted)]">
-            {data.courses.total} course{data.courses.total === 1 ? "" : "s"} in {data.subdepartmentName}
-        </p>
-    </header>
+        <RecencyToggle
+            options={recencyOptions}
+            selected={recencySelected}
+            buildHref={buildRecencyHref}
+        />
+    </div>
 
     <BrowseResultsList
         {grouped}
         total={data.courses.total}
         {pageObj}
         emptyTitle="No courses found"
-        emptyDescription="There are no courses listed for this subject."
+        {emptyDescription}
     />
 </div>

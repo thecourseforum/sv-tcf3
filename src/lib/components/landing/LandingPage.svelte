@@ -1,6 +1,4 @@
 <script lang="ts">
-    import type { MePersonalization } from "$lib/types/me";
-    import { ANONYMOUS_ME } from "$lib/types/me";
     import SearchBar from "$lib/components/ui/SearchBar.svelte";
     import FeatureCard from "$lib/components/landing/FeatureCard.svelte";
     import LandingReviewMarquee from "$lib/components/landing/LandingReviewMarquee.svelte";
@@ -8,7 +6,6 @@
     let {
         modeNoun = "course",
         spotlightReviews = [],
-        me = ANONYMOUS_ME,
     }: {
         modeNoun?: "course" | "club";
         spotlightReviews?: Array<{
@@ -16,19 +13,12 @@
             text: string;
             source: string;
         }>;
-        me?: MePersonalization;
     } = $props();
 
-    let isAuthenticated = $derived(me.isAuthenticated);
-    let greeting = $derived(
-        isAuthenticated && me.user
-            ? `Welcome back, ${me.user.firstName}!`
-            : `Find your next ${modeNoun}`,
-    );
     let searchPlaceholder = $derived(
         modeNoun === "club"
-            ? "Search clubs by name or category..."
-            : "Search courses, instructors, or departments...",
+            ? "Search for a club..."
+            : "Search for a course or professor...",
     );
     let searchMode = $derived<"courses" | "clubs">(
         modeNoun === "club" ? "clubs" : "courses",
@@ -40,18 +30,25 @@
     <section
         class="flex w-full max-w-2xl flex-col items-center gap-6 text-center"
     >
-        <h1
-            class="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
-        >
-            {greeting}
-        </h1>
-        <p class="max-w-md text-base text-[var(--fg-muted)]">
-            {#if modeNoun === "club"}
-                Discover clubs, read reviews, and find your community.
-            {:else}
-                Browse ratings, plan your schedule, and share reviews.
-            {/if}
-        </p>
+        <div class="flex items-center gap-4">
+            <img
+                src="/logo.svg"
+                alt="theCourseForum logo"
+                class="h-16 w-16 sm:h-20 sm:w-20"
+                width="80"
+                height="80"
+            />
+            <div class="text-left">
+                <h1
+                    class="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
+                >
+                    theCourseForum
+                </h1>
+                <p class="text-base text-[var(--fg-muted)]">
+                    connecting you to the {modeNoun}s you love.
+                </p>
+            </div>
+        </div>
         <SearchBar
             variant="hero"
             placeholder={searchPlaceholder}
@@ -67,52 +64,37 @@
     >
         {#if modeNoun === "club"}
             <FeatureCard
-                href="/clubs"
+                href="/browse?mode=clubs"
                 icon="search"
-                title="Browse Clubs"
-                description="Explore student organizations by category and interest."
+                title="Browse"
+                description="See what other UVA students say about clubs."
             />
             <FeatureCard
-                href="/reviews/new"
+                href="/reviews/new?mode=clubs"
                 icon="edit"
                 title="Write a Review"
-                description="Share your experience with a club to help others."
-                requiresAuth={!isAuthenticated}
-                loginMessage="Sign in to write a review"
+                description="Help our community by telling others about your class experience."
             />
         {:else}
             <FeatureCard
-                href="/browse"
+                href="/browse?mode=courses"
                 icon="search"
-                title="Browse Courses"
-                description="Explore departments, ratings, and grade distributions."
+                title="Browse"
+                description="See what other UVA students say about classes, and professors."
             />
             <FeatureCard
-                href="/schedule"
-                icon="calendar"
-                title="Plan Your Schedule"
-                description="Build and share your ideal semester schedule."
-                requiresAuth={!isAuthenticated}
-                loginMessage="Sign in to plan your schedule"
-            />
-            <FeatureCard
-                href="/reviews/new"
+                href="/reviews/new?mode=courses"
                 icon="edit"
                 title="Write a Review"
-                description="Rate a course and help fellow students choose wisely."
-                requiresAuth={!isAuthenticated}
-                loginMessage="Sign in to write a review"
+                description="Help our community by telling others about your class experience."
             />
         {/if}
     </section>
 
     <!-- Spotlight Reviews Marquee -->
     {#if spotlightReviews.length > 0}
-        <section class="w-full max-w-6xl" aria-label="Spotlight reviews">
-            <h2 class="mb-4 text-center text-lg font-semibold text-[var(--fg)]">
-                What students are saying
-            </h2>
-            <LandingReviewMarquee items={spotlightReviews} />
+        <section class="w-full max-w-6xl" aria-label="Recent reviews">
+            <LandingReviewMarquee items={spotlightReviews} speed="slow" />
         </section>
     {/if}
 </main>

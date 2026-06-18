@@ -4,4 +4,7 @@
     let { data } = $props();
 </script>
 
-<LandingPage modeNoun="course" spotlightReviews={data.spotlightReviews} />
+<LandingPage
+    modeNoun={data.modeNoun}
+    spotlightReviews={data.spotlightReviews}
+/>

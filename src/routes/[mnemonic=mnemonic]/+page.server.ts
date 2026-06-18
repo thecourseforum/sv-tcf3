@@ -3,7 +3,7 @@ import type { PageServerLoad } from "./$types";
 import { listCoursesBySubdepartment } from "$lib/server/db/queries";
 import { setPublicCache, subdeptTag } from "$lib/server/cache";
 import { db } from "$lib/server/db";
-import { subdepartments } from "$lib/server/db/schema";
+import { subdepartments, departments, schools } from "$lib/server/db/schema";
 import { eq } from "drizzle-orm";
 
 export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
@@ -16,16 +16,27 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
         redirect(301, target);
     }
 
-    // Verify the subdepartment exists and get its name
-    const [subdept] = await db
-        .select({ id: subdepartments.id, name: subdepartments.name })
+    // Verify the subdepartment exists and get its name + school name
+    const rows = await db
+        .select({
+            id: subdepartments.id,
+            name: subdepartments.name,
+            schoolName: schools.name,
+        })
         .from(subdepartments)
+        .innerJoin(departments, eq(subdepartments.departmentId, departments.id))
+        .innerJoin(schools, eq(departments.schoolId, schools.id))
         .where(eq(subdepartments.mnemonic, upperMnemonic))
         .limit(1);
 
-    if (!subdept) {
+    if (rows.length === 0) {
         error(404, "Subject not found");
     }
+
+    const subdept = rows[0];
+
+    // Read recency toggle: latest defaults to true
+    const latest = url.searchParams.get("latest") !== "false";
 
     // Load paginated courses for this subdepartment
     const page = parseInt(url.searchParams.get("page") ?? "1", 10);
@@ -33,6 +44,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 
     const result = await listCoursesBySubdepartment(upperMnemonic, {
         page: validPage,
+        latest,
     });
 
     setPublicCache(setHeaders, [subdeptTag(upperMnemonic)]);
@@ -40,6 +52,8 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
     return {
         mnemonic: upperMnemonic,
         subdepartmentName: subdept.name,
+        schoolName: subdept.schoolName,
         courses: result,
+        latest,
     };
 };

@@ -24,17 +24,20 @@ const mockClub = {
 };
 
 describe("ReviewForm", () => {
-    it("renders course mode heading and shows no-course-selected placeholder", async () => {
+    it("renders course picker when no course selected", async () => {
         await render(ReviewForm, {
             mode: "course",
             ...baseUrls,
         });
 
         await expect
-            .element(page.getByText("Course Review"))
+            .element(page.getByRole("heading", { name: "Course", exact: true }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByText("No course selected."))
+            .element(page.getByText("Search and select the course you took."))
+            .toBeInTheDocument();
+        await expect
+            .element(page.getByLabelText("Search for a course"))
             .toBeInTheDocument();
     });
 
@@ -46,7 +49,6 @@ describe("ReviewForm", () => {
             ...baseUrls,
         });
 
-        await expect.element(page.getByText("Club Review")).toBeInTheDocument();
         await expect.element(page.getByText("Hoos Coding")).toBeInTheDocument();
     });
 
@@ -75,7 +77,9 @@ describe("ReviewForm", () => {
 
         // Rating groups
         await expect
-            .element(page.getByRole("group", { name: "Instructor rating" }))
+            .element(
+                page.getByRole("group", { name: "Instructor Rating rating" }),
+            )
             .toBeInTheDocument();
         await expect
             .element(page.getByRole("group", { name: "Enjoyability rating" }))
@@ -84,7 +88,9 @@ describe("ReviewForm", () => {
             .element(page.getByRole("group", { name: "Difficulty rating" }))
             .toBeInTheDocument();
         await expect
-            .element(page.getByRole("group", { name: "Recommend rating" }))
+            .element(
+                page.getByRole("group", { name: "Recommendability rating" }),
+            )
             .toBeInTheDocument();
 
         // Workload fields
@@ -129,7 +135,7 @@ describe("ReviewForm", () => {
         expect(form!.getAttribute("action")).toBe("/api/reviews");
     });
 
-    it("renders textarea for review text with correct label", async () => {
+    it("renders textarea for review text with correct label and attributes", async () => {
         await render(ReviewForm, {
             mode: "course",
             initialCourse: mockCourse,
@@ -139,10 +145,42 @@ describe("ReviewForm", () => {
         });
 
         await expect
-            .element(page.getByLabelText("Review (optional)"))
+            .element(page.getByLabelText("Your Review"))
             .toBeInTheDocument();
         await expect
-            .element(page.getByPlaceholder("Share your experience..."))
+            .element(
+                page.getByPlaceholder(
+                    "What was the course like? How was the workload? Any tips for future students? (Minimum 200 characters)",
+                ),
+            )
+            .toBeInTheDocument();
+    });
+
+    it("shows character count below textarea", async () => {
+        await render(ReviewForm, {
+            mode: "course",
+            initialCourse: mockCourse,
+            initialSemester: { id: "fall-2025", label: "Fall 2025" },
+            initialInstructor: { id: "1", name: "Dr. Jane Smith" },
+            ...baseUrls,
+        });
+
+        await expect
+            .element(page.getByText("0 characters"))
+            .toBeInTheDocument();
+    });
+
+    it("shows hint to search different course when course is pre-selected", async () => {
+        await render(ReviewForm, {
+            mode: "course",
+            initialCourse: mockCourse,
+            ...baseUrls,
+        });
+
+        await expect
+            .element(
+                page.getByText("Need a different class? Search again below."),
+            )
             .toBeInTheDocument();
     });
 });

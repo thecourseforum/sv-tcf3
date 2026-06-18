@@ -1,6 +1,4 @@
 <script lang="ts">
-    import type { MePersonalization } from "$lib/types/me";
-    import { ANONYMOUS_ME } from "$lib/types/me";
     import Icon from "$lib/components/ui/Icon.svelte";
 
     let {
@@ -34,7 +32,7 @@
 >
     <button
         type="button"
-        class="inline-flex items-center justify-center h-8 w-8 rounded transition-colors duration-150
+        class="inline-flex items-center justify-center gap-1 h-8 rounded px-2 transition-colors duration-150
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2
             {isUpvoted
             ? 'text-[var(--success)] bg-green-500/10'
@@ -43,20 +41,19 @@
         aria-pressed={isUpvoted}
         onclick={handleUpvote}
     >
-        <Icon name="thumbs-up" size="sm" ariaHidden={true} />
+        <Icon name="ChevronUp" size="sm" ariaHidden={true} />
+        <span
+            class="text-sm font-medium select-none
+                {sumVotes > 0
+                ? 'text-[var(--success)]'
+                : sumVotes < 0
+                  ? 'text-[var(--danger)]'
+                  : 'text-[var(--fg-muted)]'}"
+            aria-label="{sumVotes} {sumVotes === 1 ? 'vote' : 'votes'}"
+        >
+            {sumVotes}
+        </span>
     </button>
-
-    <span
-        class="min-w-[1.5rem] text-center text-sm font-medium select-none
-            {sumVotes > 0
-            ? 'text-[var(--success)]'
-            : sumVotes < 0
-              ? 'text-[var(--danger)]'
-              : 'text-[var(--fg-muted)]'}"
-        aria-label="{sumVotes} {sumVotes === 1 ? 'vote' : 'votes'}"
-    >
-        {sumVotes}
-    </span>
 
     <button
         type="button"
@@ -69,6 +66,6 @@
         aria-pressed={isDownvoted}
         onclick={handleDownvote}
     >
-        <Icon name="thumbs-down" size="sm" ariaHidden={true} />
+        <Icon name="ChevronDown" size="sm" ariaHidden={true} />
     </button>
 </div>

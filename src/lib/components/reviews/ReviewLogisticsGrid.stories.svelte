@@ -19,9 +19,9 @@
     ];
 
     const instructors = [
-        { id: "1", name: "Dr. Jane Smith" },
-        { id: "2", name: "Prof. John Doe" },
-        { id: "3", name: "Dr. Alice Johnson" },
+        { id: "1", name: "Smith, Jane" },
+        { id: "2", name: "Doe, John" },
+        { id: "3", name: "Johnson, Alice" },
     ];
 </script>
 
@@ -33,6 +33,22 @@
                 mode="course"
                 {semesters}
                 disabled={true}
+            />
+        </div>
+    {/snippet}
+</Story>
+
+<Story name="LoadingSemesters">
+    {#snippet template(args: Props)}
+        <div class="max-w-lg">
+            <p class="mb-2 text-xs text-[var(--fg-muted)]">
+                Course selected; semesters are loading.
+            </p>
+            <ReviewLogisticsGrid
+                {...args}
+                mode="course"
+                {semesters}
+                loading={true}
             />
         </div>
     {/snippet}

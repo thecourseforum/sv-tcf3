@@ -152,6 +152,134 @@ export async function countReviewsForCourseInstructor(
 }
 
 // =============================================================================
+// getPaginatedReviewsForCourseInstructor
+// =============================================================================
+
+/**
+ * Get paginated reviews for a course-instructor pair.
+ * Excludes hidden reviews and empty-text reviews.
+ */
+export async function getPaginatedReviewsForCourseInstructor(
+    courseId: number,
+    instructorId: number,
+    sort: ReviewSortMethod = "recent",
+    page: number = 1,
+    pageSize: number = 10,
+): Promise<{
+    items: ReviewListItem[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+}> {
+    const offset = (page - 1) * pageSize;
+
+    // Count total reviews
+    const [countRow] = await db.execute<{ cnt: string }>(sql`
+        SELECT COUNT(*)::text AS cnt
+        FROM review
+        WHERE course_id = ${courseId}
+          AND instructor_id = ${instructorId}
+          AND hidden = false
+          AND text != ''
+    `);
+    const total = parseInt(countRow?.cnt ?? "0", 10);
+
+    const baseSelect = sql`
+        SELECT
+            r.id,
+            r.text,
+            r.instructor_rating,
+            r.difficulty,
+            r.enjoyability,
+            r.recommendability,
+            r.hours_per_week,
+            r.amount_reading,
+            r.amount_writing,
+            r.amount_group,
+            r.amount_homework,
+            r.created,
+            sem.season AS semester_season,
+            sem.year AS semester_year,
+            COALESCE(SUM(v.value), 0)::text AS sum_votes,
+            r.user_id
+        FROM review r
+        JOIN semester sem ON sem.id = r.semester_id
+        LEFT JOIN vote v ON v.review_id = r.id
+        WHERE r.course_id = ${courseId}
+          AND r.instructor_id = ${instructorId}
+          AND r.hidden = false
+          AND r.text != ''
+        GROUP BY r.id, sem.season, sem.year
+    `;
+
+    let query;
+    switch (sort) {
+        case "helpful":
+            query = sql`${baseSelect} ORDER BY sum_votes DESC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
+            break;
+        case "highest":
+            query = sql`${baseSelect} ORDER BY (r.instructor_rating + r.enjoyability + r.recommendability) DESC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
+            break;
+        case "lowest":
+            query = sql`${baseSelect} ORDER BY (r.instructor_rating + r.enjoyability + r.recommendability) ASC, r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
+            break;
+        case "recent":
+        default:
+            query = sql`${baseSelect} ORDER BY r.created DESC LIMIT ${pageSize} OFFSET ${offset}`;
+            break;
+    }
+
+    const rows = await db.execute<{
+        id: number;
+        text: string;
+        instructor_rating: number;
+        difficulty: number;
+        enjoyability: number;
+        recommendability: number;
+        hours_per_week: number;
+        amount_reading: number;
+        amount_writing: number;
+        amount_group: number;
+        amount_homework: number;
+        created: string;
+        semester_season: string;
+        semester_year: number;
+        sum_votes: string;
+        user_id: number;
+    }>(query);
+
+    const items = rows.map((r) => ({
+        id: r.id,
+        text: r.text,
+        instructorRating: r.instructor_rating,
+        difficulty: r.difficulty,
+        enjoyability: r.enjoyability,
+        recommendability: r.recommendability,
+        hoursPerWeek: r.hours_per_week,
+        amountReading: r.amount_reading,
+        amountWriting: r.amount_writing,
+        amountGroup: r.amount_group,
+        amountHomework: r.amount_homework,
+        created: r.created,
+        semesterLabel: formatSemesterLabel({
+            season: r.semester_season,
+            year: r.semester_year,
+        }),
+        sumVotes: parseInt(r.sum_votes, 10),
+        userId: r.user_id,
+    }));
+
+    return {
+        items,
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+    };
+}
+
+// =============================================================================
 // getReviewsByUser
 // =============================================================================
 
