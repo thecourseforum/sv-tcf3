@@ -33,6 +33,10 @@ export default defineConfig({
                         enabled: true,
                         provider: playwright(),
                         headless: true,
+                        // Don't persist screenshots on failure: they are
+                        // environment-fragile (fonts/rendering) and we assert
+                        // behavior via locators, not pixels.
+                        screenshotFailures: false,
                         instances: [{ browser: "chromium" }],
                     },
                 },

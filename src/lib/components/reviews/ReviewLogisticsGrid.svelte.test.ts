@@ -1,0 +1,127 @@
+import { describe, it, expect } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page } from "vitest/browser";
+import ReviewLogisticsGrid from "./ReviewLogisticsGrid.svelte";
+
+const semesters = [
+    { id: "fall-2025", label: "Fall 2025" },
+    { id: "spring-2025", label: "Spring 2025" },
+    { id: "fall-2024", label: "Fall 2024" },
+];
+
+const instructors = [
+    { id: "1", name: "Dr. Jane Smith" },
+    { id: "2", name: "Prof. John Doe" },
+    { id: "3", name: "Dr. Alice Johnson" },
+];
+
+describe("ReviewLogisticsGrid", () => {
+    it("renders semester dropdown with options in course mode", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+        });
+
+        await expect
+            .element(page.getByLabelText("Semester"))
+            .toBeInTheDocument();
+        await expect.element(page.getByText("Fall 2025")).toBeInTheDocument();
+        await expect.element(page.getByText("Spring 2025")).toBeInTheDocument();
+    });
+
+    it("shows instructor field in course mode but hides it in club mode", async () => {
+        const { container: courseContainer } = await render(
+            ReviewLogisticsGrid,
+            {
+                mode: "course",
+                semesters,
+                instructors,
+                selectedSemester: "fall-2025",
+            },
+        );
+
+        expect(
+            courseContainer.querySelector("#logistics-instructor"),
+        ).not.toBeNull();
+
+        const { container: clubContainer } = await render(ReviewLogisticsGrid, {
+            mode: "club",
+            semesters,
+            selectedSemester: "fall-2025",
+        });
+
+        expect(clubContainer.querySelector("#logistics-instructor")).toBeNull();
+    });
+
+    it("disables instructor dropdown when no semester is selected", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            instructors,
+            selectedSemester: "",
+        });
+
+        const instructorSelect = page.getByLabelText("Instructor");
+        await expect.element(instructorSelect).toBeDisabled();
+    });
+
+    it("shows loading state when instructors is undefined and semester selected", async () => {
+        const screen = await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            instructors: undefined,
+            selectedSemester: "fall-2025",
+        });
+
+        await expect
+            .element(page.getByText("Loading instructors..."))
+            .toBeInTheDocument();
+        // Spinner should be visible
+        const spinner = screen.container.querySelector(".animate-spin");
+        expect(spinner).not.toBeNull();
+    });
+
+    it("shows error message and marks instructor field as invalid", async () => {
+        const screen = await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            instructors,
+            selectedSemester: "fall-2025",
+            error: "Could not load instructors. Please try again.",
+        });
+
+        await expect
+            .element(
+                page.getByText("Could not load instructors. Please try again."),
+            )
+            .toBeInTheDocument();
+
+        const instructorSelect = screen.container.querySelector(
+            "#logistics-instructor",
+        );
+        expect(instructorSelect?.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("uses correct aria-label based on mode", async () => {
+        await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+        });
+
+        await expect
+            .element(page.getByRole("group", { name: "Course logistics" }))
+            .toBeInTheDocument();
+    });
+
+    it("applies disabled state to fieldset when disabled prop is true", async () => {
+        const screen = await render(ReviewLogisticsGrid, {
+            mode: "course",
+            semesters,
+            disabled: true,
+        });
+
+        const fieldset = screen.container.querySelector("fieldset");
+        expect(fieldset).not.toBeNull();
+        expect(fieldset!.disabled).toBe(true);
+    });
+});

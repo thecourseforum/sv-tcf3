@@ -34,3 +34,6 @@ storybook-static
 # Nix / pnpm home
 /.pnpm-home
 /result
+
+# vitest browser failure screenshots (transient, env-fragile)
+__screenshots__/

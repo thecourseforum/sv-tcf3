@@ -1,0 +1,189 @@
+import { describe, it, expect, vi } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page } from "vitest/browser";
+import ReviewCard from "./ReviewCard.svelte";
+import type { ReviewData } from "./ReviewCard.svelte";
+
+const baseReview: ReviewData = {
+    id: "rev-1",
+    authorName: "Anonymous Student",
+    semester: "Fall 2024",
+    createdAt: "2024-12-15",
+    text: "Great course overall. The professor explains concepts clearly.",
+    instructor: 4,
+    difficulty: 3,
+    rating: 4,
+    enjoyability: 5,
+    recommendability: 4,
+    amountHomework: 3,
+    amountReading: 2,
+    totalHours: 8,
+    grade: "A",
+    sumVotes: 12,
+};
+
+describe("ReviewCard", () => {
+    it("renders author name, semester, date, and body text", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        await expect
+            .element(page.getByText("Anonymous Student"))
+            .toBeInTheDocument();
+        await expect.element(page.getByText("Fall 2024")).toBeInTheDocument();
+        await expect.element(page.getByText("2024-12-15")).toBeInTheDocument();
+        await expect
+            .element(
+                page.getByText(
+                    "Great course overall. The professor explains concepts clearly.",
+                ),
+            )
+            .toBeInTheDocument();
+    });
+
+    it("renders category ratings when present", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        // Categories display as "value/5"
+        await expect.element(page.getByText("Rating")).toBeInTheDocument();
+        await expect.element(page.getByText("Instructor")).toBeInTheDocument();
+        await expect.element(page.getByText("Difficulty")).toBeInTheDocument();
+        await expect
+            .element(page.getByText("Enjoyability"))
+            .toBeInTheDocument();
+        await expect.element(page.getByText("Recommend")).toBeInTheDocument();
+    });
+
+    it("renders workload items when present", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        await expect.element(page.getByText("Homework:")).toBeInTheDocument();
+        await expect.element(page.getByText("Reading:")).toBeInTheDocument();
+        await expect.element(page.getByText("Hours/Week:")).toBeInTheDocument();
+    });
+
+    it("renders grade when present", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        await expect.element(page.getByText("Grade: A")).toBeInTheDocument();
+    });
+
+    it("does not render body text when review.text is null", async () => {
+        const noTextReview: ReviewData = {
+            id: "rev-2",
+            authorName: "Anonymous Student",
+            semester: "Spring 2024",
+            createdAt: "2024-05-20",
+            text: null,
+            instructor: 3,
+            difficulty: 4,
+            rating: 3,
+            sumVotes: 4,
+        };
+
+        const screen = await render(ReviewCard, { review: noTextReview });
+
+        // No <p> element for body text
+        const paragraphs =
+            screen.container.querySelectorAll("p.leading-relaxed");
+        expect(paragraphs.length).toBe(0);
+    });
+
+    it("renders subject link when provided", async () => {
+        await render(ReviewCard, {
+            review: baseReview,
+            subjectLink: {
+                href: "/course/CS-1110",
+                label: "CS 1110 - Intro to Computing",
+            },
+        });
+
+        await expect
+            .element(page.getByText("CS 1110 - Intro to Computing"))
+            .toBeInTheDocument();
+
+        const link = page.getByRole("link", {
+            name: "CS 1110 - Intro to Computing",
+        });
+        await expect.element(link).toBeInTheDocument();
+    });
+
+    it("uses custom categoryLabels in club mode", async () => {
+        const clubReview: ReviewData = {
+            id: "rev-club",
+            authorName: "Club Member",
+            semester: "Fall 2024",
+            createdAt: "2024-11-10",
+            text: "Great club!",
+            rating: 5,
+            instructor: 4,
+            difficulty: 3,
+            sumVotes: 8,
+        };
+
+        await render(ReviewCard, {
+            review: clubReview,
+            categoryLabels: {
+                instructor: "Leadership",
+                difficulty: "Commitment",
+            },
+        });
+
+        await expect.element(page.getByText("Leadership")).toBeInTheDocument();
+        await expect.element(page.getByText("Commitment")).toBeInTheDocument();
+    });
+
+    it("shows delete button when isOwned and onDelete provided", async () => {
+        const onDelete = vi.fn();
+
+        await render(ReviewCard, {
+            review: baseReview,
+            isOwned: true,
+            onDelete,
+        });
+
+        const deleteBtn = page.getByRole("button", {
+            name: "Delete review",
+        });
+        await expect.element(deleteBtn).toBeInTheDocument();
+    });
+
+    it("does not show delete button when not owned", async () => {
+        const screen = await render(ReviewCard, {
+            review: baseReview,
+            isOwned: false,
+        });
+
+        const deleteBtn = screen.container.querySelector(
+            'button[aria-label="Delete review"]',
+        );
+        expect(deleteBtn).toBeNull();
+    });
+
+    it("renders vote buttons with correct sum and userVote=1 (personalized upvote)", async () => {
+        await render(ReviewCard, {
+            review: { ...baseReview, sumVotes: 13 },
+            userVote: 1,
+        });
+
+        // Vote count displayed
+        await expect.element(page.getByText("13")).toBeInTheDocument();
+
+        // Upvote button should be pressed
+        const upvoteBtn = page.getByRole("button", {
+            name: "Upvote review",
+        });
+        await expect.element(upvoteBtn).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("has correct article aria-label", async () => {
+        await render(ReviewCard, { review: baseReview });
+
+        await expect
+            .element(
+                page.getByRole("article", {
+                    name: "Review by Anonymous Student",
+                }),
+            )
+            .toBeInTheDocument();
+    });
+});

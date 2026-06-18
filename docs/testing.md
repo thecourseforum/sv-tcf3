@@ -4,12 +4,12 @@
 
 The test suite uses **Vitest 4** with two test projects:
 
-| Project      | Environment         | File pattern                                 | Purpose                  |
-| ------------ | ------------------- | -------------------------------------------- | ------------------------ |
-| `unit`       | Node.js             | `src/lib/utils/**/*.{test,spec}.ts`          | Pure logic / utilities   |
-|              |                     | `src/lib/server/**/*.{test,spec}.ts`         | Server-side logic        |
-|              |                     | `src/params/**/*.{test,spec}.ts`             | Route param matchers     |
-| `components` | Browser (Chromium)  | `src/lib/components/**/*.svelte.{test,spec}.ts` | Svelte component tests |
+| Project      | Environment        | File pattern                                    | Purpose                |
+| ------------ | ------------------ | ----------------------------------------------- | ---------------------- |
+| `unit`       | Node.js            | `src/lib/utils/**/*.{test,spec}.ts`             | Pure logic / utilities |
+|              |                    | `src/lib/server/**/*.{test,spec}.ts`            | Server-side logic      |
+|              |                    | `src/params/**/*.{test,spec}.ts`                | Route param matchers   |
+| `components` | Browser (Chromium) | `src/lib/components/**/*.svelte.{test,spec}.ts` | Svelte component tests |
 
 ## Running tests
 
@@ -36,6 +36,7 @@ The npm `playwright` and `@playwright/test` packages **must exactly match** the 
 `playwright-driver` version. Currently both are pinned to **1.60.0**.
 
 To check the Nix version:
+
 ```bash
 nix eval nixpkgs#playwright-driver.version
 ```
@@ -88,7 +89,8 @@ via `render()`. Create a thin test wrapper:
 <!-- MyComponentTestWrapper.svelte -->
 <script lang="ts">
     import MyComponent from "./MyComponent.svelte";
-    let { text = "", variant = "default" }: { text: string; variant?: string } = $props();
+    let { text = "", variant = "default" }: { text: string; variant?: string } =
+        $props();
 </script>
 
 <MyComponent {variant}>
@@ -97,10 +99,14 @@ via `render()`. Create a thin test wrapper:
 ```
 
 Then test the wrapper:
+
 ```ts
 import MyComponentTestWrapper from "./MyComponentTestWrapper.svelte";
 
-const screen = await render(MyComponentTestWrapper, { text: "Hello", variant: "primary" });
+const screen = await render(MyComponentTestWrapper, {
+    text: "Hello",
+    variant: "primary",
+});
 ```
 
 ## Unit test pattern

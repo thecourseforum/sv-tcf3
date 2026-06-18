@@ -1,0 +1,135 @@
+import { describe, it, expect } from "vitest";
+import { render } from "vitest-browser-svelte";
+import { page } from "vitest/browser";
+import GradeDistributionChart from "./GradeDistributionChart.svelte";
+
+const mixedGrades = {
+    a_plus: 15,
+    a: 30,
+    a_minus: 25,
+    b_plus: 35,
+    b: 40,
+    b_minus: 20,
+    c_plus: 10,
+    c: 8,
+    c_minus: 5,
+    dfw: 12,
+};
+
+const emptyGrades = {
+    a_plus: 0,
+    a: 0,
+    a_minus: 0,
+    b_plus: 0,
+    b: 0,
+    b_minus: 0,
+    c_plus: 0,
+    c: 0,
+    c_minus: 0,
+    dfw: 0,
+};
+
+describe("GradeDistributionChart", () => {
+    it("renders bar chart by default with grade labels and values", async () => {
+        await render(GradeDistributionChart, {
+            grades: mixedGrades,
+            averageGpa: 3.45,
+            totalEnrolled: 200,
+        });
+
+        await expect
+            .element(
+                page.getByRole("img", { name: "Grade distribution bar chart" }),
+            )
+            .toBeInTheDocument();
+        await expect.element(page.getByText("A+")).toBeInTheDocument();
+        await expect.element(page.getByText("DFW")).toBeInTheDocument();
+        // Verify numeric values appear
+        await expect.element(page.getByText("40")).toBeInTheDocument();
+        await expect.element(page.getByText("12")).toBeInTheDocument();
+    });
+
+    it("renders pie chart when initialView is pie", async () => {
+        await render(GradeDistributionChart, {
+            grades: mixedGrades,
+            averageGpa: 3.45,
+            totalEnrolled: 200,
+            initialView: "pie",
+        });
+
+        await expect
+            .element(
+                page.getByRole("img", { name: "Grade distribution pie chart" }),
+            )
+            .toBeInTheDocument();
+    });
+
+    it("displays empty state when all grades are zero", async () => {
+        await render(GradeDistributionChart, {
+            grades: emptyGrades,
+            averageGpa: null,
+            totalEnrolled: null,
+        });
+
+        await expect
+            .element(page.getByText("No grade data available"))
+            .toBeInTheDocument();
+    });
+
+    it("displays average GPA and enrolled count when provided", async () => {
+        await render(GradeDistributionChart, {
+            grades: mixedGrades,
+            averageGpa: 3.85,
+            totalEnrolled: 1500,
+        });
+
+        await expect.element(page.getByText("3.85")).toBeInTheDocument();
+        await expect.element(page.getByText("1,500")).toBeInTheDocument();
+    });
+
+    it("hides GPA and enrolled when null", async () => {
+        const screen = await render(GradeDistributionChart, {
+            grades: mixedGrades,
+            averageGpa: null,
+            totalEnrolled: null,
+        });
+
+        const container = screen.container;
+        expect(container.textContent).not.toContain("Avg GPA");
+        expect(container.textContent).not.toContain("Enrolled");
+    });
+
+    it("toggles between bar and pie view on button click", async () => {
+        await render(GradeDistributionChart, {
+            grades: mixedGrades,
+            averageGpa: 3.45,
+            totalEnrolled: 200,
+        });
+
+        // Starts in bar mode
+        await expect
+            .element(
+                page.getByRole("img", { name: "Grade distribution bar chart" }),
+            )
+            .toBeInTheDocument();
+
+        // Click Pie button
+        await page.getByRole("button", { name: "Pie" }).click();
+
+        // Should now show pie chart
+        await expect
+            .element(
+                page.getByRole("img", { name: "Grade distribution pie chart" }),
+            )
+            .toBeInTheDocument();
+
+        // Click Bar button to go back
+        await page.getByRole("button", { name: "Bar" }).click();
+
+        await expect
+            .element(
+                page.getByRole("img", { name: "Grade distribution bar chart" }),
+            )
+            .toBeInTheDocument();
+    });
+});
