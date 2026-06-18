@@ -86,7 +86,7 @@
                     path: describeArc(
                         50,
                         50,
-                        45,
+                        49.5, // fill the viewBox edge-to-edge (0.5 leaves room for the slice stroke)
                         startAngle,
                         startAngle + sliceAngle,
                     ),
