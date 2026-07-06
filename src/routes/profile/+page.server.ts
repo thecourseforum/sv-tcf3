@@ -50,6 +50,21 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
                     ? String(locals.user.graduationYear)
                     : "",
         },
+        me: {
+            isAuthenticated: true,
+            user: {
+                id: locals.user.id,
+                firstName: locals.user.firstName,
+                lastName: locals.user.lastName,
+                email: locals.user.email,
+                graduationYear:
+                    locals.user.graduationYear != null
+                        ? String(locals.user.graduationYear)
+                        : undefined,
+            },
+            votes: {},
+            ownedReviewIds: new Set<string>(),
+        },
     };
 };
 
