@@ -1,4 +1,6 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
+    import Card from "$lib/components/ui/Card.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import StatsCardTrio from "$lib/components/ratings/StatsCardTrio.svelte";
     import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
@@ -78,7 +80,7 @@
     {/if}
 </svelte:head>
 
-<div class="mx-auto max-w-[80rem] px-4 py-8">
+<PageContainer class="py-8">
     <Breadcrumb items={breadcrumbItems} />
 
     <!-- Header -->
@@ -223,16 +225,14 @@
                 </div>
             {/if}
         {:else}
-            <div
-                class="mt-6 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
-            >
+            <Card class="mt-6 text-center" padding="lg">
                 <h2 class="text-lg font-medium text-[var(--fg)]">
                     No courses found
                 </h2>
                 <p class="mt-1 text-sm text-[var(--fg-muted)]">
                     This instructor hasn't taught any courses recently.
                 </p>
-            </div>
+            </Card>
         {/if}
     </section>
-</div>
+</PageContainer>

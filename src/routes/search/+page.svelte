@@ -1,4 +1,6 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
+    import Card from "$lib/components/ui/Card.svelte";
     import SearchResultsTabs from "$lib/components/catalog/SearchResultsTabs.svelte";
     import CourseCard from "$lib/components/catalog/CourseCard.svelte";
     import Pagination from "$lib/components/ui/Pagination.svelte";
@@ -65,7 +67,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
+<PageContainer class="py-8">
     <div class="mb-6">
         <h1 class="text-4xl font-normal text-[var(--fg)]">Search Results</h1>
         {#if data.q}
@@ -145,14 +147,14 @@
                         </div>
                     {/if}
                 {:else}
-                    <div class="py-12 text-center">
+                    <Card class="text-center" padding="lg">
                         <h3 class="text-base font-semibold text-[var(--fg)]">
                             No courses matched your search.
                         </h3>
                         <p class="mt-1 text-sm text-[var(--fg-muted)]">
                             Try adjusting your filters or search terms.
                         </p>
-                    </div>
+                    </Card>
                 {/if}
             {:else if activeTab === "instructors"}
                 <div class="mb-4">
@@ -178,14 +180,14 @@
                         {/each}
                     </div>
                 {:else}
-                    <div class="py-12 text-center">
+                    <Card class="text-center" padding="lg">
                         <h3 class="text-base font-semibold text-[var(--fg)]">
                             No professors matched your search.
                         </h3>
                         <p class="mt-1 text-sm text-[var(--fg-muted)]">
                             Try searching by last name.
                         </p>
-                    </div>
+                    </Card>
                 {/if}
             {:else if activeTab === "departments"}
                 <div class="mb-4">
@@ -217,20 +219,22 @@
                         {/each}
                     </div>
                 {:else}
-                    <div class="py-12 text-center">
+                    <Card class="text-center" padding="lg">
                         <h3 class="text-base font-semibold text-[var(--fg)]">
                             No departments matched your search.
                         </h3>
                         <p class="mt-1 text-sm text-[var(--fg-muted)]">
                             Try searching for a specific course code.
                         </p>
-                    </div>
+                    </Card>
                 {/if}
             {/if}
         </div>
     {:else}
-        <p class="py-12 text-center text-[var(--fg-muted)]">
-            Enter a search term to find courses, instructors, and departments.
-        </p>
+        <Card class="text-center" padding="lg">
+            <p class="text-[var(--fg-muted)]">
+                Enter a search term to find courses, instructors, and departments.
+            </p>
+        </Card>
     {/if}
-</div>
+</PageContainer>

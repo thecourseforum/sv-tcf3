@@ -1,4 +1,6 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
+    import Card from "$lib/components/ui/Card.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import StatsCard from "$lib/components/ratings/StatsCard.svelte";
     import RatingsPanel from "$lib/components/ratings/RatingsPanel.svelte";
@@ -94,7 +96,7 @@
 <div
     class="border-b border-[var(--border)] bg-gradient-to-br from-[var(--bg)] to-[var(--bg-muted)] py-8"
 >
-    <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
+    <PageContainer>
         <!-- Breadcrumb -->
         <Breadcrumb items={breadcrumbs} />
 
@@ -144,22 +146,18 @@
                 </span>
             </div>
         </div>
-    </div>
+    </PageContainer>
 </div>
 
 <!-- Content area -->
-<div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
+<PageContainer class="py-8">
     <!-- Stats Grid: Left (trio + ratings bars in ONE card) | Right (grades) — 2-col on lg -->
     <section
         class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"
         aria-label="Rating statistics"
     >
         <!-- Left Column: Single card with stat trio at top + rating bars below -->
-        <div
-            class="flex flex-col gap-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm"
-            role="region"
-            aria-label="Ratings breakdown"
-        >
+        <Card class="flex flex-col gap-5">
             <!-- Stat Trio Row -->
             <div
                 class="grid grid-cols-3 gap-3"
@@ -200,7 +198,7 @@
                 totalHours={data.ratingAverages.totalHours}
                 embedded
             />
-        </div>
+        </Card>
 
         <!-- Right Column: Grade Distribution — always shown; the chart renders
              its own "No grade data" empty state when there are no grades (tcf2). -->
@@ -216,10 +214,7 @@
 
     <!-- Sections Panel (full-width row below stats, matching tcf2 sections-panel) -->
     {#if data.isCurrentSemester && data.sections.length > 0}
-        <section
-            class="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
-            aria-label="Current sections"
-        >
+        <Card class="mt-8">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-xl font-semibold text-[var(--fg)]">Sections</h2>
                 <span
@@ -280,15 +275,13 @@
                     </div>
                 {/if}
             </div>
-        </section>
+        </Card>
     {/if}
 
     <!-- Review Summary (LLM) -->
     {#if data.reviewSummary}
         <section class="mt-8" aria-label="Review summary">
-            <div
-                class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
-            >
+            <Card class="p-0">
                 <div class="mb-3 flex items-center justify-between">
                     <span
                         class="text-sm font-semibold uppercase tracking-wide text-[var(--primary)]"
@@ -307,7 +300,7 @@
                 <p class="m-0 text-base leading-relaxed text-[var(--fg)]">
                     {data.reviewSummary.summaryText}
                 </p>
-            </div>
+            </Card>
         </section>
     {/if}
 
@@ -385,9 +378,7 @@
                 </div>
             {/if}
         {:else}
-            <div
-                class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
-            >
+            <Card class="text-center" padding="lg">
                 <svg
                     class="mx-auto h-10 w-10 text-[var(--fg-subtle)]"
                     viewBox="0 0 24 24"
@@ -422,7 +413,7 @@
                     </svg>
                     Add Review
                 </a>
-            </div>
+            </Card>
         {/if}
     </section>
 
@@ -434,4 +425,4 @@
             aria-hidden="true"
         ></div>
     {/if}
-</div>
+</PageContainer>

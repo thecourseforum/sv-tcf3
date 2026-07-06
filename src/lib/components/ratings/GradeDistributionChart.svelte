@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Card from "$lib/components/ui/Card.svelte";
     import { getRatingColorClass } from "$lib/utils/rating-colors";
 
     let {
@@ -96,9 +97,7 @@
     });
 </script>
 
-<div
-    class="flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6"
->
+<Card class="flex h-full flex-col" shadow={false}>
     <!-- Header: title + toggle button (matches tcf2 grades-panel__header) -->
     <div class="mb-4 flex items-center justify-between">
         <h2 class="text-xl font-semibold text-[var(--fg)]">
@@ -226,4 +225,4 @@
             </span>
         </div>
     </div>
-</div>
+</Card>

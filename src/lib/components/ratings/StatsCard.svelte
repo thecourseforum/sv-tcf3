@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Card from "$lib/components/ui/Card.svelte";
     import {
         getRatingColorClass,
         getRatingQuality,
@@ -42,10 +43,11 @@
     });
 </script>
 
-<div
-    class="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-center"
+<Card
+    class="flex flex-col items-center justify-center gap-1 text-center"
+    shadow={false}
     role="group"
-    aria-label="{label}: {formattedValue}"
+    aria-label={`${label}: ${formattedValue}`}
 >
     <span
         class="text-3xl font-bold tabular-nums sm:text-4xl {colorClass} inline-flex items-center justify-center rounded-xl px-3 py-1 {bgClass}"
@@ -55,4 +57,4 @@
     <span class="text-sm font-medium text-[var(--fg-muted)]">
         {label}
     </span>
-</div>
+</Card>

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
+    import Card from "$lib/components/ui/Card.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
     import InstructorCard from "$lib/components/catalog/InstructorCard.svelte";
@@ -45,7 +47,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto max-w-[80rem] px-4 py-6 sm:px-6 lg:px-8">
+<PageContainer class="py-6">
     <!-- Breadcrumb -->
     <Breadcrumb items={breadcrumbItems} />
 
@@ -62,10 +64,7 @@
 
     <!-- Course Description -->
     {#if course.description}
-        <section
-            class="mt-8 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
-            aria-label="Course description"
-        >
+        <Card class="mt-8" padding="sm">
             <h2 class="text-lg font-semibold text-[var(--fg)]">
                 Course Description
             </h2>
@@ -98,7 +97,7 @@
             <p class="mt-3 text-sm leading-relaxed text-[var(--fg-muted)]">
                 {course.description}
             </p>
-        </section>
+        </Card>
     {/if}
 
     <!-- Instructors -->
@@ -136,9 +135,7 @@
                 {/each}
             </div>
         {:else}
-            <div
-                class="mt-6 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-8 text-center"
-            >
+            <Card class="mt-6 text-center" padding="lg">
                 <h3 class="text-base font-semibold text-[var(--fg)]">
                     No instructors this semester
                 </h3>
@@ -146,7 +143,7 @@
                     This course isn't being taught this semester. Try viewing
                     the last 5 years.
                 </p>
-            </div>
+            </Card>
         {/if}
     </section>
-</div>
+</PageContainer>

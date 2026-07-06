@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Card from "$lib/components/ui/Card.svelte";
     import RatingBar from "$lib/components/ratings/RatingBar.svelte";
     import { getRatingQuality } from "$lib/utils/rating-colors";
 
@@ -49,13 +50,7 @@
     );
 </script>
 
-<div
-    class={embedded
-        ? "flex flex-col gap-5"
-        : "rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 shadow-sm flex flex-col gap-5"}
-    role="region"
-    aria-label="Ratings breakdown"
->
+{#snippet content()}
     <!-- Core Ratings Section (tcf2: flat divider-separated list, no subheader) -->
     <section class="flex flex-col gap-4" aria-label="Core ratings">
         <RatingBar
@@ -137,4 +132,14 @@
             showBar={false}
         />
     </section>
-</div>
+{/snippet}
+
+{#if embedded}
+    <div class="flex flex-col gap-5" role="region" aria-label="Ratings breakdown">
+        {@render content()}
+    </div>
+{:else}
+    <Card class="flex flex-col gap-5" shadow={true} role="region" aria-label="Ratings breakdown">
+        {@render content()}
+    </Card>
+{/if}
