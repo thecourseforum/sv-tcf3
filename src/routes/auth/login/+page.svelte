@@ -1,73 +1,58 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import Alert from "$lib/components/ui/Alert.svelte";
+    import AuthCard from "$lib/components/auth/AuthCard.svelte";
+    import FormField from "$lib/components/ui/forms/FormField.svelte";
 
     let { form } = $props();
+
+    const inputClass =
+        "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
 </script>
 
-<div class="flex min-h-[70vh] items-center justify-center px-4">
-    <div
-        class="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 shadow-sm"
-    >
-        <h1 class="text-2xl font-bold text-[var(--fg)]">Sign in</h1>
-        <p class="mt-1 text-sm text-[var(--fg-muted)]">
-            Welcome back to theCourseForum.
-        </p>
-
+<AuthCard
+    title="Sign in"
+    description="Welcome back to theCourseForum."
+>
+    {#snippet status()}
         {#if form?.error}
-            <div
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
-                role="alert"
-            >
-                {form.error}
-            </div>
+            <Alert variant="danger" description={form.error} />
         {/if}
+    {/snippet}
 
-        <form method="POST" use:enhance class="mt-6 space-y-4">
-            <div>
-                <label
-                    for="email"
-                    class="block text-sm font-medium text-[var(--fg)]"
-                >
-                    Email
-                </label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={form?.email ?? ""}
-                    required
-                    autocomplete="email"
-                    class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                    placeholder="you@virginia.edu"
-                />
-            </div>
+    <form method="POST" use:enhance class="space-y-4">
+        <FormField
+            id="email"
+            label="Email"
+            name="email"
+            type="email"
+            value={form?.email ?? ""}
+            required
+            autocomplete="email"
+            placeholder="you@virginia.edu"
+            inputClass={inputClass}
+        />
 
-            <div>
-                <label
-                    for="password"
-                    class="block text-sm font-medium text-[var(--fg)]"
-                >
-                    Password
-                </label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                />
-            </div>
+        <FormField
+            id="password"
+            label="Password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            inputClass={inputClass}
+        />
 
-            <button
-                type="submit"
-                class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
-            >
-                Sign in
-            </button>
-        </form>
+        <button
+            type="submit"
+            class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+        >
+            Sign in
+        </button>
+    </form>
 
-        <div class="mt-6 space-y-2 text-center text-sm text-[var(--fg-muted)]">
+    {#snippet footer()}
+        <div class="space-y-2 text-center">
             <p>
                 <a
                     href="/auth/forgot"
@@ -86,5 +71,5 @@
                 </a>
             </p>
         </div>
-    </div>
-</div>
+    {/snippet}
+</AuthCard>

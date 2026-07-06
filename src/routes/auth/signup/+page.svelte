@@ -1,111 +1,80 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
+    import Alert from "$lib/components/ui/Alert.svelte";
+    import AuthCard from "$lib/components/auth/AuthCard.svelte";
+    import FormField from "$lib/components/ui/forms/FormField.svelte";
 
     let { form } = $props();
+
+    const inputClass =
+        "bg-[var(--bg)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
 </script>
 
-<div class="flex min-h-[70vh] items-center justify-center px-4">
-    <div
-        class="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-8 shadow-sm"
-    >
-        <h1 class="text-2xl font-bold text-[var(--fg)]">Create an account</h1>
-        <p class="mt-1 text-sm text-[var(--fg-muted)]">
-            Join theCourseForum to read and write reviews.
-        </p>
-
+<AuthCard
+    title="Create an account"
+    description="Join theCourseForum to read and write reviews."
+>
+    {#snippet status()}
         {#if form?.error}
-            <div
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
-                role="alert"
-            >
-                {form.error}
-            </div>
+            <Alert variant="danger" description={form.error} />
         {/if}
+    {/snippet}
 
-        <form method="POST" use:enhance class="mt-6 space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label
-                        for="firstName"
-                        class="block text-sm font-medium text-[var(--fg)]"
-                    >
-                        First name
-                    </label>
-                    <input
-                        type="text"
-                        id="firstName"
-                        name="firstName"
-                        value={form?.firstName ?? ""}
-                        autocomplete="given-name"
-                        class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                    />
-                </div>
-                <div>
-                    <label
-                        for="lastName"
-                        class="block text-sm font-medium text-[var(--fg)]"
-                    >
-                        Last name
-                    </label>
-                    <input
-                        type="text"
-                        id="lastName"
-                        name="lastName"
-                        value={form?.lastName ?? ""}
-                        autocomplete="family-name"
-                        class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                    />
-                </div>
-            </div>
+    <form method="POST" use:enhance class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+            <FormField
+                id="firstName"
+                label="First name"
+                name="firstName"
+                type="text"
+                value={form?.firstName ?? ""}
+                autocomplete="given-name"
+                inputClass={inputClass}
+            />
+            <FormField
+                id="lastName"
+                label="Last name"
+                name="lastName"
+                type="text"
+                value={form?.lastName ?? ""}
+                autocomplete="family-name"
+                inputClass={inputClass}
+            />
+        </div>
 
-            <div>
-                <label
-                    for="email"
-                    class="block text-sm font-medium text-[var(--fg)]"
-                >
-                    Email
-                </label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={form?.email ?? ""}
-                    required
-                    autocomplete="email"
-                    class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                    placeholder="you@virginia.edu"
-                />
-            </div>
+        <FormField
+            id="email"
+            label="Email"
+            name="email"
+            type="email"
+            value={form?.email ?? ""}
+            required
+            autocomplete="email"
+            placeholder="you@virginia.edu"
+            inputClass={inputClass}
+        />
 
-            <div>
-                <label
-                    for="password"
-                    class="block text-sm font-medium text-[var(--fg)]"
-                >
-                    Password
-                </label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    required
-                    autocomplete="new-password"
-                    class="mt-1 block w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                />
-                <p class="mt-1 text-xs text-[var(--fg-subtle)]">
-                    Min 8 characters, with upper + lower + number + symbol.
-                </p>
-            </div>
+        <FormField
+            id="password"
+            label="Password"
+            name="password"
+            type="password"
+            required
+            autocomplete="new-password"
+            hint="Min 8 characters, with upper + lower + number + symbol."
+            inputClass={inputClass}
+        />
 
-            <button
-                type="submit"
-                class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
-            >
-                Create account
-            </button>
-        </form>
+        <button
+            type="submit"
+            class="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
+        >
+            Create account
+        </button>
+    </form>
 
-        <p class="mt-6 text-center text-sm text-[var(--fg-muted)]">
+    {#snippet footer()}
+        <p class="text-center">
             Already have an account?
             <a
                 href="/auth/login"
@@ -114,5 +83,5 @@
                 Sign in
             </a>
         </p>
-    </div>
-</div>
+    {/snippet}
+</AuthCard>
