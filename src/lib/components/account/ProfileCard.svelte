@@ -1,5 +1,7 @@
 <script lang="ts">
     import type { MePersonalization } from "$lib/types/me";
+    import Card from "$lib/components/ui/Card.svelte";
+    import FormField from "$lib/components/ui/forms/FormField.svelte";
 
     export interface ProfileData {
         firstName: string;
@@ -52,6 +54,9 @@
             : `${firstName} ${lastName}`.trim() || "Anonymous",
     );
 
+    const inputClass =
+        "h-10 bg-[var(--bg-elevated)] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]";
+
     function handleSubmit(e: SubmitEvent) {
         e.preventDefault();
         onSave({
@@ -62,18 +67,14 @@
     }
 </script>
 
-<div
-    class="w-full max-w-md bg-[var(--bg-elevated)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden"
->
-    <!-- Banner -->
+<Card class="w-full max-w-md overflow-hidden" padding="none" shadow>
     <div
         class="h-40 bg-gradient-to-br from-[var(--primary)] to-blue-700 dark:from-blue-800 dark:to-blue-900"
     ></div>
 
-    <!-- Profile avatar area -->
-    <div class="px-8 -mt-8">
+    <div class="-mt-8 px-8">
         <div
-            class="h-16 w-16 rounded-full bg-[var(--bg-muted)] border-4 border-[var(--bg-elevated)] flex items-center justify-center text-lg font-semibold text-[var(--fg-muted)]"
+            class="flex h-16 w-16 items-center justify-center rounded-full border-4 border-[var(--bg-elevated)] bg-[var(--bg-muted)] text-lg font-semibold text-[var(--fg-muted)]"
             aria-hidden="true"
         >
             {displayName.charAt(0).toUpperCase()}
@@ -83,100 +84,42 @@
         </h2>
     </div>
 
-    <!-- Form -->
-    <form class="px-8 pt-4 pb-8 space-y-4" onsubmit={handleSubmit}>
-        <div>
-            <label
-                for="profile-first-name"
-                class="block text-sm font-medium text-[var(--fg)] mb-1"
-            >
-                First Name
-            </label>
-            <input
-                id="profile-first-name"
-                type="text"
-                bind:value={editFirstName}
-                class="w-full h-10 px-3 text-sm bg-[var(--bg-elevated)] border rounded transition-colors duration-150 focus:outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 {errors.firstName
-                    ? 'border-red-500'
-                    : 'border-[var(--border)]'}"
-                aria-invalid={!!errors.firstName}
-                aria-describedby={errors.firstName
-                    ? "error-first-name"
-                    : undefined}
-            />
-            {#if errors.firstName}
-                <p
-                    id="error-first-name"
-                    class="mt-1 text-xs text-[var(--danger)]"
-                >
-                    {errors.firstName}
-                </p>
-            {/if}
-        </div>
+    <form class="space-y-4 px-8 pt-4 pb-8" onsubmit={handleSubmit}>
+        <FormField
+            id="profile-first-name"
+            label="First Name"
+            name="firstName"
+            type="text"
+            value={editFirstName}
+            error={errors.firstName}
+            hint="Your name is never public."
+            inputClass={inputClass}
+        />
 
-        <div>
-            <label
-                for="profile-last-name"
-                class="block text-sm font-medium text-[var(--fg)] mb-1"
-            >
-                Last Name
-            </label>
-            <input
-                id="profile-last-name"
-                type="text"
-                bind:value={editLastName}
-                class="w-full h-10 px-3 text-sm bg-[var(--bg-elevated)] border rounded transition-colors duration-150 focus:outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 {errors.lastName
-                    ? 'border-red-500'
-                    : 'border-[var(--border)]'}"
-                aria-invalid={!!errors.lastName}
-                aria-describedby={errors.lastName
-                    ? "error-last-name"
-                    : undefined}
-            />
-            {#if errors.lastName}
-                <p
-                    id="error-last-name"
-                    class="mt-1 text-xs text-[var(--danger)]"
-                >
-                    {errors.lastName}
-                </p>
-            {/if}
-        </div>
+        <FormField
+            id="profile-last-name"
+            label="Last Name"
+            name="lastName"
+            type="text"
+            value={editLastName}
+            error={errors.lastName}
+            inputClass={inputClass}
+        />
 
-        <div>
-            <label
-                for="profile-grad-year"
-                class="block text-sm font-medium text-[var(--fg)] mb-1"
-            >
-                Graduation Year
-            </label>
-            <input
-                id="profile-grad-year"
-                type="text"
-                bind:value={editGraduationYear}
-                class="w-full h-10 px-3 text-sm bg-[var(--bg-elevated)] border rounded transition-colors duration-150 focus:outline-none focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 {errors.graduationYear
-                    ? 'border-red-500'
-                    : 'border-[var(--border)]'}"
-                aria-invalid={!!errors.graduationYear}
-                aria-describedby={errors.graduationYear
-                    ? "error-grad-year"
-                    : undefined}
-            />
-            {#if errors.graduationYear}
-                <p
-                    id="error-grad-year"
-                    class="mt-1 text-xs text-[var(--danger)]"
-                >
-                    {errors.graduationYear}
-                </p>
-            {/if}
-        </div>
+        <FormField
+            id="profile-grad-year"
+            label="Graduation Year"
+            name="graduationYear"
+            type="text"
+            value={editGraduationYear}
+            error={errors.graduationYear}
+            inputClass={inputClass}
+        />
 
-        <!-- Actions -->
         <div class="flex items-center justify-between pt-2">
             <button
                 type="button"
-                class="text-sm font-medium text-[var(--danger)] hover:underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 rounded"
+                class="rounded text-sm font-medium text-[var(--danger)] transition-colors duration-150 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
                 onclick={onDeleteClick}
             >
                 Delete Account
@@ -184,7 +127,7 @@
             <button
                 type="submit"
                 disabled={submitting}
-                class="h-10 px-4 text-sm font-medium rounded bg-[var(--primary)] text-white hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="h-10 rounded bg-[var(--primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-blue-700"
             >
                 {#if submitting}
                     Saving...
@@ -194,4 +137,4 @@
             </button>
         </div>
     </form>
-</div>
+</Card>
