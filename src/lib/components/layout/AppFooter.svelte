@@ -1,4 +1,6 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
+
     let {
         mode = "courses",
     }: {
@@ -63,7 +65,7 @@
 </script>
 
 <footer class="bg-stone-900 dark:bg-stone-950 text-stone-200 py-12 sm:py-16">
-    <div class="mx-auto max-w-[80rem] px-4 sm:px-6 lg:px-8">
+    <PageContainer class="">
         <div class="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <!-- Brand column -->
             <div class="space-y-4">
@@ -135,5 +137,5 @@
         >
             &copy; {currentYear} theCourseForum. All rights reserved.
         </div>
-    </div>
+    </PageContainer>
 </footer>

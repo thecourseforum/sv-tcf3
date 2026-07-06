@@ -1,4 +1,5 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import CourseCard from "$lib/components/catalog/CourseCard.svelte";
     import EmptyState from "$lib/components/ui/EmptyState.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
@@ -38,7 +39,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-8">
+<PageContainer class="flex w-full flex-col gap-6 py-8">
     <Breadcrumb items={breadcrumbItems} />
 
     <div class="flex items-center justify-between">
@@ -75,4 +76,4 @@
     {:else}
         <EmptyState title="No courses found" description={emptyDescription} />
     {/if}
-</div>
+</PageContainer>

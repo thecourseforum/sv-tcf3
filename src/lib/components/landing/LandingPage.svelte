@@ -1,4 +1,5 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import SearchBar from "$lib/components/ui/SearchBar.svelte";
     import FeatureCard from "$lib/components/landing/FeatureCard.svelte";
     import LandingReviewMarquee from "$lib/components/landing/LandingReviewMarquee.svelte";
@@ -25,7 +26,7 @@
     );
 </script>
 
-<main class="flex flex-col items-center gap-12 px-4 py-12 sm:py-16">
+<PageContainer as="main" class="flex flex-col items-center gap-12 py-12 sm:py-16">
     <!-- Hero Section -->
     <section
         class="flex w-full max-w-3xl flex-col items-center gap-6 text-center"
@@ -99,4 +100,4 @@
             <LandingReviewMarquee items={spotlightReviews} speed="slow" />
         </section>
     {/if}
-</main>
+</PageContainer>

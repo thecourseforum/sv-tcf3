@@ -1,4 +1,5 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import BrowseResultsList from "$lib/components/catalog/BrowseResultsList.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
     import RecencyToggle from "$lib/components/ui/RecencyToggle.svelte";
@@ -68,7 +69,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto flex w-full max-w-[80rem] flex-col gap-6 px-4 py-8">
+<PageContainer class="flex w-full flex-col gap-6 py-8">
     <Breadcrumb items={breadcrumbItems} />
 
     <div class="flex items-center justify-between">
@@ -90,4 +91,4 @@
         {emptyDescription}
         showGroupHeadings={false}
     />
-</div>
+</PageContainer>

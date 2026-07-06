@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { MePersonalization } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import SearchBar from "$lib/components/ui/SearchBar.svelte";
     import Dropdown from "$lib/components/ui/Dropdown.svelte";
     import Button from "$lib/components/ui/Button.svelte";
@@ -60,7 +61,7 @@
 <header
     class="sticky top-0 z-200 h-16 border-b border-[var(--border)] bg-[var(--bg)]"
 >
-    <div class="mx-auto flex h-full max-w-[80rem] items-center gap-4 px-4">
+    <PageContainer class="flex h-full items-center gap-4">
         <!-- Logo -->
         <a
             href="/"
@@ -195,7 +196,7 @@
         >
             <Icon name={mobileMenuOpen ? "X" : "Menu"} size="md" />
         </button>
-    </div>
+    </PageContainer>
 
     <!-- Mobile menu panel -->
     {#if mobileMenuOpen}

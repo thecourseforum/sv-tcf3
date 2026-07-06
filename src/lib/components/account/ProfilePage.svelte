@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { MePersonalization } from "$lib/types/me";
     import { ANONYMOUS_ME } from "$lib/types/me";
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import ProfileCard from "./ProfileCard.svelte";
     import type { ProfileData } from "./ProfileCard.svelte";
     import DeleteProfileModal from "./DeleteProfileModal.svelte";
@@ -50,48 +51,47 @@
     }
 </script>
 
-<section
-    class="w-full max-w-2xl mx-auto px-4 py-8"
-    aria-labelledby="profile-page-heading"
->
-    {#if isAuthenticated}
-        <h1
-            id="profile-page-heading"
-            class="text-2xl font-semibold text-[var(--fg)] mb-6"
-        >
-            My Profile
-        </h1>
-
-        <div class="flex justify-center">
-            <ProfileCard
-                firstName={user.firstName}
-                lastName={user.lastName}
-                graduationYear={user.graduationYear}
-                errors={formErrors}
-                submitting={saving}
-                onSave={handleSave}
-                onDeleteClick={handleDeleteClick}
-                {me}
-            />
-        </div>
-
-        <DeleteProfileModal
-            isOpen={deleteModalOpen}
-            onClose={handleDeleteClose}
-            onConfirm={handleDeleteConfirm}
-            {isDeleting}
-        />
-    {:else}
-        <div class="text-center py-16">
+<PageContainer size="narrow" class="py-8">
+    <section aria-labelledby="profile-page-heading">
+        {#if isAuthenticated}
             <h1
                 id="profile-page-heading"
-                class="text-2xl font-semibold text-[var(--fg)] mb-2"
+                class="mb-6 text-2xl font-semibold text-[var(--fg)]"
             >
-                Profile
+                My Profile
             </h1>
-            <p class="text-sm text-[var(--fg-muted)]">
-                Please sign in to view your profile.
-            </p>
-        </div>
-    {/if}
-</section>
+
+            <div class="flex justify-center">
+                <ProfileCard
+                    firstName={user.firstName}
+                    lastName={user.lastName}
+                    graduationYear={user.graduationYear}
+                    errors={formErrors}
+                    submitting={saving}
+                    onSave={handleSave}
+                    onDeleteClick={handleDeleteClick}
+                    {me}
+                />
+            </div>
+
+            <DeleteProfileModal
+                isOpen={deleteModalOpen}
+                onClose={handleDeleteClose}
+                onConfirm={handleDeleteConfirm}
+                {isDeleting}
+            />
+        {:else}
+            <div class="py-16 text-center">
+                <h1
+                    id="profile-page-heading"
+                    class="mb-2 text-2xl font-semibold text-[var(--fg)]"
+                >
+                    Profile
+                </h1>
+                <p class="text-sm text-[var(--fg-muted)]">
+                    Please sign in to view your profile.
+                </p>
+            </div>
+        {/if}
+    </section>
+</PageContainer>

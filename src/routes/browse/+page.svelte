@@ -1,4 +1,5 @@
 <script lang="ts">
+    import PageContainer from "$lib/components/layout/PageContainer.svelte";
     import AdvancedSearchForm from "$lib/components/catalog/AdvancedSearchForm.svelte";
     import SchoolSection from "$lib/components/catalog/SchoolSection.svelte";
     import BrowseResultsList from "$lib/components/catalog/BrowseResultsList.svelte";
@@ -94,7 +95,7 @@
     />
 </svelte:head>
 
-<div class="mx-auto max-w-[80rem] px-4 py-8 sm:px-6 lg:px-8">
+<PageContainer class="py-8">
     <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Browse" }]} />
 
     <div class="mt-6">
@@ -155,4 +156,4 @@
             </div>
         {/if}
     </div>
-</div>
+</PageContainer>
