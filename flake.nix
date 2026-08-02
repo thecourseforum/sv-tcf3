@@ -22,7 +22,7 @@
 
         nodejs = pkgs.nodejs_22;
         # pnpm pinned to the node's corepack-compatible major; nixpkgs `pnpm` tracks 10/11.
-        pnpm = pkgs.pnpm;
+        pnpm = pkgs.pnpm_11;
 
         # Postgres client + server tools (psql, pg_dump, pg_restore, pg_ctl) for local DB work
         # and for loading ./latest.dump during the migration bootstrap.
@@ -36,8 +36,8 @@
           pname = "sv-tcf3";
           version = "0.0.1";
           src = ./.;
-          hash = "sha256-W2j3XbHiNGRVQHmW4qpUl47ObLJhs3zHu49yFbzVJko=";
-          fetcherVersion = 3;
+          hash = "sha256-qAG9mmxyVe7yWaS/UYzg3pl7LSBmB3Gj/k6qFxiMvNs=";
+          fetcherVersion = 4;
         };
 
         appBuild = pkgs.stdenv.mkDerivation {
