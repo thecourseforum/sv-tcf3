@@ -5,6 +5,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev",
+        "sst:dev": "sst dev",
+        "sst:deploy": "sst deploy",
         "build": "vite build",
         "preview": "vite preview",
         "prepare": "svelte-kit sync || echo ''",
@@ -37,6 +39,8 @@
         "@storybook/addon-svelte-csf": "^5.1.2",
         "@storybook/sveltekit": "^10.3.4",
         "@sveltejs/adapter-node": "^5.0.0",
+        "@sveltejs/adapter-auto": "^7.0.0",
+        "svelte-kit-sst": "^2.43.5",
         "@sveltejs/enhanced-img": "^0.10.4",
         "@sveltejs/kit": "^2.56.1",
         "@sveltejs/vite-plugin-svelte": "^7.0.0",
@@ -71,6 +75,7 @@
         "aws-jwt-verify": "^4.0.0",
         "drizzle-orm": "^0.45.2",
         "postgres": "^3.4.8",
-        "zod": "^3.23.0"
+        "zod": "^3.23.0",
+        "sst": "^3.17.0"
     }
 }

@@ -2,6 +2,41 @@
 
 sv-tcf3 ships as a Nix-built Docker image running the SvelteKit adapter-node server, orchestrated via docker-compose with Postgres, Varnish (cache), and cognito-local (auth emulator).
 
+## SST AWS deployment
+
+The root `sst.config.ts` is the production AWS deployment path. It provisions a
+two-AZ VPC with one SST-managed `t4g.nano` NAT instance per AZ, a private
+single-AZ `db.t4g.micro` RDS PostgreSQL instance, Cognito, and the SvelteKit
+Lambda/CloudFront application at `thecourseforumtest.com`. The Docker/Nix
+deployment remains available as rollback infrastructure.
+
+Create a disposable stage and deploy it with:
+
+```sh
+pnpm sst:deploy --stage review
+```
+
+Use the returned database endpoint (or the linked `Resource.Database` values)
+to run fresh migrations. SST's Postgres component can use a local database in
+`sst dev`:
+
+```sh
+pnpm sst:dev
+DATABASE_URL=postgres://postgres:password@localhost:5432/local pnpm db:migrate
+```
+
+Validate the disposable URL, auth flows, and migrations before deploying the
+protected production stage:
+
+```sh
+pnpm sst:deploy --stage production
+# Run migrations against the production RDS before serving traffic.
+DATABASE_URL='postgres://...' pnpm db:migrate
+```
+
+Production never restores `latest.dump` or runs the seed script automatically.
+`CACHE_PURGE_BACKEND=none` preserves cache headers/tags while omitting Varnish.
+
 ---
 
 ## Building the Docker Image
