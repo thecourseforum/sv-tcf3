@@ -1,13 +1,85 @@
 <script lang="ts">
+    import { onMount, setContext } from "svelte";
     import "../app.css";
     import { page } from "$app/state";
     import AppLayout from "$lib/components/layout/AppLayout.svelte";
+    import type { MeContext, MePersonalization } from "$lib/types/me";
+    import { ME_CONTEXT } from "$lib/types/me";
+    import { ANONYMOUS_ME } from "$lib/types/me";
 
     let { children } = $props();
 
     let currentRoute = $derived(page.url.pathname);
+    // This state belongs to this browser app instance, avoiding SSR/module
+    // state leakage while allowing all routes to share personalization.
+    let me = $state<MePersonalization>({
+        ...ANONYMOUS_ME,
+        votes: {},
+        ownedReviewIds: new Set(),
+    });
+
+    const meContext: MeContext = {
+        me,
+        refresh: hydrateMe,
+        clear() {
+            me.isAuthenticated = false;
+            me.user = null;
+            me.votes = {};
+            me.ownedReviewIds = new Set();
+        },
+        setVote(reviewId, vote) {
+            me.votes = { ...me.votes, ...(vote === 0 ? {} : { [reviewId]: vote }) };
+            if (vote === 0) delete me.votes[reviewId];
+        },
+        setOwned(reviewId, owned) {
+            const ownedReviewIds = new Set(me.ownedReviewIds);
+            if (owned) ownedReviewIds.add(reviewId);
+            else ownedReviewIds.delete(reviewId);
+            me.ownedReviewIds = ownedReviewIds;
+        },
+    };
+    setContext(ME_CONTEXT, meContext);
+
+    onMount(() => {
+        // The logged_in cookie is only a client-readable hint. The /api/me
+        // endpoint still authenticates from the httpOnly session cookie.
+        if (!document.cookie.split("; ").includes("logged_in=1")) return;
+
+        void meContext.refresh();
+    });
+
+    async function hydrateMe(): Promise<void> {
+        try {
+            // credentials: include matches the Link preload and sends the
+            // httpOnly session cookies to the same-origin endpoint.
+            const response = await fetch("/api/me", {
+                credentials: "include",
+            });
+
+            if (!response.ok) return;
+
+            const data = (await response.json()) as {
+                isAuthenticated: boolean;
+                user: MePersonalization["user"];
+                votes: MePersonalization["votes"];
+                ownedReviewIds: string[];
+            };
+
+            if (!data.isAuthenticated) {
+                meContext.clear();
+                return;
+            }
+
+            me.isAuthenticated = true;
+            me.user = data.user;
+            me.votes = data.votes;
+            me.ownedReviewIds = new Set(data.ownedReviewIds);
+        } catch {
+            // Keep the anonymous shell if personalization is unavailable.
+        }
+    }
 </script>
 
-<AppLayout {currentRoute}>
+<AppLayout {currentRoute} {me}>
     {@render children()}
 </AppLayout>

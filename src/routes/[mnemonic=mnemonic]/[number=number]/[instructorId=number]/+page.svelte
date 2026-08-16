@@ -8,8 +8,11 @@
     import ReviewCard from "$lib/components/reviews/ReviewCard.svelte";
     import Pagination from "$lib/components/ui/Pagination.svelte";
     import SectionCard from "$lib/components/catalog/SectionCard.svelte";
+    import { getContext } from "svelte";
+    import { ME_CONTEXT, type MeContext } from "$lib/types/me";
 
     let { data } = $props();
+    const { me } = getContext<MeContext>(ME_CONTEXT);
 
     // Zeroed buckets so the Grade Distribution panel always renders (the chart
     // shows its own "No grade data" empty state when every bucket is 0).
@@ -361,7 +364,11 @@
         {#if data.reviews.length > 0}
             <div class="flex flex-col gap-4">
                 {#each data.reviews as review (review.id)}
-                    <ReviewCard {review} />
+                    <ReviewCard
+                        {review}
+                        userVote={me.votes[review.id] ?? 0}
+                        isOwned={me.ownedReviewIds.has(review.id)}
+                    />
                 {/each}
             </div>
 
@@ -417,12 +424,4 @@
         {/if}
     </section>
 
-    <!-- Embed visible reviewIds for client-side /api/me hydration -->
-    {#if data.reviewIds.length > 0}
-        <div
-            hidden
-            data-review-ids={data.reviewIds.join(",")}
-            aria-hidden="true"
-        ></div>
-    {/if}
 </PageContainer>

@@ -13,6 +13,18 @@ export interface MePersonalization {
     ownedReviewIds: Set<string>;
 }
 
+export interface MeContext {
+    me: MePersonalization;
+    refresh: () => Promise<void>;
+    clear: () => void;
+    setVote: (reviewId: string, vote: -1 | 0 | 1) => void;
+    setOwned: (reviewId: string, owned: boolean) => void;
+}
+
+// Svelte context keys are runtime values; the consumer supplies the value type
+// to getContext<MeContext>() when reading it.
+export const ME_CONTEXT = Symbol("me");
+
 export const ANONYMOUS_ME: MePersonalization = {
     isAuthenticated: false,
     user: null,
