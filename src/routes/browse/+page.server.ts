@@ -172,7 +172,11 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
             parseInt(url.searchParams.get("page") ?? "1", 10) || 1,
         );
 
-        const filters: AdvancedSearchFilters = {};
+        const filters: AdvancedSearchFilters = {
+            description: values.description?.trim() || undefined,
+            instructor: values.instructor?.trim() || undefined,
+            openSections: values.open_sections === "on",
+        };
 
         if (values.semester) {
             const parsed = parseInt(values.semester, 10);
@@ -224,7 +228,15 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
     // Set public cache headers (anonymous page)
     setPublicCache(setHeaders, [browseTag()]);
 
+    const paginationParams = new URLSearchParams(url.searchParams);
+    paginationParams.delete("page");
+    const paginationQuery = paginationParams.toString();
+    const paginationBaseHref = paginationQuery
+        ? `/browse?${paginationQuery}`
+        : "/browse";
+
     return {
+        paginationBaseHref,
         schools,
         searchResults,
         isSearching,

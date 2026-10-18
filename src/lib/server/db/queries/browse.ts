@@ -91,6 +91,9 @@ export async function getSchoolsWithDepartments(): Promise<BrowseSchool[]> {
 
 export interface AdvancedSearchFilters {
     query?: string;
+    description?: string;
+    instructor?: string;
+    openSections?: boolean;
     semesterId?: number;
     schoolId?: number;
     subdepartmentId?: number;
@@ -114,8 +117,12 @@ export interface AdvancedSearchCourse {
     href: string;
 }
 
+function containsPattern(value: string): string {
+    return `%${value.replace(/[!%_]/g, "!$&")}%`;
+}
+
 /**
- * Advanced search with structured filters (semester, school, subject, discipline, days, sort).
+ * Advanced search with structured course and section filters.
  * Supports pagination.
  *
  * Builds a dynamic query using drizzle's sql tagged template for proper parameterization.
@@ -135,6 +142,49 @@ export async function advancedSearch(
         conditions.push(
             sql`(c.combined_mnemonic_number % ${filters.query} OR c.title % ${filters.query})`,
         );
+    }
+
+    const description = filters.description?.trim();
+    const instructor = filters.instructor?.trim();
+
+    if (description) {
+        conditions.push(
+            sql`c.description ILIKE ${containsPattern(description)} ESCAPE '!'`,
+        );
+    }
+
+    if (instructor || filters.openSections) {
+        // Both filters must match the same section in the selected semester,
+        // or the course's last-taught semester when no term is selected.
+        const sectionConditions: SQL[] = [
+            sql`sec.course_id = c.id`,
+            filters.semesterId
+                ? sql`sec.semester_id = ${filters.semesterId}`
+                : sql`sec.semester_id = c.semester_last_taught_id`,
+        ];
+
+        if (instructor) {
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1
+                FROM section_instructor si
+                JOIN instructor i ON i.id = si.instructor_id
+                WHERE si.section_id = sec.id
+                  AND i.hidden = false
+                  AND i.full_name ILIKE ${containsPattern(instructor)} ESCAPE '!'
+            )`);
+        }
+
+        if (filters.openSections) {
+            sectionConditions.push(
+                sql`sec.enrollment_taken < sec.enrollment_limit`,
+            );
+        }
+
+        conditions.push(sql`EXISTS (
+            SELECT 1
+            FROM section sec
+            WHERE ${sql.join(sectionConditions, sql` AND `)}
+        )`);
     }
 
     if (filters.semesterId) {

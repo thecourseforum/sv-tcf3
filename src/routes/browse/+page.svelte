@@ -48,7 +48,7 @@
         return {
             currentPage: data.searchResults.page,
             totalPages: data.searchResults.totalPages,
-            baseHref: "/browse",
+            baseHref: data.paginationBaseHref,
             anchor: "results",
         };
     });
