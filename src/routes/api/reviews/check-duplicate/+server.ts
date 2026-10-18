@@ -35,11 +35,12 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
         );
     }
 
-    const { courseId, instructorId } = parsed.data;
+    const { courseId, instructorId, semesterId } = parsed.data;
     const duplicate = await checkDuplicateReview(
         locals.user.id,
         courseId,
         instructorId,
+        semesterId,
     );
 
     return json({ duplicate });

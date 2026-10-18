@@ -90,12 +90,13 @@ export async function createReview(
 // =============================================================================
 
 /**
- * Returns true if user already has a review for the given course + instructor.
+ * Returns true if user already has a review for the given course + instructor + semester.
  */
 export async function checkDuplicateReview(
     userId: number,
     courseId: number,
     instructorId: number,
+    semesterId: number,
 ): Promise<boolean> {
     const [row] = await db.execute<{ exists: boolean }>(sql`
         SELECT EXISTS(
@@ -103,6 +104,7 @@ export async function checkDuplicateReview(
             WHERE user_id = ${userId}
               AND course_id = ${courseId}
               AND instructor_id = ${instructorId}
+              AND semester_id = ${semesterId}
               AND hidden = false
         ) AS exists
     `);
