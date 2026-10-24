@@ -1,3 +1,4 @@
+import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import {
     getSchoolsWithDepartments,
@@ -124,6 +125,52 @@ function reorderSchools(schools: BrowseSchool[]): BrowseSchool[] {
 export const load: PageServerLoad = async ({ url, setHeaders }) => {
     const isSearching = hasSearchParams(url);
 
+    function numericFilter(
+        name: string,
+        maximum = Infinity,
+    ): number | undefined {
+        const raw = url.searchParams.get(name)?.trim();
+        if (!raw) return undefined;
+        const value = Number(raw);
+        if (
+            !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ||
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > maximum
+        ) {
+            error(
+                400,
+                `${name} must be a nonnegative number${maximum === Infinity ? "" : ` no greater than ${maximum}`}`,
+            );
+        }
+        return value;
+    }
+
+    function timeFilter(name: string): string | undefined {
+        const value = url.searchParams.get(name)?.trim();
+        if (!value) return undefined;
+        if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            error(400, `${name} must be a valid HH:MM time`);
+        }
+        return value;
+    }
+
+    const unitsMin = numericFilter("units_min");
+    const unitsMax = numericFilter("units_max");
+    const minGpa = numericFilter("min_gpa", 4);
+    const startTime = timeFilter("start_time");
+    const endTime = timeFilter("end_time");
+    if (
+        unitsMin !== undefined &&
+        unitsMax !== undefined &&
+        unitsMin >= unitsMax
+    ) {
+        error(400, "units_min must be less than units_max");
+    }
+    if (startTime && endTime && startTime >= endTime) {
+        error(400, "start_time must be earlier than end_time");
+    }
+
     // Always load the schools grid + form choices in parallel
     const [
         schoolsRaw,
@@ -173,6 +220,11 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
         );
 
         const filters: AdvancedSearchFilters = {
+            unitsMin,
+            unitsMax,
+            minGpa,
+            startTime,
+            endTime,
             description: values.description?.trim() || undefined,
             instructor: values.instructor?.trim() || undefined,
             openSections: values.open_sections === "on",

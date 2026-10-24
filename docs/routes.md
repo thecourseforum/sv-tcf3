@@ -35,6 +35,23 @@ src/routes/
   api/profile/+server.ts  api/profile/delete/+server.ts
 ```
 
+## Browse term filtering
+
+On `/browse`, selecting **Term** (`?semester=<semesterId>`) returns courses with
+at least one section offered in that term, even if the course was taught again
+afterward. It does not require the selected term to be the course's last-taught
+term. For example, a course offered in both Spring and Fall remains eligible
+when Spring is selected, even if Fall is its last-taught term.
+
+Instructor, open-section, units, and time filters must match the **same section**
+within the selected term. When no term is selected, these filters use each
+course's last-taught term. Without a term or these section filters, browse search
+is not restricted by semester. Minimum GPA uses historical course-level grade
+averages and is not restricted to the selected term.
+
+The browse integration tests cover historical-term inclusion, the last-taught
+default, and combined section filters.
+
 ## 301 redirect table (implement in hooks.server.ts, before routing)
 
 | Old Django URL                             | → 301 New                      | Notes                                        |

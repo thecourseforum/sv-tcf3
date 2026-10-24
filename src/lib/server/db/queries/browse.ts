@@ -94,6 +94,11 @@ export interface AdvancedSearchFilters {
     description?: string;
     instructor?: string;
     openSections?: boolean;
+    unitsMin?: number;
+    unitsMax?: number;
+    startTime?: string;
+    endTime?: string;
+    minGpa?: number;
     semesterId?: number;
     schoolId?: number;
     subdepartmentId?: number;
@@ -153,8 +158,15 @@ export async function advancedSearch(
         );
     }
 
-    if (instructor || filters.openSections) {
-        // Both filters must match the same section in the selected semester,
+    if (
+        instructor ||
+        filters.openSections ||
+        filters.unitsMin !== undefined ||
+        filters.unitsMax !== undefined ||
+        filters.startTime ||
+        filters.endTime
+    ) {
+        // All section filters must match the same section in the selected semester,
         // or the course's last-taught semester when no term is selected.
         const sectionConditions: SQL[] = [
             sql`sec.course_id = c.id`,
@@ -180,6 +192,39 @@ export async function advancedSearch(
             );
         }
 
+        // Match any available credit value in the requested range.
+        if (filters.unitsMin !== undefined) {
+            sectionConditions.push(
+                sql`sec.units_max >= ${filters.unitsMin}::numeric`,
+            );
+        }
+        if (filters.unitsMax !== undefined) {
+            sectionConditions.push(
+                sql`sec.units_min <= ${filters.unitsMax}::numeric`,
+            );
+        }
+        if (filters.startTime || filters.endTime) {
+            const outsideWindow: SQL[] = [];
+            if (filters.startTime) {
+                outsideWindow.push(
+                    sql`st.start_time < ${filters.startTime}::time`,
+                );
+            }
+            if (filters.endTime) {
+                outsideWindow.push(sql`st.end_time > ${filters.endTime}::time`);
+            }
+            // Require scheduled meetings and reject a section if any meeting
+            // falls outside the requested daily window.
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1 FROM section_time st WHERE st.section_id = sec.id
+            )`);
+            sectionConditions.push(sql`NOT EXISTS (
+                SELECT 1 FROM section_time st
+                WHERE st.section_id = sec.id
+                  AND (${sql.join(outsideWindow, sql` OR `)})
+            )`);
+        }
+
         conditions.push(sql`EXISTS (
             SELECT 1
             FROM section sec
@@ -188,7 +233,17 @@ export async function advancedSearch(
     }
 
     if (filters.semesterId) {
-        conditions.push(sql`c.semester_last_taught_id = ${filters.semesterId}`);
+        conditions.push(sql`EXISTS (
+            SELECT 1 FROM section semester_section
+            WHERE semester_section.course_id = c.id
+              AND semester_section.semester_id = ${filters.semesterId}
+        )`);
+    }
+
+    if (filters.minGpa !== undefined) {
+        conditions.push(sql`(
+            SELECT AVG(cg.average) FROM course_grade cg WHERE cg.course_id = c.id
+        ) >= ${filters.minGpa}`);
     }
 
     if (filters.schoolId) {
@@ -324,7 +379,7 @@ export async function advancedSearch(
             averageDifficulty: r.avg_difficulty
                 ? parseFloat(r.avg_difficulty)
                 : null,
-            averageGpa: r.avg_gpa ? parseFloat(r.avg_gpa) : null,
+            averageGpa: r.avg_gpa != null ? parseFloat(r.avg_gpa) : null,
             href: `/${r.mnemonic}/${r.number}`,
         };
     });
