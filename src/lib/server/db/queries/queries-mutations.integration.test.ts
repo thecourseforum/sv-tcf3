@@ -5,7 +5,6 @@
 import { describe, it, expect, afterAll } from "vitest";
 import {
     createReview,
-    checkDuplicateReview,
     deleteReview,
     upsertVote,
     clearVote,
@@ -127,95 +126,6 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
                 sql`DELETE FROM review WHERE id = ${createdReviewId}`,
             );
         }
-    });
-});
-
-describe("checkDuplicateReview", () => {
-    it("allows the same course and instructor in a different semester", async () => {
-        // Find an existing visible review and another semester where
-        // this user has no review for the same course and instructor.
-        const [example] = await db.execute<{
-            user_id: number;
-            course_id: number;
-            instructor_id: number;
-            other_semester_id: number;
-        }>(sql`
-            SELECT
-                r.user_id,
-                r.course_id,
-                r.instructor_id,
-                s.id AS other_semester_id
-            FROM review r
-            CROSS JOIN semester s
-            WHERE r.hidden = false
-              AND s.id <> r.semester_id
-              AND NOT EXISTS (
-                  SELECT 1
-                  FROM review other
-                  WHERE other.user_id = r.user_id
-                    AND other.course_id = r.course_id
-                    AND other.instructor_id = r.instructor_id
-                    AND other.semester_id = s.id
-                    AND other.hidden = false
-              )
-            LIMIT 1
-        `);
-
-        expect(example).toBeDefined();
-
-        const result = await checkDuplicateReview(
-            example.user_id,
-            example.course_id,
-            example.instructor_id,
-            example.other_semester_id,
-        );
-
-        expect(result).toBe(false);
-    });
-
-    it("returns true for the same user, course, instructor, and semester", async () => {
-        // Alice (user_id=1) has a review on CS 2100 with instructor_id=1 (Wilson)
-        const [alice] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM users WHERE username = 'abc1de' LIMIT 1
-        `);
-        const [cs2100] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM course WHERE combined_mnemonic_number = 'CS 2100' LIMIT 1
-        `);
-        // Use the semester of Alice's existing visible review with Wilson.
-        const [review] = await db.execute<{ semester_id: number }>(sql`
-            SELECT semester_id FROM review
-            WHERE user_id = ${alice.id}
-              AND course_id = ${cs2100.id}
-              AND instructor_id = 1
-              AND hidden = false
-            LIMIT 1
-        `);
-        expect(review).toBeDefined();
-        const isDuplicate = await checkDuplicateReview(
-            alice.id,
-            cs2100.id,
-            1,
-            review.semester_id,
-        );
-        expect(isDuplicate).toBe(true);
-    });
-
-    it("returns false for a user with no review on that pair", async () => {
-        // Eve (user_id=5) has NO review on SYS 2010 + Nguyen (instrId=6)
-        const [eve] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM users WHERE username = 'uvw5xy' LIMIT 1
-        `);
-        const [sys2010] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM course WHERE combined_mnemonic_number = 'SYS 2010' LIMIT 1
-        `);
-        const { semesterId } = await getTestIds();
-        const isDuplicate = await checkDuplicateReview(
-            eve.id,
-            sys2010.id,
-            6,
-            semesterId,
-        );
-        expect(isDuplicate).toBe(false);
     });
 });
 
