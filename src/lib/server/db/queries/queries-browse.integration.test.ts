@@ -9,6 +9,7 @@ let hiddenInstructorId: number;
 let semesterId: number;
 let historicalSemesterId: number;
 const courseIds: number[] = [];
+const disciplineIds: number[] = [];
 
 beforeAll(async () => {
     // Commit fixtures atomically so the application's separate connection sees them.
@@ -92,7 +93,8 @@ beforeAll(async () => {
                     enrollment_limit, enrollment_taken, units_min, units_max
                 )
                 VALUES (
-                    ${990001 + index}, '', '3', 'Lecture',
+                    ${990001 + index}, '', '3',
+                    ${index === 0 ? "Lab" : index === 1 || index === 3 || index === 6 ? "Laboratory" : "Lecture"},
                     ${courseIds[fixture.course]},
                     ${fixture.historical ? historicalSemesterId : semesterId},
                     '', '', ${fixture.limit}, ${fixture.taken},
@@ -116,7 +118,8 @@ beforeAll(async () => {
                         INSERT INTO section_time (
                             monday, tuesday, wednesday, thursday, friday,
                             start_time, end_time, section_id
-                        ) VALUES (true, false, false, false, false,
+                        ) VALUES (${index !== 3 && index !== 5}, ${index === 5},
+                            ${index === 1 || index === 3}, false, false,
                             ${start}, ${end}, ${section.id})
                     `;
                 }
@@ -127,6 +130,23 @@ beforeAll(async () => {
                     VALUES (${section.id}, ${fixture.teacher})
                 `;
             }
+        }
+        for (const name of [
+            "Browse filter discipline A",
+            "Browse filter discipline B",
+        ]) {
+            const [discipline] =
+                await tx`INSERT INTO discipline (name) VALUES (${name}) RETURNING id`;
+            disciplineIds.push(discipline.id);
+        }
+        for (const [courseIndex, disciplineIndex] of [
+            [0, 0],
+            [1, 1],
+            [2, 0],
+            [2, 1],
+        ]) {
+            await tx`INSERT INTO course_discipline (course_id, discipline_id)
+                VALUES (${courseIds[courseIndex]}, ${disciplineIds[disciplineIndex]})`;
         }
         // Multiple records distinguish AVG filtering from matching any grade row.
         for (const [courseIndex, averages] of [
@@ -151,6 +171,11 @@ afterAll(async () => {
     try {
         await client.begin(async (tx) => {
             if (subjectId) {
+                await tx`DELETE FROM course_discipline WHERE course_id IN (
+                    SELECT id FROM course WHERE subdepartment_id = ${subjectId}
+                )`;
+                for (const id of disciplineIds)
+                    await tx`DELETE FROM discipline WHERE id = ${id}`;
                 await tx`
                     DELETE FROM section_time WHERE section_id IN (
                         SELECT s.id FROM section s
@@ -402,8 +427,12 @@ describe("semester overrides and additional browse filters", () => {
 });
 
 async function browseUrl(query: string) {
+    const url = new URL("http://localhost/browse");
+    url.searchParams.set("subject", String(subjectId));
+    for (const [name, value] of new URLSearchParams(query))
+        url.searchParams.set(name, value);
     const result = await load({
-        url: new URL(`http://localhost/browse?subject=${subjectId}&${query}`),
+        url,
         setHeaders: () => {},
     } as unknown as Parameters<typeof load>[0]);
     if (!result) throw new Error("Expected browse loader data");
@@ -413,6 +442,8 @@ async function browseUrl(query: string) {
 describe("browse URL validation and forwarding", () => {
     it.each([
         ["units_min=4", [0]],
+        ["units_min=3&units_max=3", [0, 1, 3, 4, 5]],
+        ["units_min=0&units_max=0", [2]],
         ["units_max=0", [2]],
         ["units_min=3.5&units_max=4", [0]],
         ["start_time=09:00", [0, 1, 3, 4, 5]],
@@ -432,7 +463,11 @@ describe("browse URL validation and forwarding", () => {
     });
 
     it.each([
-        "units_min=3&units_max=3",
+        "semester=1abc",
+        "semester=0",
+        "school=-1",
+        "subject=NaN",
+        "subject=2147483648",
         "units_min=4&units_max=3",
         "start_time=12:00&end_time=12:00",
         "start_time=13:00&end_time=12:00",
@@ -465,5 +500,281 @@ describe("browse URL validation and forwarding", () => {
         expect(url.searchParams.get("min_gpa")).toBe("2");
         expect(url.searchParams.get("sort")).toBe("gpa");
         expect(url.searchParams.has("page")).toBe(false);
+    });
+});
+
+describe("discipline selection", () => {
+    it("matches any selected discipline without duplicate courses", async () => {
+        const result = await search({ disciplineIds });
+        expect(result.items.map((c) => c.id)).toEqual(courseIds.slice(0, 3));
+        expect(result.total).toBe(3);
+        const single = await search({ disciplineIds: [disciplineIds[1]] });
+        expect(single.items.map((c) => c.id)).toEqual([
+            courseIds[1],
+            courseIds[2],
+        ]);
+    });
+    it("forwards every selected ID from the URL", async () => {
+        const result = await browseUrl(`discipline=${disciplineIds.join(",")}`);
+        expect(
+            result.searchResults.items.map((c: { id: number }) => c.id),
+        ).toEqual(courseIds.slice(0, 3));
+        expect(result.searchResults.total).toBe(3);
+    });
+    it("treats an empty selection as unrestricted", async () => {
+        expect((await search({ disciplineIds: [] })).total).toBe(6);
+    });
+    it("retains counts and sorting across pages", async () => {
+        const first = await search(
+            { disciplineIds, sort: "number", sortOrder: "desc" },
+            1,
+            1,
+        );
+        const second = await search(
+            { disciplineIds, sort: "number", sortOrder: "desc" },
+            2,
+            1,
+        );
+        expect(first.items.map((c) => c.id)).toEqual([courseIds[2]]);
+        expect(second.items.map((c) => c.id)).toEqual([courseIds[1]]);
+        expect(first.total).toBe(3);
+        expect(second.totalPages).toBe(3);
+    });
+    it.each(["1abc", "-1", "0", "1,,2", "1)%20OR%20true--"])(
+        "rejects invalid discipline IDs: %s",
+        async (value) => {
+            await expect(
+                browseUrl(`discipline=${value}`),
+            ).rejects.toMatchObject({ status: 400 });
+        },
+    );
+});
+
+describe("component and weekday review fixes", () => {
+    it("matches Lab and Laboratory case-insensitively and trims whitespace", async () => {
+        const result = await search({ component: "  lAb  " });
+        expect(result.items.map((c) => c.id)).toEqual([
+            courseIds[0],
+            courseIds[1],
+        ]);
+        expect(result.total).toBe(2);
+    });
+
+    it.each(["%", "_", "' OR true --"])(
+        "treats component %s literally",
+        async (component) => {
+            expect((await search({ component })).total).toBe(0);
+        },
+    );
+
+    it("uses any selected weekday, including Monday-only, Wednesday-only and both", async () => {
+        const result = await search({ days: ["monday", "wednesday"] });
+        expect(result.items.map((c) => c.id)).toEqual([
+            courseIds[0],
+            courseIds[1],
+            courseIds[4],
+            courseIds[5],
+        ]);
+        expect(result.total).toBe(4);
+        const wednesday = await search({ days: ["wednesday"] });
+        expect(wednesday.items.map((c) => c.id)).toEqual([
+            courseIds[0],
+            courseIds[1],
+        ]);
+    });
+
+    it("excludes a historical weekday match unless its term is selected", async () => {
+        const historical = await search({
+            days: ["monday"],
+            semesterId: historicalSemesterId,
+        });
+        expect(historical.items.map((c) => c.id)).toEqual([courseIds[3]]);
+        expect(historical.total).toBe(1);
+        const current = await search({ days: ["monday"], semesterId });
+        expect(current.items.map((c) => c.id)).not.toContain(courseIds[3]);
+    });
+
+    it("requires component, weekday, instructor and availability on the same section", async () => {
+        const result = await search({
+            component: "lab",
+            days: ["wednesday"],
+            instructor: "Browse Tester",
+            openSections: true,
+            semesterId,
+        });
+        expect(result.items.map((c) => c.id)).toEqual([courseIds[0]]);
+        expect(result.total).toBe(1);
+        // Course 1 has open labs, but only a full Lecture taught by Tester.
+        const lecture = await search({
+            component: "lecture",
+            openSections: true,
+            days: ["wednesday"],
+        });
+        expect(lecture.total).toBe(0);
+    });
+
+    it("forwards component and weekdays from the URL and preserves pagination", async () => {
+        const data = await browseUrl(
+            "component=LaB&days=monday,wednesday&sort=number",
+        );
+        expect(
+            data.searchResults.items.map((c: { id: number }) => c.id),
+        ).toEqual([courseIds[0], courseIds[1]]);
+        const filters: AdvancedSearchFilters = {
+            component: "lab",
+            days: ["monday", "wednesday"],
+            sort: "number",
+            sortOrder: "desc",
+        };
+        const first = await search(filters, 1, 1);
+        const second = await search(filters, 2, 1);
+        expect(first.items.map((c) => c.id)).toEqual([courseIds[1]]);
+        expect(second.items.map((c) => c.id)).toEqual([courseIds[0]]);
+        expect(first.total).toBe(2);
+        expect(second.totalPages).toBe(2);
+        const url = new URL(data.paginationBaseHref, "http://localhost");
+        expect(url.searchParams.get("component")).toBe("LaB");
+        expect(url.searchParams.get("days")).toBe("monday,wednesday");
+    });
+
+    it("ignores blank component input and unknown weekday names safely", async () => {
+        expect(
+            (
+                await search({
+                    component: "  ",
+                    days: ["monday) OR true --", "__proto__"],
+                })
+            ).total,
+        ).toBe(6);
+        const mixed = await search({
+            days: ["wednesday", "unknown", "wednesday"],
+        });
+        expect(mixed.items.map((c) => c.id)).toEqual([
+            courseIds[0],
+            courseIds[1],
+        ]);
+    });
+});
+
+describe("browse sorting and existing catalog filters", () => {
+    it("applies the selected school and subject together", async () => {
+        const [row] =
+            await client`SELECT d.school_id FROM subdepartment sd JOIN department d ON d.id = sd.department_id WHERE sd.id = ${subjectId}`;
+        expect((await search({ schoolId: row.school_id })).total).toBe(6);
+        const [other] =
+            await client`SELECT id FROM school WHERE id != ${row.school_id} LIMIT 1`;
+        expect((await search({ schoolId: other.id })).total).toBe(0);
+    });
+
+    it("sorts GPA high to low through the URL, keeping missing grades last", async () => {
+        const data = await browseUrl("sort=gpa");
+        expect(
+            data.searchResults.items.map((c: { id: number }) => c.id),
+        ).toEqual([
+            courseIds[0],
+            courseIds[1],
+            courseIds[2],
+            courseIds[3],
+            courseIds[4],
+            courseIds[5],
+        ]);
+        expect(
+            data.searchResults.items.map(
+                (c: { averageGpa: number | null }) => c.averageGpa,
+            ),
+        ).toEqual([3.5, 2, 0, null, null, null]);
+    });
+
+    it("uses stable ordering for equal ratings across pages", async () => {
+        // Fixtures have no reviews: every rating is null and must tie-break by ID.
+        const result = await search({ sort: "rating", sortOrder: "desc" });
+        expect(result.items.map((c) => c.id)).toEqual(courseIds);
+        const first = await search({ sort: "rating", sortOrder: "desc" }, 1, 2);
+        const second = await search(
+            { sort: "rating", sortOrder: "desc" },
+            2,
+            2,
+        );
+        expect(first.items.map((c) => c.id)).toEqual(courseIds.slice(0, 2));
+        expect(second.items.map((c) => c.id)).toEqual(courseIds.slice(2, 4));
+    });
+});
+
+describe("literal course-number matching", () => {
+    let numberSubjectId: number;
+    const numberCourseIds: number[] = [];
+    beforeAll(async () => {
+        await client.begin(async (tx) => {
+            const [parent] =
+                await tx`SELECT department_id FROM subdepartment WHERE id = ${subjectId}`;
+            const [subject] =
+                await tx`INSERT INTO subdepartment (name, description, mnemonic, department_id)
+                VALUES ('Course number fixtures', '', 'NUMTS', ${parent.department_id}) RETURNING id`;
+            numberSubjectId = subject.id;
+            for (const number of [2100, 2131, 3100, 3120, 4310]) {
+                const [course] = await tx`INSERT INTO course (
+                    title, description, number, semester_last_taught_id, subdepartment_id, combined_mnemonic_number
+                ) VALUES ('2131 appears in every title', '', ${number}, ${semesterId},
+                    ${numberSubjectId}, ${`NUMTS ${number}`}) RETURNING id`;
+                numberCourseIds.push(course.id);
+            }
+        });
+    });
+    afterAll(async () => {
+        if (numberSubjectId) {
+            await client`DELETE FROM course WHERE subdepartment_id = ${numberSubjectId}`;
+            await client`DELETE FROM subdepartment WHERE id = ${numberSubjectId}`;
+        }
+    });
+
+    it.each([
+        ["31", [1, 2, 3, 4]],
+        ["2131", [1]],
+        [" 2131 ", [1]],
+        ["2100", [0]],
+        ["9999", []],
+        ["%", []],
+        ["_", []],
+        ["' OR true --", []],
+        ["  ", [0, 1, 2, 3, 4]],
+    ] as const)(
+        "matches course-number substring %s literally",
+        async (courseNumber, indices) => {
+            const result = await advancedSearch({
+                subdepartmentId: numberSubjectId,
+                courseNumber,
+            });
+            expect(result.items.map((c) => c.id)).toEqual(
+                indices.map((index) => numberCourseIds[index]),
+            );
+            expect(result.total).toBe(indices.length);
+        },
+    );
+
+    it("forwards the URL filter and preserves sorting and pagination", async () => {
+        const data = await browseUrl(
+            `subject=${numberSubjectId}&course_number=2131`,
+        );
+        expect(
+            data.searchResults.items.map((c: { id: number }) => c.id),
+        ).toEqual([numberCourseIds[1]]);
+        const filters: AdvancedSearchFilters = {
+            subdepartmentId: numberSubjectId,
+            courseNumber: "31",
+            sort: "number",
+            sortOrder: "desc",
+        };
+        const first = await advancedSearch(filters, { page: 1, pageSize: 2 });
+        const second = await advancedSearch(filters, { page: 2, pageSize: 2 });
+        expect(first.items.map((c) => c.id)).toEqual([
+            numberCourseIds[4],
+            numberCourseIds[3],
+        ]);
+        expect(second.items.map((c) => c.id)).toEqual([
+            numberCourseIds[2],
+            numberCourseIds[1],
+        ]);
+        expect(first.total).toBe(4);
+        expect(second.totalPages).toBe(2);
     });
 });

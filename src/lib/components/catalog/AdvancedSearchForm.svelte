@@ -89,8 +89,8 @@
         const start = String(data.get("start_time") ?? "");
         const end = String(data.get("end_time") ?? "");
         unitsError =
-            min && max && Number(min) >= Number(max)
-                ? "please make sure the max units are greater than the min units"
+            min && max && Number(min) > Number(max)
+                ? "please make sure the max units are greater than or equal to the min units"
                 : undefined;
         timeError =
             start && end && start >= end
@@ -103,6 +103,7 @@
         validationAttempted = true;
         if (!validateRanges(event.currentTarget as HTMLFormElement)) {
             event.preventDefault();
+            advancedOpen = true;
         }
     }
 
@@ -297,208 +298,192 @@
             </button>
         </div>
 
-        {#if advancedOpen}
-            <div id="advanced-filters" class="space-y-4">
-                <div
-                    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                >
-                    <FormField
-                        id="id_component"
-                        label="Component"
-                        name="component"
-                        type="text"
-                        value={componentValue}
-                        placeholder="e.g. Lecture, Lab"
-                        {inputClass}
-                    />
+        <div id="advanced-filters" class="space-y-4" hidden={!advancedOpen}>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <FormField
+                    id="id_component"
+                    label="Component"
+                    name="component"
+                    type="text"
+                    value={componentValue}
+                    placeholder="e.g. Lecture, Lab"
+                    {inputClass}
+                />
 
-                    <FormField
-                        id="id_instructor"
-                        label="Instructor"
-                        name="instructor"
-                        type="text"
-                        value={instructorValue}
-                        placeholder="Instructor name"
-                        {inputClass}
-                    />
+                <FormField
+                    id="id_instructor"
+                    label="Instructor"
+                    name="instructor"
+                    type="text"
+                    value={instructorValue}
+                    placeholder="Instructor name"
+                    {inputClass}
+                />
 
-                    <Field id="search-sort" label="Sort By">
-                        {#snippet children()}
-                            <ComboDropdown
-                                name="sort"
-                                choices={sortOpts}
-                                bind:selected={selectedSort}
-                                placeholder="Default"
-                                ariaLabel="Sort results by"
-                                inputId="search-sort"
-                                submitOnSelect={false}
+                <Field id="search-sort" label="Sort By">
+                    {#snippet children()}
+                        <ComboDropdown
+                            name="sort"
+                            choices={sortOpts}
+                            bind:selected={selectedSort}
+                            placeholder="Default"
+                            ariaLabel="Sort results by"
+                            inputId="search-sort"
+                            submitOnSelect={false}
+                        />
+                    {/snippet}
+                </Field>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Field id="units-range" label="Units" error={unitsError}>
+                    {#snippet children(fieldProps)}
+                        <div class="flex items-center gap-2">
+                            <input
+                                id="units-range"
+                                type="text"
+                                name="units_min"
+                                aria-label="Minimum units"
+                                aria-invalid={fieldProps.invalid}
+                                aria-describedby={fieldProps.describedBy}
+                                bind:value={unitsMin}
+                                placeholder="Min"
+                                class="h-9 w-full rounded border {unitsError
+                                    ? 'border-red-500'
+                                    : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
+                                    ? 'focus:border-red-500'
+                                    : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
                             />
-                        {/snippet}
-                    </Field>
-                </div>
+                            <span class="text-sm text-[var(--fg-muted)]"
+                                >&ndash;</span
+                            >
+                            <input
+                                type="text"
+                                name="units_max"
+                                aria-label="Maximum units"
+                                aria-invalid={fieldProps.invalid}
+                                aria-describedby={fieldProps.describedBy}
+                                bind:value={unitsMax}
+                                placeholder="Max"
+                                class="h-9 w-full rounded border {unitsError
+                                    ? 'border-red-500'
+                                    : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
+                                    ? 'focus:border-red-500'
+                                    : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
+                            />
+                        </div>
+                    {/snippet}
+                </Field>
 
-                <div
-                    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-                >
-                    <Field id="units-range" label="Units" error={unitsError}>
-                        {#snippet children(fieldProps)}
-                            <div class="flex items-center gap-2">
-                                <input
-                                    id="units-range"
-                                    type="text"
-                                    name="units_min"
-                                    aria-label="Minimum units"
-                                    aria-invalid={fieldProps.invalid}
-                                    aria-describedby={fieldProps.describedBy}
-                                    bind:value={unitsMin}
-                                    placeholder="Min"
-                                    class="h-9 w-full rounded border {unitsError
-                                        ? 'border-red-500'
-                                        : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
-                                        ? 'focus:border-red-500'
-                                        : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
-                                />
-                                <span class="text-sm text-[var(--fg-muted)]"
-                                    >&ndash;</span
-                                >
-                                <input
-                                    type="text"
-                                    name="units_max"
-                                    aria-label="Maximum units"
-                                    aria-invalid={fieldProps.invalid}
-                                    aria-describedby={fieldProps.describedBy}
-                                    bind:value={unitsMax}
-                                    placeholder="Max"
-                                    class="h-9 w-full rounded border {unitsError
-                                        ? 'border-red-500'
-                                        : 'border-[var(--border)]'} bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] {unitsError
-                                        ? 'focus:border-red-500'
-                                        : 'focus:border-[var(--primary)]'} focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
-                                />
-                            </div>
-                        {/snippet}
-                    </Field>
+                <FormField
+                    id="id_description"
+                    label="Description"
+                    name="description"
+                    type="text"
+                    value={descriptionValue}
+                    placeholder="Search within description"
+                    {inputClass}
+                />
 
-                    <FormField
-                        id="id_description"
-                        label="Description"
-                        name="description"
-                        type="text"
-                        value={descriptionValue}
-                        placeholder="Search within description"
-                        {inputClass}
+                <Field id="open-sections" label="Open Sections">
+                    {#snippet children()}
+                        <label
+                            class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-[var(--fg)]"
+                        >
+                            <input
+                                id="open-sections"
+                                type="checkbox"
+                                name="open_sections"
+                                checked={openSections}
+                                onchange={() => (openSections = !openSections)}
+                                class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
+                            />
+                            <span>Open sections only</span>
+                        </label>
+                    {/snippet}
+                </Field>
+            </div>
+
+            <Field id="discipline" label="Discipline">
+                {#snippet children()}
+                    <input
+                        type="hidden"
+                        name="discipline"
+                        value={disciplineHiddenValue}
                     />
-
-                    <Field id="open-sections" label="Open Sections">
-                        {#snippet children()}
+                    <div class="flex flex-wrap gap-3">
+                        {#each disciplineOpts as opt (opt.value)}
                             <label
-                                class="inline-flex h-9 cursor-pointer items-center gap-2 text-sm text-[var(--fg)]"
+                                class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
                             >
                                 <input
-                                    id="open-sections"
                                     type="checkbox"
-                                    name="open_sections"
-                                    checked={openSections}
-                                    onchange={() =>
-                                        (openSections = !openSections)}
+                                    checked={selectedDisciplinesSet.has(
+                                        opt.value,
+                                    )}
+                                    onchange={() => toggleDiscipline(opt.value)}
                                     class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
                                 />
-                                <span>Open sections only</span>
+                                <span>{opt.label}</span>
                             </label>
-                        {/snippet}
-                    </Field>
-                </div>
+                        {/each}
+                    </div>
+                {/snippet}
+            </Field>
 
-                <Field id="discipline" label="Discipline">
-                    {#snippet children()}
-                        <input
-                            type="hidden"
-                            name="discipline"
-                            value={disciplineHiddenValue}
-                        />
+            <Field id="days-times" label="Days &amp; Times" error={timeError}>
+                {#snippet children()}
+                    <input type="hidden" name="days" value={daysHiddenValue} />
+                    <div class="flex flex-wrap items-end gap-4">
                         <div class="flex flex-wrap gap-3">
-                            {#each disciplineOpts as opt (opt.value)}
+                            {#each daysChoices as [value, label] (value)}
                                 <label
                                     class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedDisciplinesSet.has(
-                                            opt.value,
-                                        )}
-                                        onchange={() =>
-                                            toggleDiscipline(opt.value)}
+                                        checked={selectedDaysSet.has(value)}
+                                        onchange={() => toggleDay(value)}
                                         class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
                                     />
-                                    <span>{opt.label}</span>
+                                    <span>{label}</span>
                                 </label>
                             {/each}
                         </div>
-                    {/snippet}
-                </Field>
-
-                <Field
-                    id="days-times"
-                    label="Days &amp; Times"
-                    error={timeError}
-                >
-                    {#snippet children()}
-                        <input
-                            type="hidden"
-                            name="days"
-                            value={daysHiddenValue}
-                        />
-                        <div class="flex flex-wrap items-end gap-4">
-                            <div class="flex flex-wrap gap-3">
-                                {#each daysChoices as [value, label] (value)}
-                                    <label
-                                        class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[var(--fg)]"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedDaysSet.has(value)}
-                                            onchange={() => toggleDay(value)}
-                                            class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
-                                        />
-                                        <span>{label}</span>
-                                    </label>
-                                {/each}
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <FormField
-                                    id="id_start_time"
-                                    label="Start"
-                                    name="start_time"
-                                    invalid={!!timeError}
-                                    describedBy={timeError
-                                        ? "days-times-error"
-                                        : undefined}
-                                    type="time"
-                                    value={startTime}
-                                    labelClass="text-xs text-[var(--fg-muted)]"
-                                    contentClass="space-y-1"
-                                    inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
-                                />
-                                <FormField
-                                    id="id_end_time"
-                                    label="End"
-                                    name="end_time"
-                                    invalid={!!timeError}
-                                    describedBy={timeError
-                                        ? "days-times-error"
-                                        : undefined}
-                                    type="time"
-                                    value={endTime}
-                                    labelClass="text-xs text-[var(--fg-muted)]"
-                                    contentClass="space-y-1"
-                                    inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
-                                />
-                            </div>
+                        <div class="flex items-center gap-2">
+                            <FormField
+                                id="id_start_time"
+                                label="Start"
+                                name="start_time"
+                                invalid={!!timeError}
+                                describedBy={timeError
+                                    ? "days-times-error"
+                                    : undefined}
+                                type="time"
+                                value={startTime}
+                                labelClass="text-xs text-[var(--fg-muted)]"
+                                contentClass="space-y-1"
+                                inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                            />
+                            <FormField
+                                id="id_end_time"
+                                label="End"
+                                name="end_time"
+                                invalid={!!timeError}
+                                describedBy={timeError
+                                    ? "days-times-error"
+                                    : undefined}
+                                type="time"
+                                value={endTime}
+                                labelClass="text-xs text-[var(--fg-muted)]"
+                                contentClass="space-y-1"
+                                inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
+                            />
                         </div>
-                    {/snippet}
-                </Field>
-            </div>
-        {/if}
+                    </div>
+                {/snippet}
+            </Field>
+        </div>
 
         <div class="flex items-center gap-3 pt-2">
             <button

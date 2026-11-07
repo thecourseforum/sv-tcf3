@@ -120,17 +120,19 @@
 
     <!-- Advanced Search Form -->
     <div class="mt-8">
-        <AdvancedSearchForm
-            action="/browse"
-            semesterChoices={data.formChoices.semesterChoices}
-            schoolChoices={data.formChoices.schoolChoices}
-            subjectChoices={data.formChoices.subjectChoices}
-            sortChoices={data.formChoices.sortChoices}
-            disciplineChoices={data.formChoices.disciplineChoices}
-            daysChoices={data.formChoices.daysChoices}
-            values={data.values}
-            {hasAdvancedParams}
-        />
+        {#key data.values}
+            <AdvancedSearchForm
+                action="/browse"
+                semesterChoices={data.formChoices.semesterChoices}
+                schoolChoices={data.formChoices.schoolChoices}
+                subjectChoices={data.formChoices.subjectChoices}
+                sortChoices={data.formChoices.sortChoices}
+                disciplineChoices={data.formChoices.disciplineChoices}
+                daysChoices={data.formChoices.daysChoices}
+                values={data.values}
+                {hasAdvancedParams}
+            />
+        {/key}
     </div>
 
     <!-- Results or School Grid -->

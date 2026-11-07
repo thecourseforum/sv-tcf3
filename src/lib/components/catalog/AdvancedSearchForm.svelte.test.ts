@@ -75,7 +75,8 @@ describe("AdvancedSearchForm", () => {
         // Advanced filter section should not exist
         const advancedSection =
             screen.container.querySelector("#advanced-filters");
-        expect(advancedSection).toBeNull();
+        expect(advancedSection).not.toBeNull();
+        expect(advancedSection!.hasAttribute("hidden")).toBe(true);
 
         // The toggle button should indicate collapsed state
         const toggleBtn = screen.container.querySelector(
@@ -113,7 +114,11 @@ describe("AdvancedSearchForm", () => {
         const screen = await render(AdvancedSearchForm, baseProps);
 
         // Initially closed
-        expect(screen.container.querySelector("#advanced-filters")).toBeNull();
+        expect(
+            screen.container
+                .querySelector("#advanced-filters")!
+                .hasAttribute("hidden"),
+        ).toBe(true);
 
         // Click the toggle button
         const toggleBtn = page.getByText("Advanced");
@@ -176,14 +181,7 @@ describe("browse range validation", () => {
             "units_max",
             "4",
             "3",
-            "please make sure the max units are greater than the min units",
-        ],
-        [
-            "units_min",
-            "units_max",
-            "3",
-            "3",
-            "please make sure the max units are greater than the min units",
+            "please make sure the max units are greater than or equal to the min units",
         ],
         [
             "start_time",
@@ -389,4 +387,75 @@ describe("clearing browse filters", () => {
             expect(submit.defaultPrevented).toBe(false);
         },
     );
+});
+
+it("allows an exact units range without an inline error", async () => {
+    const screen = await render(AdvancedSearchForm, {
+        ...baseProps,
+        hasAdvancedParams: true,
+        values: { units_min: "3", units_max: "3" },
+    });
+    const form = screen.container.querySelector("form")!;
+    const event = new Event("submit", { bubbles: true, cancelable: true });
+    form.dispatchEvent(event);
+    await tick();
+    expect(event.defaultPrevented).toBe(false);
+    expect(form.querySelector('[role="alert"]')).toBeNull();
+    expect(form.querySelector('[aria-invalid="true"]')).toBeNull();
+});
+
+it("keeps every advanced filter in the submission when collapsed and reopened", async () => {
+    const screen = await render(AdvancedSearchForm, {
+        ...baseProps,
+        hasAdvancedParams: true,
+    });
+    const form = screen.container.querySelector("form")!;
+    for (const [name, value] of Object.entries({
+        component: "Lab",
+        instructor: "Wilson",
+        description: "Computing",
+        units_min: "3",
+        units_max: "3",
+        start_time: "09:00",
+        end_time: "12:00",
+    })) {
+        const input = form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    for (const checkbox of form.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]',
+    ))
+        checkbox.click();
+    await tick();
+    const before = [...new FormData(form).entries()];
+    await page.getByRole("button", { name: "Advanced", exact: true }).click();
+    expect(
+        form.querySelector("#advanced-filters")!.hasAttribute("hidden"),
+    ).toBe(true);
+    expect([...new FormData(form).entries()]).toEqual(before);
+    await page.getByRole("button", { name: "Advanced", exact: true }).click();
+    expect([...new FormData(form).entries()]).toEqual(before);
+});
+
+it("opens Advanced to reveal range errors when submitted while collapsed", async () => {
+    const screen = await render(AdvancedSearchForm, {
+        ...baseProps,
+        values: { units_min: "4", units_max: "2" },
+    });
+    const form = screen.container.querySelector("form")!;
+    const event = new Event("submit", { bubbles: true, cancelable: true });
+    form.dispatchEvent(event);
+    await tick();
+    expect(event.defaultPrevented).toBe(true);
+    expect(
+        form.querySelector("#advanced-filters")!.hasAttribute("hidden"),
+    ).toBe(false);
+    await expect
+        .element(
+            page.getByText(
+                "please make sure the max units are greater than or equal to the min units",
+            ),
+        )
+        .toBeVisible();
 });

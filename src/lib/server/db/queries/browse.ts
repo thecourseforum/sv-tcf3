@@ -91,8 +91,10 @@ export async function getSchoolsWithDepartments(): Promise<BrowseSchool[]> {
 
 export interface AdvancedSearchFilters {
     query?: string;
+    courseNumber?: string;
     description?: string;
     instructor?: string;
+    component?: string;
     openSections?: boolean;
     unitsMin?: number;
     unitsMax?: number;
@@ -102,7 +104,7 @@ export interface AdvancedSearchFilters {
     semesterId?: number;
     schoolId?: number;
     subdepartmentId?: number;
-    disciplineId?: number;
+    disciplineIds?: number[];
     days?: string[]; // e.g. ['monday', 'wednesday']
     sort?: "number" | "rating" | "difficulty" | "gpa";
     sortOrder?: "asc" | "desc";
@@ -149,8 +151,27 @@ export async function advancedSearch(
         );
     }
 
+    const courseNumber = filters.courseNumber?.trim();
+    if (courseNumber) {
+        conditions.push(
+            sql`c.number::text LIKE ${containsPattern(courseNumber)} ESCAPE '!'`,
+        );
+    }
+
     const description = filters.description?.trim();
     const instructor = filters.instructor?.trim();
+    const component = filters.component?.trim();
+    // Column names come only from this fixed allowlist; all values stay bound.
+    const weekdayColumns: Record<string, SQL> = {
+        monday: sql`st.monday`,
+        tuesday: sql`st.tuesday`,
+        wednesday: sql`st.wednesday`,
+        thursday: sql`st.thursday`,
+        friday: sql`st.friday`,
+    };
+    const dayConditions = [...new Set(filters.days ?? [])]
+        .filter((day) => Object.hasOwn(weekdayColumns, day))
+        .map((day) => sql`${weekdayColumns[day]} = true`);
 
     if (description) {
         conditions.push(
@@ -160,6 +181,8 @@ export async function advancedSearch(
 
     if (
         instructor ||
+        component ||
+        dayConditions.length > 0 ||
         filters.openSections ||
         filters.unitsMin !== undefined ||
         filters.unitsMax !== undefined ||
@@ -183,6 +206,19 @@ export async function advancedSearch(
                 WHERE si.section_id = sec.id
                   AND i.hidden = false
                   AND i.full_name ILIKE ${containsPattern(instructor)} ESCAPE '!'
+            )`);
+        }
+
+        if (component) {
+            sectionConditions.push(
+                sql`sec.section_type ILIKE ${containsPattern(component)} ESCAPE '!'`,
+            );
+        }
+        if (dayConditions.length > 0) {
+            sectionConditions.push(sql`EXISTS (
+                SELECT 1 FROM section_time st
+                WHERE st.section_id = sec.id
+                  AND (${sql.join(dayConditions, sql` OR `)})
             )`);
         }
 
@@ -254,34 +290,15 @@ export async function advancedSearch(
         conditions.push(sql`sd.id = ${filters.subdepartmentId}`);
     }
 
-    if (filters.disciplineId) {
-        conditions.push(
-            sql`EXISTS (SELECT 1 FROM course_discipline cd WHERE cd.course_id = c.id AND cd.discipline_id = ${filters.disciplineId})`,
+    if (filters.disciplineIds?.length) {
+        const disciplineIds = sql.join(
+            filters.disciplineIds.map((id) => sql`${id}`),
+            sql`, `,
         );
-    }
-
-    if (filters.days && filters.days.length > 0) {
-        // Only allow known day columns to prevent injection
-        const validDays = new Set([
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday",
-        ]);
-        const safeDays = filters.days.filter((d) => validDays.has(d));
-        if (safeDays.length > 0) {
-            const dayCondition = safeDays
-                .map((day) => `st.${day} = false`)
-                .join(" AND ");
-            conditions.push(
-                sql`EXISTS (
-                    SELECT 1 FROM section sec
-                    JOIN section_time st ON st.section_id = sec.id
-                    WHERE sec.course_id = c.id AND ${sql.raw(dayCondition)}
-                )`,
-            );
-        }
+        conditions.push(sql`EXISTS (
+            SELECT 1 FROM course_discipline cd
+            WHERE cd.course_id = c.id AND cd.discipline_id IN (${disciplineIds})
+        )`);
     }
 
     // Combine conditions with AND
@@ -305,6 +322,9 @@ export async function advancedSearch(
             orderByRaw = `sd.mnemonic ASC, c.number ${sortOrder}`;
             break;
     }
+
+    // Stable ordering prevents equal-valued results from moving across pages.
+    orderByRaw += ", c.id ASC";
 
     // Count
     const countRows = await db.execute<{ cnt: string }>(sql`
