@@ -142,7 +142,6 @@
                                 )}&mode={data.mode}"
                                 anchor=""
                                 ariaLabel="Course search results pagination"
-                                onPageChange={() => {}}
                             />
                         </div>
                     {/if}
