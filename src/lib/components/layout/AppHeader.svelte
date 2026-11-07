@@ -30,6 +30,11 @@
                 "data-theme",
                 darkMode ? "dark" : "light",
             );
+            try {
+                localStorage.setItem("theme", darkMode ? "dark" : "light");
+            } catch {
+                // Keep the toggle working when browser storage is unavailable.
+            }
         }
     }
 
