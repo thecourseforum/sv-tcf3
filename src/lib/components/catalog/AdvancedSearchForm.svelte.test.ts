@@ -166,4 +166,49 @@ describe("AdvancedSearchForm", () => {
         expect(subjectInput).not.toBeNull();
         expect(subjectInput!.value).toBe("CS");
     });
+    it("clears every filter, including text edited before searching", async () => {
+        const screen = await render(AdvancedSearchForm, {
+            ...baseProps,
+            hasAdvancedParams: true,
+            values: {
+                semester: "fall-2025",
+                school: "engr",
+                subject: "CS",
+                sort: "rating",
+                course_number: "3100",
+                title: "Original title",
+                min_gpa: "3",
+                component: "Lecture",
+                instructor: "Smith",
+                description: "programming",
+                units_min: "1",
+                units_max: "4",
+                open_sections: "on",
+                start_time: "09:00",
+                end_time: "17:00",
+                days: "mwf",
+                discipline: "hum",
+            },
+        });
+
+        await page.getByLabel("Title", { exact: true }).fill("Edited title");
+        const clear = screen.container.querySelector('a[href="/browse"]')!;
+        // Keep the component mounted so we test reset behavior without navigation.
+        clear.addEventListener("click", (event) => event.preventDefault());
+        await page.getByRole("link", { name: "Clear", exact: true }).click();
+
+        const form = screen.container.querySelector("form")!;
+        for (const [, value] of new FormData(form)) {
+            expect(value).toBe("");
+        }
+        expect(
+            form.querySelectorAll('input[type="checkbox"]:checked'),
+        ).toHaveLength(0);
+        await expect
+            .element(page.getByLabel("Title", { exact: true }))
+            .toHaveValue("");
+        await expect
+            .element(page.getByRole("combobox", { name: "Filter by subject" }))
+            .toHaveValue("Any");
+    });
 });
