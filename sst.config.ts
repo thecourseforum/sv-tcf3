@@ -55,7 +55,8 @@ export default $config({
 
         return {
             url: web.url,
-            cloudFrontDistribution: web.nodes.distribution?.distribution?.domainName,
+            cloudFrontDistribution:
+                web.nodes.distribution?.distribution?.domainName,
             userPoolId: userPool.id,
             databaseId: database.id,
         };

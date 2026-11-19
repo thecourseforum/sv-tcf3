@@ -3,12 +3,7 @@
  */
 import { db } from "../index";
 import { sql } from "drizzle-orm";
-import {
-    formatSemesterLabel,
-    paginate,
-    type PaginatedResult,
-    type ReviewSortMethod,
-} from "./helpers";
+import { formatSemesterLabel, type ReviewSortMethod } from "./helpers";
 
 // =============================================================================
 // getReviewsForCourseInstructor
