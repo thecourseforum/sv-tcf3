@@ -531,14 +531,21 @@
                 minlength={200}
                 maxlength={5000}
                 rows={6}
+                aria-describedby="review-character-count"
                 class="min-h-24 w-full rounded border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--ring)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-50"
             ></textarea>
             <span
-                class="text-xs {characterCount < 200
-                    ? 'text-[var(--danger)]'
-                    : 'text-[var(--fg-muted)]'}"
+                id="review-character-count"
+                class="text-xs text-[var(--fg-muted)]"
             >
-                {characterCount} characters
+                {characterCount} characters ·
+                {#if characterCount < 200}
+                    <span class="text-[var(--danger)]"
+                        >{200 - characterCount} more needed</span
+                    >
+                {:else}
+                    <span class="text-[var(--success)]">Minimum met</span>
+                {/if}
             </span>
         </section>
 

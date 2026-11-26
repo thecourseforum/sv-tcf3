@@ -34,7 +34,7 @@
         as = "input",
         type = "text",
         name = undefined,
-        value = undefined,
+        value = $bindable(undefined),
         placeholder = undefined,
         autocomplete = undefined,
         inputmode = undefined,
