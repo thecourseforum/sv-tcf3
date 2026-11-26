@@ -193,9 +193,9 @@
             label="Course Number"
             name="course_number"
             type="text"
-            value={courseNumber}
+            bind:value={courseNumber}
             placeholder="e.g. 31, 3100"
-            inputClass={inputClass}
+            {inputClass}
         />
 
         <FormField
@@ -203,9 +203,9 @@
             label="Title"
             name="title"
             type="text"
-            value={titleValue}
+            bind:value={titleValue}
             placeholder="Enter a course title"
-            inputClass={inputClass}
+            {inputClass}
         />
     </div>
 
@@ -245,9 +245,9 @@
                     label="Component"
                     name="component"
                     type="text"
-                    value={componentValue}
+                    bind:value={componentValue}
                     placeholder="e.g. Lecture, Lab"
-                    inputClass={inputClass}
+                    {inputClass}
                 />
 
                 <FormField
@@ -255,9 +255,9 @@
                     label="Instructor"
                     name="instructor"
                     type="text"
-                    value={instructorValue}
+                    bind:value={instructorValue}
                     placeholder="Instructor name"
-                    inputClass={inputClass}
+                    {inputClass}
                 />
 
                 <Field id="search-sort" label="Sort By">
@@ -306,9 +306,9 @@
                     label="Description"
                     name="description"
                     type="text"
-                    value={descriptionValue}
+                    bind:value={descriptionValue}
                     placeholder="Search within description"
-                    inputClass={inputClass}
+                    {inputClass}
                 />
 
                 <Field id="open-sections" label="Open Sections">
@@ -344,7 +344,9 @@
                             >
                                 <input
                                     type="checkbox"
-                                    checked={selectedDisciplinesSet.has(opt.value)}
+                                    checked={selectedDisciplinesSet.has(
+                                        opt.value,
+                                    )}
                                     onchange={() => toggleDiscipline(opt.value)}
                                     class="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--ring)]"
                                 />
@@ -380,7 +382,7 @@
                                 label="Start"
                                 name="start_time"
                                 type="time"
-                                value={startTime}
+                                bind:value={startTime}
                                 labelClass="text-xs text-[var(--fg-muted)]"
                                 contentClass="space-y-1"
                                 inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
@@ -390,7 +392,7 @@
                                 label="End"
                                 name="end_time"
                                 type="time"
-                                value={endTime}
+                                bind:value={endTime}
                                 labelClass="text-xs text-[var(--fg-muted)]"
                                 contentClass="space-y-1"
                                 inputClass="h-9 bg-[var(--bg-muted)] text-[var(--fg)] px-2"
@@ -411,6 +413,25 @@
         </button>
         <a
             href={action}
+            onclick={() => {
+                selectedSemester = "";
+                selectedSchool = "";
+                selectedSubject = "";
+                selectedSort = "";
+                courseNumber = "";
+                titleValue = "";
+                minGpa = "";
+                componentValue = "";
+                instructorValue = "";
+                descriptionValue = "";
+                unitsMin = "";
+                unitsMax = "";
+                openSections = false;
+                startTime = "";
+                endTime = "";
+                selectedDaysSet = new Set();
+                selectedDisciplinesSet = new Set();
+            }}
             class="rounded-lg px-4 py-2 text-sm font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--fg)]"
         >
             Clear
