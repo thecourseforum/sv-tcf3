@@ -116,13 +116,12 @@ vcl 4.1;
 import xkey;
 
 backend default {
-    .host = "app";
-    .port = "3000";
+    .host = "host.docker.internal";
+    .port = "5173";
 }
 
 # ACL for purge requests (only from app container)
 acl purge {
-    "app";
     "localhost";
     "172.16.0.0"/12;
 }
@@ -202,11 +201,11 @@ services:
     varnish:
         image: varnish:7.6
         ports:
-            - "6081:80"
+            - "8080:80"
         volumes:
-            - ./docker/varnish/default.vcl:/etc/varnish/default.vcl:ro
-        depends_on:
-            - app
+            - ./ops/varnish/default.vcl:/etc/varnish/default.vcl:ro
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         environment:
             VARNISH_SIZE: 256m
         command: >
