@@ -1,0 +1,15 @@
+.git
+.jj
+.pnpm-home
+node_modules
+.svelte-kit
+build
+storybook-static
+result
+.env
+.env.*
+!.env.example
+latest.dump
+test-results
+playwright-report
+.vitest-attachments

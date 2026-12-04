@@ -1,13 +1,13 @@
 # Deployment
 
-sv-tcf3 ships as a Nix-built Docker image running the SvelteKit adapter-node server, orchestrated via docker-compose with Postgres, Varnish (cache), and cognito-local (auth emulator).
+sv-tcf3 ships as a Docker-built image running the SvelteKit adapter-node server, orchestrated via Docker Compose with Postgres, Varnish (cache), and cognito-local (auth emulator).
 
 ## SST AWS deployment
 
 The root `sst.config.ts` is the production AWS deployment path. It provisions a
 two-AZ VPC with one SST-managed `t4g.nano` NAT instance per AZ, a private
 single-AZ `db.t4g.micro` RDS PostgreSQL instance, Cognito, and the SvelteKit
-Lambda/CloudFront application at `thecourseforumtest.com`. The Docker/Nix
+Lambda/CloudFront application at `thecourseforumtest.com`. The Docker Compose
 deployment remains available as rollback infrastructure.
 
 Create a disposable stage and deploy it with:
@@ -41,18 +41,10 @@ Production never restores `latest.dump` or runs the seed script automatically.
 
 ## Building the Docker Image
 
-The production image is built reproducibly by Nix using `dockerTools.buildLayeredImage`:
-
-```bash
-# Build the image (outputs a .tar.gz)
-nix build .#dockerImage
-
-# Load into Docker
-docker load < result
-# → Loaded image: sv-tcf3:latest
-```
-
-The image is ~93MB compressed (~347MB uncompressed). It contains Node.js 22, the adapter-node build output, and production `node_modules` only.
+Docker builds the app image from `Dockerfile`. The build stage installs
+dependencies with pnpm, builds the SvelteKit adapter-node output, and prunes
+development dependencies. The runtime stage contains Node.js 22, the build
+output, and production dependencies.
 
 ### Image Details
 
@@ -62,31 +54,12 @@ The image is ~93MB compressed (~347MB uncompressed). It contains Node.js 22, the
 | Entrypoint   | `node /app/build/index.js`                       |
 | Working dir  | `/app`                                           |
 | Exposed port | 3000                                             |
-| Base         | Minimal (Nix dockerTools — no OS, just node+app) |
+| Base         | `node:22-slim`                                   |
 | ENV defaults | `NODE_ENV=production PORT=3000 HOST=0.0.0.0`     |
 
-### Nix Build Approach
-
-The image uses the **pnpm nixpkgs pattern**:
-
-1. `fetchPnpmDeps` (fetcherVersion 3) downloads and caches all pnpm dependencies as a fixed-output derivation.
-2. `stdenv.mkDerivation` with `pnpmConfigHook` installs deps from the offline store, runs `pnpm build` (vite + adapter-node), then prunes to production deps.
-3. `dockerTools.buildLayeredImage` packages the build output + Node.js runtime into a layered OCI image.
-
-A dummy `DATABASE_URL` is set during build because SvelteKit's postbuild analysis imports server modules that reference it. The value is overridden at runtime.
-
-### Regenerating the pnpmDeps Hash
-
-When `pnpm-lock.yaml` changes (new/updated deps), the `fetchPnpmDeps` hash in `flake.nix` must be updated:
-
 ```bash
-# Set the hash to empty string in flake.nix, then:
-nix build .#dockerImage 2>&1 | grep "got:"
-# → got: sha256-XXXX...
-# Update the hash in flake.nix with the new value.
+docker compose build app
 ```
-
-Or use `nix-prefetch` if available. The current hash is in `flake.nix` under `pnpmDeps`.
 
 ---
 
@@ -95,16 +68,13 @@ Or use `nix-prefetch` if available. The current hash is in `flake.nix` under `pn
 ### Quick Start (Development)
 
 ```bash
-# 1. Build and load the image
-nix build .#dockerImage && docker load < result
-
-# 2. Start everything
+# Start everything; Compose builds the app image if needed.
 docker compose up -d
 
-# 3. Wait for migrate service to complete (~10s)
+# Wait for migrate service to complete (~10s)
 docker compose logs -f migrate
 
-# 4. Access the app
+# Access the app
 #    Direct:  http://localhost:3000
 #    Varnish: http://localhost:8080
 ```

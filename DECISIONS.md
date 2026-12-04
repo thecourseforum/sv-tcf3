@@ -10,7 +10,7 @@ Each entry: **what was decided**, **why conservative**, **how to change it later
 ## Confirmed by owner (not open — recorded for context)
 
 - **Stack:** SvelteKit (latest) + Drizzle ORM + postgres.js + Postgres + Tailwind v4 + Storybook,
-  all via a **Nix dev shell** (no system node/pnpm). Prod = **Docker image built by Nix**, run via docker compose.
+  all via a **Nix dev shell** (no system node/pnpm). Prod = **Docker image built by Docker**, run via docker compose.
 - **Styling:** faithful to the Django app — **Inter**, blue primary / orange accent / stone neutrals, dark mode.
   (Discard old-sv-tcf3's indigo/Lato restyle.)
 - **Scope:** CORE ONLY — courses, subjects/departments, instructors, reviews + voting, search, browse, profile, auth.
@@ -51,7 +51,7 @@ Q&A views are dead code (no urlpatterns) — no redirect needed.
 
 ### D3 — adapter-node, not adapter-auto (P2)
 
-Deploy target is a Nix-built Docker node image, so `@sveltejs/adapter-node`. **Change later:** swap adapter if
+Deploy target is a Docker-built Node image, so `@sveltejs/adapter-node`. **Change later:** swap adapter if
 deploying to edge/lambda (the cache-tag header contract is adapter-agnostic).
 
 ### D4 — Storybook addons trimmed (P2)

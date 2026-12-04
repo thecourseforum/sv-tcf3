@@ -2,7 +2,7 @@
 
 theCourseForum, rebuilt with SvelteKit. A read-heavy UVA course-review site:
 SvelteKit (Svelte 5 runes, adapter-node) · Drizzle ORM + Postgres · Tailwind v4 ·
-Storybook · all tooling via a **Nix dev shell** · production **Docker image built by Nix**.
+Storybook · development tools via a **Nix dev shell** · production **Docker image built by Docker**.
 
 ## Quick start (Node.js and pnpm provided by Nix)
 
@@ -22,8 +22,7 @@ pnpm run storybook          # component library, http://localhost:6006
 ## Run the full stack (app + Postgres + Varnish + cognito-local)
 
 ```bash
-nix build .#dockerImage && docker load < result   # build the prod image with Nix
-docker compose up                                  # app behind Varnish on :8080
+docker compose up                                  # builds and starts the app behind Varnish on :8080
 ```
 
 See [`docs/deploy.md`](docs/deploy.md).

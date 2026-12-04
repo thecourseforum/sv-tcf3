@@ -1,9 +1,6 @@
 ##
 ## sv-tcf3 Docker Compose stack
 ##
-## Prerequisites:
-##   nix build .#dockerImage && docker load < result
-##
 ## Usage:
 ##   docker compose up -d          # full stack
 ##   docker compose logs -f app    # follow app logs
@@ -77,9 +74,10 @@ services:
             -s malloc,256m
             -p feature=+http2
 
-    # ─── SvelteKit application (Nix-built image) ───────────────────────────
+    # ─── SvelteKit application ──────────────────────────────────────────────
     app:
         image: sv-tcf3:latest
+        build: .
         ports:
             - "3000:3000"
         depends_on:
