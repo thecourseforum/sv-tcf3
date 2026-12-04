@@ -4,10 +4,10 @@ theCourseForum, rebuilt with SvelteKit. A read-heavy UVA course-review site:
 SvelteKit (Svelte 5 runes, adapter-node) · Drizzle ORM + Postgres · Tailwind v4 ·
 Storybook · all tooling via a **Nix dev shell** · production **Docker image built by Nix**.
 
-## Quick start (everything runs through Nix — no system node/pnpm needed)
+## Quick start (Node.js and pnpm provided by Nix)
 
 ```bash
-nix develop                 # enter the dev shell (node 22, pnpm 11, postgres client, docker-compose)
+nix develop                 # enter the dev shell (node 22, pnpm 11, docker-compose)
 pnpm install
 docker compose up -d db     # local Postgres
 pnpm run db:migrate         # apply migrations 0000→0003 (idiomatic schema)

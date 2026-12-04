@@ -3,14 +3,13 @@
 # db-bootstrap.sh — Bootstrap the TCF database from a Django dump
 #
 # Usage:
-#   DATABASE_URL=postgres://user:pass@host:port/db ./scripts/db-bootstrap.sh [/path/to/latest.dump]
+#   ./scripts/db-bootstrap.sh [/path/to/latest.dump]
 #
-# Requires: psql, pg_restore (available in the Nix devshell)
+# Requires: Docker Compose with the db service running
 # =============================================================================
 
 set -euo pipefail
 
-DATABASE_URL="${DATABASE_URL:?DATABASE_URL must be set (e.g. postgres://tcf:tcf@localhost:55432/tcf)}"
 DUMP_PATH="${1:-./latest.dump}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -23,37 +22,36 @@ if [ ! -f "$DUMP_PATH" ]; then
 fi
 
 echo "=== TCF Database Bootstrap ==="
-echo "DATABASE_URL: ${DATABASE_URL%%@*}@***"
 echo "DUMP_PATH:    $DUMP_PATH"
 echo ""
 
 # Step 1: Apply 0000_old_schema.sql (creates the old Django schema structure)
 echo "[1/4] Applying 0000_old_schema.sql (old Django schema)..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0000_old_schema.sql" --quiet
+docker compose exec -T db psql -U tcf -d tcf --quiet < "$DRIZZLE_DIR/0000_old_schema.sql"
 echo "      Done."
 
 # Step 2: Load data from the dump (data-only, no ownership, triggers disabled)
 echo "[2/4] Loading data from dump (pg_restore --data-only)..."
-pg_restore --data-only --no-owner --disable-triggers -d "$DATABASE_URL" "$DUMP_PATH"
+docker compose exec -T db pg_restore --data-only --no-owner --disable-triggers -U tcf -d tcf < "$DUMP_PATH"
 echo "      Done."
 
 # Step 3: Apply transformation migrations (drop infra, rename tables, idiomatic cleanup)
 echo "[3/5] Applying 0001_drop_django_infra.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0001_drop_django_infra.sql" --quiet
+docker compose exec -T db psql -U tcf -d tcf --quiet < "$DRIZZLE_DIR/0001_drop_django_infra.sql"
 echo "      Done."
 
 echo "[4/5] Applying 0002_rename_tables.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0002_rename_tables.sql" --quiet
+docker compose exec -T db psql -U tcf -d tcf --quiet < "$DRIZZLE_DIR/0002_rename_tables.sql"
 echo "      Done."
 
 echo "[5/5] Applying 0003_idiomatic_cleanup.sql..."
-psql "$DATABASE_URL" -f "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql" --quiet
+docker compose exec -T db psql -U tcf -d tcf --quiet < "$DRIZZLE_DIR/0003_idiomatic_cleanup.sql"
 echo "      Done."
 
 # Step 6: Record migrations in drizzle's journal table so drizzle-kit knows they're applied
 echo ""
 echo "=== Recording migrations in __drizzle_migrations ==="
-psql "$DATABASE_URL" --quiet <<'SQL'
+docker compose exec -T db psql -U tcf -d tcf --quiet <<'SQL'
 CREATE TABLE IF NOT EXISTS "__drizzle_migrations" (
     id serial PRIMARY KEY,
     hash text NOT NULL,
@@ -70,4 +68,4 @@ echo "      Done."
 
 echo ""
 echo "=== Bootstrap complete ==="
-echo "Verify with: psql \$DATABASE_URL -c \"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;\""
+echo "Verify with: docker compose exec db psql -U tcf -d tcf -c \"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;\""

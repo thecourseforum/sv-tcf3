@@ -15,9 +15,13 @@ The migrations are **not** managed by `drizzle-kit migrate` in the normal way be
 the data must be loaded between migration 0000 and 0001. The bootstrap script handles this:
 
 ```bash
-# From the project root, inside the Nix devshell:
-DATABASE_URL=postgres://user:pass@host:port/dbname ./scripts/db-bootstrap.sh /path/to/latest.dump
+# Start the Compose database, then run from the project root:
+docker compose up -d db
+./scripts/db-bootstrap.sh /path/to/latest.dump
 ```
+
+The bootstrap script runs `psql` and `pg_restore` inside the Compose `db` container,
+so no PostgreSQL client tools are needed on the host.
 
 ### What the script does (in order):
 

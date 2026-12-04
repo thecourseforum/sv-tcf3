@@ -24,10 +24,6 @@
         # pnpm pinned to the node's corepack-compatible major; nixpkgs `pnpm` tracks 10/11.
         pnpm = pkgs.pnpm_11;
 
-        # Postgres client + server tools (psql, pg_dump, pg_restore, pg_ctl) for local DB work
-        # and for loading ./latest.dump during the migration bootstrap.
-        postgresql = pkgs.postgresql_17;
-
         # treefmt-nix evaluation
         treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
 
@@ -153,7 +149,6 @@
           packages = [
             nodejs
             pnpm
-            postgresql
             pkgs.docker-compose
             pkgs.jq
             # Formatting tools available directly in the devShell
@@ -177,7 +172,7 @@
             export PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright-driver.browsers}"
             export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
 
-            echo "sv-tcf3 dev shell  •  node $(node --version)  •  pnpm $(pnpm --version)  •  $(pg_restore --version)"
+            echo "sv-tcf3 dev shell  •  node $(node --version)  •  pnpm $(pnpm --version)"
             echo "  Playwright browsers: $PLAYWRIGHT_BROWSERS_PATH"
           '';
         };
