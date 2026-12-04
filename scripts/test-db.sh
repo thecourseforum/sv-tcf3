@@ -85,6 +85,9 @@ done
 echo "[test-db] Running seed..."
 DATABASE_URL="${DATABASE_URL}" node --experimental-strip-types "${PROJECT_ROOT}/scripts/seed.ts" 2>&1 | tail -3
 
+echo "[test-db] Loading recency integration fixtures..."
+DATABASE_URL="${DATABASE_URL}" node --experimental-strip-types "${PROJECT_ROOT}/scripts/seed-test-recency.ts"
+
 # ─── output ────────────────────────────────────────────────────────────────────
 echo ""
 echo "[test-db] Ready. Export this in your shell:"
