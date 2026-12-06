@@ -7,7 +7,25 @@ sv-tcf3 deploys to AWS with SST. Locally, docker-compose runs Postgres, Varnish 
 The root `sst.config.ts` is the production AWS deployment path. It provisions a
 two-AZ VPC with one SST-managed `t4g.nano` NAT instance per AZ, a private
 single-AZ `db.t4g.micro` RDS PostgreSQL instance, Cognito, and the SvelteKit
-Lambda/CloudFront application.
+Lambda app served through an SST `Router` (CloudFront) with cache-tag
+invalidation enabled (see [caching.md](./caching.md#cloudfront--production)).
+
+### Upgrading an existing stage from SST v3
+
+SST v4 moves to the Pulumi AWS v7 provider, which needs a one-way state
+migration per stage before the next deploy
+([guide](https://sst.dev/docs/migrate-from-v3/)):
+
+```sh
+pnpm sst install
+pnpm sst diff --stage <stage>
+pnpm sst refresh --stage <stage>
+pnpm sst deploy --stage <stage>
+```
+
+Do not use `--target` during the refresh. Moving the domain from the SvelteKit
+component to the `Router` creates a new CloudFront distribution, so review
+`sst diff` before deploying a stage that already serves traffic.
 
 Create a disposable stage and deploy it with:
 
@@ -34,7 +52,8 @@ DATABASE_URL='postgres://...' pnpm db:migrate
 ```
 
 Production never restores `latest.dump` or runs the seed script automatically.
-`CACHE_PURGE_BACKEND=none` preserves cache headers/tags while omitting Varnish.
+Deployed stages use `CACHE_PURGE_BACKEND=cloudfront`, which invalidates the
+Router's CloudFront distribution by cache tag.
 
 ---
 
@@ -114,15 +133,16 @@ The app purges via:
 
 See `.env.example` for the full list. Key variables for local dev (set in `.env`):
 
-| Variable                | Compose Default                         | Production                |
-| ----------------------- | --------------------------------------- | ------------------------- |
-| `DATABASE_URL`          | `postgres://tcf:tcf@localhost:5432/tcf` | Real connection string    |
-| `COGNITO_ENDPOINT`      | `http://localhost:9229`                 | _(unset — uses real AWS)_ |
-| `COGNITO_USER_POOL_ID`  | `us-east-1_LOCAL`                       | Real pool ID              |
-| `COGNITO_CLIENT_ID`     | `local-client-id`                       | Real client ID            |
-| `SESSION_COOKIE_SECURE` | `false`                                 | `true`                    |
-| `CACHE_PURGE_BACKEND`   | `varnish`                               | `cloudflare` or `fastly`  |
-| `VARNISH_PURGE_URL`     | `http://localhost:8080`                 | _(unset when using CDN)_  |
+| Variable                     | Compose Default                         | Production                          |
+| ---------------------------- | --------------------------------------- | ----------------------------------- |
+| `DATABASE_URL`               | `postgres://tcf:tcf@localhost:5432/tcf` | Real connection string              |
+| `COGNITO_ENDPOINT`           | `http://localhost:9229`                 | _(unset — uses real AWS)_           |
+| `COGNITO_USER_POOL_ID`       | `us-east-1_LOCAL`                       | Real pool ID                        |
+| `COGNITO_CLIENT_ID`          | `local-client-id`                       | Real client ID                      |
+| `SESSION_COOKIE_SECURE`      | `false`                                 | `true`                              |
+| `CACHE_PURGE_BACKEND`        | `varnish`                               | `cloudfront` (set by SST)           |
+| `CLOUDFRONT_DISTRIBUTION_ID` | _(unset)_                               | Router distribution ID (set by SST) |
+| `VARNISH_PURGE_URL`          | `http://localhost:8080`                 | _(unset when using CDN)_            |
 
 ---
 
