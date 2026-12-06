@@ -9,10 +9,6 @@
 /*lock*              @gyoge0 @adityakhandelwal09
 
 # Cache behavior, invalidation, and its deployment contract.
-/src/lib/server/cache/ @jackrhoa
-/e2e/donut-hole-cache.spec.ts @jackrhoa
-/sst.config.ts @jackrhoa
-/.env.example @jackrhoa
-/DECISIONS.md @jackrhoa
-/docs/caching.md @jackrhoa
-/docs/deploy.md @jackrhoa
+/src/lib/server/cache/ @jackrhoa @gyoge0
+/docs/caching.md @jackrhoa @gyoge0
+/docs/deploy.md @jackrhoa @gyoge0
