@@ -20,7 +20,7 @@ Each entry: **what was decided**, **why conservative**, **how to change it later
   server-side `InitiateAuth` via AWS SDK, **httpOnly cookie sessions** verified with `aws-jwt-verify`.
   Local dev uses **cognito-local** emulator in docker-compose (no AWS creds needed locally).
 - **Caching:** "cache-until-invalidated" — public GETs emit `Cache-Control: public, s-maxage=<7d>, stale-while-revalidate`
-    - `Cache-Tag: course:C,instr:I,dept:D`. Writes call a pluggable `purgeTags()` (Varnish `xkey` local → CDN cache-tags prod → no-op test).
+    - `Cache-Tag: course:C,instr:I,dept:D`. Writes call a pluggable `purgeTags()` (Varnish `xkey` local → CloudFront invalidation by cache tag prod → no-op test).
       **No maintained stat columns** — aggregates computed on-the-fly, only on cold render (the cache makes per-request cost irrelevant).
       **Donut-hole personalization:** public pages render byte-identical anonymous HTML; per-user bits (header auth,
       "your review" controls, your votes) are client islands hydrated from an uncached `/api/me*` endpoint.
