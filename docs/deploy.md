@@ -48,14 +48,14 @@ output, and production dependencies.
 
 ### Image Details
 
-| Property     | Value                                            |
-| ------------ | ------------------------------------------------ |
-| Tag          | `sv-tcf3:latest`                                 |
-| Entrypoint   | `node /app/build/index.js`                       |
-| Working dir  | `/app`                                           |
-| Exposed port | 3000                                             |
-| Base         | `node:22-slim`                                   |
-| ENV defaults | `NODE_ENV=production PORT=3000 HOST=0.0.0.0`     |
+| Property     | Value                                        |
+| ------------ | -------------------------------------------- |
+| Tag          | `sv-tcf3:latest`                             |
+| Entrypoint   | `node /app/build/index.js`                   |
+| Working dir  | `/app`                                       |
+| Exposed port | 3000                                         |
+| Base         | `node:22-slim`                               |
+| ENV defaults | `NODE_ENV=production PORT=3000 HOST=0.0.0.0` |
 
 ```bash
 docker compose build app
