@@ -1,12 +1,12 @@
 # Changes to these need approval from a code owner (+1 other reviewer).
 # Everything else needs any 2 approvals.
 
-/.github/            @gyoge0 @adityakhandelwal09
-/drizzle/            @gyoge0 @adityakhandelwal09
-/ops/                @gyoge0 @adityakhandelwal09
-/drizzle.config.ts   @gyoge0 @adityakhandelwal09
-/package.json        @gyoge0 @adityakhandelwal09
-/*lock*              @gyoge0 @adityakhandelwal09
+/.github/            @gyoge0 @adityakhandelwal09 @jackrhoa
+/drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
+/ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
+/drizzle.config.ts   @gyoge0 @adityakhandelwal09 @jackrhoa
+/package.json        @gyoge0 @adityakhandelwal09 @jackrhoa
+/*lock*              @gyoge0 @adityakhandelwal09 @jackrhoa
 
 # Cache behavior, invalidation, and its deployment contract.
 /src/lib/server/cache/ @jackrhoa @gyoge0
