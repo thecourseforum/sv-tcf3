@@ -7,3 +7,8 @@
 /drizzle.config.ts   @gyoge0 @adityakhandelwal09
 /package.json        @gyoge0 @adityakhandelwal09
 /*lock*              @gyoge0 @adityakhandelwal09
+
+# Cache behavior, invalidation, and its deployment contract.
+/src/lib/server/cache/ @jackrhoa @gyoge0
+/docs/caching.md @jackrhoa @gyoge0
+/docs/deploy.md @jackrhoa @gyoge0
