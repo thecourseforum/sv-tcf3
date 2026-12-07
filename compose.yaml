@@ -7,9 +7,8 @@
 ##
 
 services:
-    # ─── PostgreSQL 17 ──────────────────────────────────────────────────────
     db:
-        image: postgres:17
+        image: postgres:18.1
         environment:
             POSTGRES_USER: tcf
             POSTGRES_PASSWORD: tcf
@@ -17,7 +16,7 @@ services:
         ports:
             - "5432:5432"
         volumes:
-            - pgdata:/var/lib/postgresql/data
+            - pgdata:/var/lib/postgresql
         healthcheck:
             test: ["CMD-SHELL", "pg_isready -U tcf -d tcf"]
             interval: 3s
