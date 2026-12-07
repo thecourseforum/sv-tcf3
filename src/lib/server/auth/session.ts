@@ -20,6 +20,7 @@ import { db } from "$lib/server/db/index.js";
 import { users } from "$lib/server/db/schema.js";
 import type { AppUser } from "$lib/types/index.js";
 import { getAuthConfig } from "./config.js";
+import { parseUvaEmail } from "./email.js";
 import { verifyIdToken, type CognitoIdTokenPayload } from "./verify.js";
 import { refresh as refreshTokens } from "./cognito.js";
 import type { AuthTokens } from "./cognito.js";
@@ -161,18 +162,20 @@ export async function getSessionUser(
 
 /**
  * Ensure a `users` row exists for the authenticated Cognito user.
- * Finds by email (which maps to computing_id = email prefix).
+ * Finds by computing_id, the local part of the user's @virginia.edu email.
  * Creates a minimal row if missing; updates attributes if changed.
- * Returns the AppUser.
+ * Returns the AppUser, or null when the token's email is not a verified UVA
+ * address: any other domain could claim a UVA user's row by computing ID.
  */
 export async function syncUserFromClaims(
     claims: CognitoIdTokenPayload,
 ): Promise<AppUser | null> {
-    const email = claims.email as string | undefined;
-    if (!email) return null;
+    // cognito-local may encode the claim as the string "true"
+    if (String(claims.email_verified) !== "true") return null;
 
-    // computing_id = the part before @ (UVA convention: abc1de)
-    const computingId = email.split("@")[0];
+    const uva = parseUvaEmail(claims.email);
+    if (!uva) return null;
+    const { email, computingId } = uva;
     const firstName = (claims.given_name as string | undefined) ?? "";
     const lastName = (claims.family_name as string | undefined) ?? "";
 

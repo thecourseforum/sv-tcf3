@@ -58,6 +58,17 @@ aws cognito-idp admin-confirm-sign-up \
     --username "test@virginia.edu" \
     --output json
 
+# admin-confirm-sign-up does not verify the email, and the app only accepts
+# ID tokens whose email_verified claim is true.
+echo "==> Marking test user's email as verified..."
+aws cognito-idp admin-update-user-attributes \
+    --endpoint-url "$ENDPOINT" \
+    --region "$REGION" \
+    --user-pool-id "$POOL_ID" \
+    --username "test@virginia.edu" \
+    --user-attributes Name=email_verified,Value=true \
+    --output json
+
 echo ""
 echo "=========================================="
 echo "  cognito-local setup complete!"
