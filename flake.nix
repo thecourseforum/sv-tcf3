@@ -26,7 +26,7 @@
 
         # Postgres client + server tools (psql, pg_dump, pg_restore, pg_ctl) for local DB work
         # and for loading ./latest.dump during the migration bootstrap.
-        postgresql = pkgs.postgresql_17;
+        postgresql = pkgs.postgresql_18;
 
         # treefmt-nix evaluation
         treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
