@@ -10,8 +10,7 @@
 
 export const UVA_EMAIL_DOMAIN = "virginia.edu";
 
-/** Computing IDs are short lowercase alphanumerics; the column is varchar(20). */
-const COMPUTING_ID_PATTERN = /^[a-z0-9]{2,20}$/;
+const COMPUTING_ID_PATTERN = /^[a-z]{2,3}[0-9][a-z]{1,3}$/;
 
 export interface UvaEmail {
     /** The trimmed, lowercased address. */
