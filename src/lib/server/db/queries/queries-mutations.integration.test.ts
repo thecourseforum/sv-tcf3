@@ -2,7 +2,7 @@
  * Integration tests for mutation queries (review create/vote/delete).
  * Uses transactions or cleanup to keep the seeded DB consistent for other tests.
  */
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, afterAll, afterEach, beforeAll } from "vitest";
 import {
     createReview,
     checkDuplicateReview,
@@ -74,11 +74,12 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
             userId: testIds.userId,
         });
 
-        createdReviewId = result.id;
-        expect(result.id).toBeGreaterThan(0);
-        expect(result.courseId).toBe(testIds.courseId);
-        expect(result.instructorId).toBe(testIds.instructorId);
-        expect(result.subdeptMnemonic).toBe("SYS");
+        expect(result).not.toBeNull();
+        createdReviewId = result!.id;
+        expect(result!.id).toBeGreaterThan(0);
+        expect(result!.courseId).toBe(testIds.courseId);
+        expect(result!.instructorId).toBe(testIds.instructorId);
+        expect(result!.subdeptMnemonic).toBe("SYS");
 
         // Verify it now appears in the review list
         const afterReviews = await getReviewsForCourseInstructor(
@@ -131,17 +132,62 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
 });
 
 describe("checkDuplicateReview", () => {
-    it("returns true for an existing user/course/instructor combination", async () => {
-        // Alice (user_id=1) has a review on CS 2100 with instructor_id=1 (Wilson)
-        const [alice] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM users WHERE username = 'abc1de' LIMIT 1
+    // Alice (user_id=1) has a review on CS 2100 with instructor_id=1 (Wilson)
+    async function getAliceReview() {
+        const [review] = await db.execute<{
+            user_id: number;
+            course_id: number;
+            semester_id: number;
+        }>(sql`
+            SELECT r.user_id, r.course_id, r.semester_id
+            FROM review r
+            JOIN users u ON u.id = r.user_id
+            JOIN course c ON c.id = r.course_id
+            WHERE u.username = 'abc1de'
+              AND c.combined_mnemonic_number = 'CS 2100'
+              AND r.instructor_id = 1
+              AND r.hidden = false
+            LIMIT 1
         `);
-        const [cs2100] = await db.execute<{ id: number }>(sql`
-            SELECT id FROM course WHERE combined_mnemonic_number = 'CS 2100' LIMIT 1
-        `);
-        // Instructor in reviews for CS 2100 is Wilson (id=1)
-        const isDuplicate = await checkDuplicateReview(alice.id, cs2100.id, 1);
+        if (!review) throw new Error("Alice's CS 2100 review not found");
+        return review;
+    }
+
+    it("returns true for the same user/course/instructor/semester", async () => {
+        const review = await getAliceReview();
+        const isDuplicate = await checkDuplicateReview(
+            review.user_id,
+            review.course_id,
+            1,
+            review.semester_id,
+        );
         expect(isDuplicate).toBe(true);
+    });
+
+    it("returns false for the same pair in a different semester", async () => {
+        const review = await getAliceReview();
+        // A semester in which Alice has no review of this pair
+        const [otherSemester] = await db.execute<{ id: number }>(sql`
+            SELECT s.id FROM semester s
+            WHERE NOT EXISTS (
+                SELECT 1 FROM review r
+                WHERE r.semester_id = s.id
+                  AND r.user_id = ${review.user_id}
+                  AND r.course_id = ${review.course_id}
+                  AND r.instructor_id = 1
+            )
+            LIMIT 1
+        `);
+        if (!otherSemester) {
+            throw new Error("No semester without an Alice review in the seed");
+        }
+        const isDuplicate = await checkDuplicateReview(
+            review.user_id,
+            review.course_id,
+            1,
+            otherSemester.id,
+        );
+        expect(isDuplicate).toBe(false);
     });
 
     it("returns false for a user with no review on that pair", async () => {
@@ -152,8 +198,97 @@ describe("checkDuplicateReview", () => {
         const [sys2010] = await db.execute<{ id: number }>(sql`
             SELECT id FROM course WHERE combined_mnemonic_number = 'SYS 2010' LIMIT 1
         `);
-        const isDuplicate = await checkDuplicateReview(eve.id, sys2010.id, 6);
+        const [semester] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM semester LIMIT 1
+        `);
+        const isDuplicate = await checkDuplicateReview(
+            eve.id,
+            sys2010.id,
+            6,
+            semester.id,
+        );
         expect(isDuplicate).toBe(false);
+    });
+});
+
+describe("createReview: one visible review per course-instructor per semester", () => {
+    let testIds: Awaited<ReturnType<typeof getTestIds>>;
+    let otherSemesterId: number;
+
+    function reviewFor(semesterId: number) {
+        return {
+            text: "Unique-index integration test review",
+            instructorRating: 3,
+            difficulty: 3,
+            recommendability: 3,
+            enjoyability: 3,
+            hoursPerWeek: 5,
+            amountReading: 1,
+            amountWriting: 1,
+            amountGroup: 1,
+            amountHomework: 2,
+            courseId: testIds.courseId,
+            instructorId: testIds.instructorId,
+            semesterId,
+            userId: testIds.userId,
+        };
+    }
+
+    async function cleanup() {
+        await db.execute(sql`
+            DELETE FROM review
+            WHERE text = 'Unique-index integration test review'
+        `);
+    }
+
+    beforeAll(async () => {
+        testIds = await getTestIds();
+        const [other] = await db.execute<{ id: number }>(sql`
+            SELECT id FROM semester WHERE id <> ${testIds.semesterId} LIMIT 1
+        `);
+        otherSemesterId = other.id;
+        await cleanup();
+    });
+
+    afterEach(cleanup);
+
+    it("returns null for a second review in the same semester", async () => {
+        const first = await createReview(reviewFor(testIds.semesterId));
+        expect(first).not.toBeNull();
+
+        const second = await createReview(reviewFor(testIds.semesterId));
+        expect(second).toBeNull();
+    });
+
+    it("lets exactly one of two concurrent submissions through", async () => {
+        const results = await Promise.all([
+            createReview(reviewFor(testIds.semesterId)),
+            createReview(reviewFor(testIds.semesterId)),
+        ]);
+        expect(results.filter((r) => r !== null)).toHaveLength(1);
+
+        const [{ count }] = await db.execute<{ count: string }>(sql`
+            SELECT COUNT(*)::text AS count FROM review
+            WHERE text = 'Unique-index integration test review'
+        `);
+        expect(count).toBe("1");
+    });
+
+    it("allows the same course-instructor in a different semester", async () => {
+        expect(
+            await createReview(reviewFor(testIds.semesterId)),
+        ).not.toBeNull();
+        expect(await createReview(reviewFor(otherSemesterId))).not.toBeNull();
+    });
+
+    it("does not count a hidden review", async () => {
+        const first = await createReview(reviewFor(testIds.semesterId));
+        await db.execute(
+            sql`UPDATE review SET hidden = true WHERE id = ${first!.id}`,
+        );
+
+        const second = await createReview(reviewFor(testIds.semesterId));
+        expect(second).not.toBeNull();
     });
 });
 
@@ -238,7 +373,8 @@ describe("deleteReview", () => {
             semesterId: testIds.semesterId,
             userId: testIds.userId,
         });
-        tempReviewId = created.id;
+        expect(created).not.toBeNull();
+        tempReviewId = created!.id;
 
         // Verify it exists
         const before = await getReviewsForCourseInstructor(

@@ -3,6 +3,7 @@ import {
     serial,
     integer,
     index,
+    uniqueIndex,
     check,
     varchar,
     smallint,
@@ -258,6 +259,16 @@ export const reviews = pgTable(
             table.instructorId,
         ),
         index("review_user_created_idx").on(table.userId, table.created.desc()),
+        // One visible review per user per course-instructor per semester.
+        // Partial so hidden reviews never block a new one.
+        uniqueIndex("review_user_id_course_id_instructor_id_semester_id_uniq")
+            .on(
+                table.userId,
+                table.courseId,
+                table.instructorId,
+                table.semesterId,
+            )
+            .where(sql`hidden = false`),
         check("review_amount_group_check", sql`amount_group >= 0`),
         check("review_amount_homework_check", sql`amount_homework >= 0`),
         check("review_amount_reading_check", sql`amount_reading >= 0`),

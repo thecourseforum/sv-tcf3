@@ -827,7 +827,10 @@ async function seed() {
             const pattern =
                 ratingPatterns[(reviewIdx * 7 + r * 3) % ratingPatterns.length];
             const userIdx = (reviewIdx + r) % 5;
-            const semIdx = Math.min((ci + r) % 5, 5); // pick a semester for the review
+            // Pick a semester for the review. Users repeat every 5 reviews, so
+            // shift the 6th and 7th by one semester: a user has at most one
+            // review per course-instructor per semester (unique index).
+            const semIdx = (ci + r + Math.floor(r / 5)) % 5;
             reviewDefs.push({
                 courseIdx: ci,
                 instrIdx:

@@ -6,10 +6,7 @@ import {
     purgeTags,
     tagsForReviewWrite,
 } from "$lib/server/cache";
-import {
-    createReview,
-    checkDuplicateReview,
-} from "$lib/server/db/queries/mutations";
+import { createReview } from "$lib/server/db/queries/mutations";
 
 const createReviewSchema = z.object({
     text: z.string().min(200).max(5000),
@@ -30,7 +27,7 @@ const createReviewSchema = z.object({
 /**
  * POST /api/reviews — create a new review.
  * Requires authentication (locals.user).
- * Enforces one review per user per course-instructor; returns 409 on duplicate.
+ * Enforces one review per user per course-instructor per semester; returns 409 on duplicate.
  * On success: purges cache tags and returns the created review as JSON.
  */
 export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
@@ -55,23 +52,20 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
 
     const data = parsed.data;
 
-    // Enforce one review per user per course-instructor
-    const isDuplicate = await checkDuplicateReview(
-        locals.user.id,
-        data.courseId,
-        data.instructorId,
-    );
-    if (isDuplicate) {
-        return json(
-            { error: "You have already reviewed this course-instructor pair" },
-            { status: 409 },
-        );
-    }
-
+    // One review per user per course-instructor per semester, enforced by a
+    // unique index: createReview returns null when the user already has one.
     const created = await createReview({
         ...data,
         userId: locals.user.id,
     });
+    if (!created) {
+        return json(
+            {
+                error: "You have already reviewed this course/instructor for this semester.",
+            },
+            { status: 409 },
+        );
+    }
 
     // Purge affected cache tags
     await purgeTags(

@@ -226,7 +226,6 @@ describe("getCourseInstructorReviewStats", () => {
             const [department] = await tx`SELECT id FROM department LIMIT 1`;
             const [semester] =
                 await tx`SELECT id FROM semester ORDER BY number DESC LIMIT 1`;
-            const [user] = await tx`SELECT id FROM users LIMIT 1`;
             const [subdepartment] = await tx`
                 INSERT INTO subdepartment (name, description, mnemonic, department_id)
                 VALUES ('Review Stats Fixture', '', 'RSTA', ${department.id})
@@ -244,6 +243,9 @@ describe("getCourseInstructorReviewStats", () => {
                 VALUES ('Review', 'Fixture', 'Review Fixture', 'review.fixture@example.edu', false)
                 RETURNING id
             `;
+            // A user may only have one visible review per course-instructor
+            // per semester, so spread the fixture over distinct
+            // (user, semester) pairs.
             await tx`
                 INSERT INTO review (
                     text, instructor_rating, difficulty, enjoyability,
@@ -251,6 +253,11 @@ describe("getCourseInstructorReviewStats", () => {
                     amount_writing, amount_group, amount_homework,
                     created, modified, course_id, instructor_id,
                     semester_id, user_id, hidden
+                )
+                WITH pairs AS (
+                    SELECT u.id AS user_id, s.id AS semester_id,
+                        row_number() OVER (ORDER BY u.id, s.id) AS n
+                    FROM users u CROSS JOIN semester s
                 )
                 SELECT
                     CASE WHEN n = 12 THEN '' ELSE 'Review fixture' END,
@@ -260,9 +267,10 @@ describe("getCourseInstructorReviewStats", () => {
                     4, 2, 2, 2, 2,
                     '2025-01-01'::timestamptz + n * interval '1 day',
                     '2025-01-01'::timestamptz + n * interval '1 day',
-                    ${course.id}, ${instructor.id}, ${semester.id}, ${user.id},
+                    ${course.id}, ${instructor.id}, semester_id, user_id,
                     n = 13
-                FROM generate_series(1, 13) AS n
+                FROM pairs
+                WHERE n <= 13
             `;
             return {
                 courseId: course.id as number,

@@ -36,10 +36,14 @@ export interface CreatedReview {
 
 /**
  * Insert a new review and return the created review with context for cache purge.
+ * Returns null if the user already has a visible review for this
+ * course-instructor in this semester: the partial unique index
+ * review_user_id_course_id_instructor_id_semester_id_uniq rejects it, which
+ * also closes the race between checkDuplicateReview and the insert.
  */
 export async function createReview(
     input: CreateReviewInput,
-): Promise<CreatedReview> {
+): Promise<CreatedReview | null> {
     const now = new Date().toISOString();
 
     const [row] = await db.execute<{
@@ -63,6 +67,9 @@ export async function createReview(
                 ${input.courseId}, ${input.instructorId}, ${input.semesterId}, ${input.userId},
                 false, ${now}, ${now}
             )
+            ON CONFLICT (user_id, course_id, instructor_id, semester_id)
+                WHERE hidden = false
+                DO NOTHING
             RETURNING id, course_id, instructor_id
         )
         SELECT
@@ -75,6 +82,8 @@ export async function createReview(
         JOIN course c ON c.id = inserted.course_id
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
     `);
+
+    if (!row) return null;
 
     return {
         id: row.id,
@@ -90,12 +99,15 @@ export async function createReview(
 // =============================================================================
 
 /**
- * Returns true if user already has a review for the given course + instructor.
+ * Returns true if user already has a visible review for the given course +
+ * instructor in the given semester. A user may review the same pair again in
+ * a different semester (e.g. after retaking the course).
  */
 export async function checkDuplicateReview(
     userId: number,
     courseId: number,
     instructorId: number,
+    semesterId: number,
 ): Promise<boolean> {
     const [row] = await db.execute<{ exists: boolean }>(sql`
         SELECT EXISTS(
@@ -103,6 +115,7 @@ export async function checkDuplicateReview(
             WHERE user_id = ${userId}
               AND course_id = ${courseId}
               AND instructor_id = ${instructorId}
+              AND semester_id = ${semesterId}
               AND hidden = false
         ) AS exists
     `);
