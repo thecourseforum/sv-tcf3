@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { CognitoIdTokenPayload } from "./verify.js";
+import type { UserRow } from "$lib/server/db/queries/users.js";
 
 /**
  * syncUserFromClaims must only map verified @virginia.edu tokens onto a
@@ -9,6 +10,16 @@ import type { CognitoIdTokenPayload } from "./verify.js";
 
 vi.mock("$env/dynamic/private", () => ({ env: {} }));
 
+const queries = vi.hoisted(() => ({
+    findUserByComputingId: vi.fn(),
+    updateUser: vi.fn(),
+    createUser: vi.fn(),
+}));
+
+vi.mock("$lib/server/db/queries/users.js", () => queries);
+
+const { syncUserFromClaims } = await import("./session.js");
+
 const existingRow = {
     id: 7,
     username: "abc1de",
@@ -17,21 +28,7 @@ const existingRow = {
     lastName: "User",
     graduationYear: 2027,
     computingId: "abc1de",
-};
-
-const limit = vi.fn();
-const updateWhere = vi.fn();
-const db = {
-    select: vi.fn(() => ({
-        from: () => ({ where: () => ({ limit }) }),
-    })),
-    update: vi.fn(() => ({ set: () => ({ where: updateWhere }) })),
-    insert: vi.fn(),
-};
-
-vi.mock("$lib/server/db/index.js", () => ({ db }));
-
-const { syncUserFromClaims } = await import("./session.js");
+} as UserRow;
 
 // Spread args so an explicit `undefined` is not replaced by a default value.
 function claims(email: string, ...rest: [emailVerified?: unknown]) {
@@ -44,17 +41,43 @@ function claims(email: string, ...rest: [emailVerified?: unknown]) {
     } as unknown as CognitoIdTokenPayload;
 }
 
+function expectNoUserQueries() {
+    expect(queries.findUserByComputingId).not.toHaveBeenCalled();
+    expect(queries.updateUser).not.toHaveBeenCalled();
+    expect(queries.createUser).not.toHaveBeenCalled();
+}
+
 describe("syncUserFromClaims", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        limit.mockResolvedValue([existingRow]);
-        updateWhere.mockResolvedValue(undefined);
+        queries.findUserByComputingId.mockResolvedValue(existingRow);
+        queries.updateUser.mockResolvedValue(undefined);
     });
 
     it("maps a verified UVA email onto the matching user", async () => {
         const user = await syncUserFromClaims(claims("abc1de@virginia.edu"));
         expect(user?.id).toBe(7);
-        expect(db.select).toHaveBeenCalledOnce();
+        expect(queries.findUserByComputingId).toHaveBeenCalledWith("abc1de");
+        expect(queries.createUser).not.toHaveBeenCalled();
+    });
+
+    it("looks the user up by the lowercased computing ID", async () => {
+        await syncUserFromClaims(claims("ABC1DE@Virginia.edu"));
+        expect(queries.findUserByComputingId).toHaveBeenCalledWith("abc1de");
+    });
+
+    it("creates a user when none matches the computing ID", async () => {
+        queries.findUserByComputingId.mockResolvedValue(null);
+        queries.createUser.mockResolvedValue({ ...existingRow, id: 8 });
+
+        const user = await syncUserFromClaims(claims("abc1de@virginia.edu"));
+        expect(user?.id).toBe(8);
+        expect(queries.createUser).toHaveBeenCalledWith(
+            expect.objectContaining({
+                computingId: "abc1de",
+                email: "abc1de@virginia.edu",
+            }),
+        );
     });
 
     it("accepts email_verified encoded as a string", async () => {
@@ -67,9 +90,7 @@ describe("syncUserFromClaims", () => {
     it("rejects another domain with the same computing ID", async () => {
         const user = await syncUserFromClaims(claims("abc1de@gmail.com"));
         expect(user).toBeNull();
-        expect(db.select).not.toHaveBeenCalled();
-        expect(db.update).not.toHaveBeenCalled();
-        expect(db.insert).not.toHaveBeenCalled();
+        expectNoUserQueries();
     });
 
     it("rejects a lookalike UVA domain", async () => {
@@ -77,7 +98,7 @@ describe("syncUserFromClaims", () => {
             claims("abc1de@virginia.edu.evil.com"),
         );
         expect(user).toBeNull();
-        expect(db.select).not.toHaveBeenCalled();
+        expectNoUserQueries();
     });
 
     it.each([false, "false", undefined])(
@@ -87,7 +108,7 @@ describe("syncUserFromClaims", () => {
                 claims("abc1de@virginia.edu", verified),
             );
             expect(user).toBeNull();
-            expect(db.select).not.toHaveBeenCalled();
+            expectNoUserQueries();
         },
     );
 });

@@ -15,9 +15,12 @@
  *   4. Return AppUser or null.
  */
 import type { Cookies } from "@sveltejs/kit";
-import { eq } from "drizzle-orm";
-import { db } from "$lib/server/db/index.js";
-import { users } from "$lib/server/db/schema.js";
+import {
+    findUserByComputingId,
+    updateUser,
+    createUser,
+    type UserUpdate,
+} from "$lib/server/db/queries/users.js";
 import type { AppUser } from "$lib/types/index.js";
 import { getAuthConfig } from "./config.js";
 import { parseUvaEmail } from "./email.js";
@@ -180,21 +183,11 @@ export async function syncUserFromClaims(
     const lastName = (claims.family_name as string | undefined) ?? "";
 
     // Try to find existing user by computing_id (canonical identifier)
-    const existing = await db
-        .select()
-        .from(users)
-        .where(eq(users.computingId, computingId))
-        .limit(1);
+    const user = await findUserByComputingId(computingId);
 
-    if (existing.length > 0) {
-        const user = existing[0];
+    if (user) {
         // Update attributes if they've changed
-        const updates: Partial<{
-            email: string;
-            firstName: string;
-            lastName: string;
-            lastLogin: string;
-        }> = {};
+        const updates: UserUpdate = {};
         if (user.email !== email) updates.email = email;
         if (firstName && user.firstName !== firstName)
             updates.firstName = firstName;
@@ -202,7 +195,7 @@ export async function syncUserFromClaims(
         updates.lastLogin = new Date().toISOString();
 
         if (Object.keys(updates).length > 0) {
-            await db.update(users).set(updates).where(eq(users.id, user.id));
+            await updateUser(user.id, updates);
         }
 
         return {
@@ -217,21 +210,18 @@ export async function syncUserFromClaims(
     }
 
     // Create new user row
-    const [newUser] = await db
-        .insert(users)
-        .values({
-            username: computingId,
-            email,
-            computingId,
-            firstName,
-            lastName,
-            password: "", // not used — auth is via Cognito
-            isSuperuser: false,
-            isStaff: false,
-            isActive: true,
-            dateJoined: new Date().toISOString(),
-        })
-        .returning();
+    const newUser = await createUser({
+        username: computingId,
+        email,
+        computingId,
+        firstName,
+        lastName,
+        password: "", // not used — auth is via Cognito
+        isSuperuser: false,
+        isStaff: false,
+        isActive: true,
+        dateJoined: new Date().toISOString(),
+    });
 
     if (!newUser) return null;
 
