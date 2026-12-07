@@ -18,7 +18,11 @@ const queries = vi.hoisted(() => ({
 
 vi.mock("$lib/server/db/queries/users.js", () => queries);
 
-const { syncUserFromClaims } = await import("./session.js");
+const verifyIdToken = vi.hoisted(() => vi.fn());
+vi.mock("./verify.js", () => ({ verifyIdToken }));
+vi.mock("./config.js", () => ({ getAuthConfig: () => ({}) }));
+
+const { syncUserFromClaims, getSessionUser } = await import("./session.js");
 
 const existingRow = {
     id: 7,
@@ -111,4 +115,46 @@ describe("syncUserFromClaims", () => {
             expectNoUserQueries();
         },
     );
+});
+
+describe("getSessionUser", () => {
+    function cookieJar() {
+        return {
+            get: vi.fn((name: string) =>
+                name === "tcf_id_token" ? "id-token" : undefined,
+            ),
+            delete: vi.fn(),
+        } as unknown as import("@sveltejs/kit").Cookies & {
+            delete: ReturnType<typeof vi.fn>;
+        };
+    }
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        queries.findUserByComputingId.mockResolvedValue(existingRow);
+        queries.updateUser.mockResolvedValue(undefined);
+    });
+
+    it("keeps the session of a verified UVA user", async () => {
+        verifyIdToken.mockResolvedValue(claims("abc1de@virginia.edu"));
+        const cookies = cookieJar();
+        const user = await getSessionUser(cookies);
+        expect(user?.id).toBe(7);
+        expect(cookies.delete).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ["a non-UVA email", claims("abc1de@gmail.com")],
+        ["an unverified email", claims("abc1de@virginia.edu", false)],
+    ])("clears the session cookies for %s", async (_label, token) => {
+        verifyIdToken.mockResolvedValue(token);
+        const cookies = cookieJar();
+        expect(await getSessionUser(cookies)).toBeNull();
+        expect(cookies.delete).toHaveBeenCalledWith("tcf_id_token", {
+            path: "/",
+        });
+        expect(cookies.delete).toHaveBeenCalledWith("logged_in", {
+            path: "/",
+        });
+    });
 });
