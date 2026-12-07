@@ -23,6 +23,7 @@ export default $config({
         const database = new sst.aws.Postgres("Database", {
             vpc,
             storage: "20 GB",
+            version: "17",
         });
 
         const userPool = new sst.aws.CognitoUserPool("UserPool", {

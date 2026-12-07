@@ -44,7 +44,7 @@ else
         -e POSTGRES_PASSWORD="${PG_PASS}" \
         -e POSTGRES_DB="${PG_DB}" \
         -p "${PG_PORT}:5432" \
-        postgres:16-alpine \
+        postgres:17-alpine \
         >/dev/null
 
     # Wait for PG to be ready
