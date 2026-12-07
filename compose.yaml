@@ -7,7 +7,6 @@
 ##
 
 services:
-    # ─── PostgreSQL 18.1 ──────────────────────────────────────────────────────
     db:
         image: postgres:18.1
         environment:
