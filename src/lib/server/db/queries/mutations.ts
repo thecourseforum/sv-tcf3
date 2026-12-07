@@ -35,15 +35,28 @@ export interface CreatedReview {
 }
 
 /**
+ * Thrown by createReview when the user already has a visible review for the
+ * course-instructor in that semester.
+ */
+export class DuplicateReviewError extends Error {
+    constructor() {
+        super(
+            "You have already reviewed this course/instructor for this semester.",
+        );
+        this.name = "DuplicateReviewError";
+    }
+}
+
+/**
  * Insert a new review and return the created review with context for cache purge.
- * Returns null if the user already has a visible review for this
- * course-instructor in this semester: the partial unique index
+ * Throws DuplicateReviewError if the user already has a visible review for
+ * this course-instructor in this semester: the partial unique index
  * review_user_id_course_id_instructor_id_semester_id_uniq rejects it, which
  * also closes the race between checkDuplicateReview and the insert.
  */
 export async function createReview(
     input: CreateReviewInput,
-): Promise<CreatedReview | null> {
+): Promise<CreatedReview> {
     const now = new Date().toISOString();
 
     const [row] = await db.execute<{
@@ -83,7 +96,7 @@ export async function createReview(
         JOIN subdepartment sd ON sd.id = c.subdepartment_id
     `);
 
-    if (!row) return null;
+    if (!row) throw new DuplicateReviewError();
 
     return {
         id: row.id,

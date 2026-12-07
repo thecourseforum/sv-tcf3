@@ -5,6 +5,7 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll } from "vitest";
 import {
     createReview,
+    DuplicateReviewError,
     checkDuplicateReview,
     deleteReview,
     upsertVote,
@@ -74,12 +75,11 @@ describe("createReview + getReviewsForCourseInstructor integration", () => {
             userId: testIds.userId,
         });
 
-        expect(result).not.toBeNull();
-        createdReviewId = result!.id;
-        expect(result!.id).toBeGreaterThan(0);
-        expect(result!.courseId).toBe(testIds.courseId);
-        expect(result!.instructorId).toBe(testIds.instructorId);
-        expect(result!.subdeptMnemonic).toBe("SYS");
+        createdReviewId = result.id;
+        expect(result.id).toBeGreaterThan(0);
+        expect(result.courseId).toBe(testIds.courseId);
+        expect(result.instructorId).toBe(testIds.instructorId);
+        expect(result.subdeptMnemonic).toBe("SYS");
 
         // Verify it now appears in the review list
         const afterReviews = await getReviewsForCourseInstructor(
@@ -252,20 +252,26 @@ describe("createReview: one visible review per course-instructor per semester", 
 
     afterEach(cleanup);
 
-    it("returns null for a second review in the same semester", async () => {
-        const first = await createReview(reviewFor(testIds.semesterId));
-        expect(first).not.toBeNull();
+    it("throws DuplicateReviewError for a second review in the same semester", async () => {
+        await createReview(reviewFor(testIds.semesterId));
 
-        const second = await createReview(reviewFor(testIds.semesterId));
-        expect(second).toBeNull();
+        await expect(
+            createReview(reviewFor(testIds.semesterId)),
+        ).rejects.toBeInstanceOf(DuplicateReviewError);
     });
 
     it("lets exactly one of two concurrent submissions through", async () => {
-        const results = await Promise.all([
+        const results = await Promise.allSettled([
             createReview(reviewFor(testIds.semesterId)),
             createReview(reviewFor(testIds.semesterId)),
         ]);
-        expect(results.filter((r) => r !== null)).toHaveLength(1);
+        const fulfilled = results.filter((r) => r.status === "fulfilled");
+        const rejected = results.filter(
+            (r): r is PromiseRejectedResult => r.status === "rejected",
+        );
+        expect(fulfilled).toHaveLength(1);
+        expect(rejected).toHaveLength(1);
+        expect(rejected[0].reason).toBeInstanceOf(DuplicateReviewError);
 
         const [{ count }] = await db.execute<{ count: string }>(sql`
             SELECT COUNT(*)::text AS count FROM review
@@ -275,20 +281,19 @@ describe("createReview: one visible review per course-instructor per semester", 
     });
 
     it("allows the same course-instructor in a different semester", async () => {
-        expect(
-            await createReview(reviewFor(testIds.semesterId)),
-        ).not.toBeNull();
-        expect(await createReview(reviewFor(otherSemesterId))).not.toBeNull();
+        const first = await createReview(reviewFor(testIds.semesterId));
+        const second = await createReview(reviewFor(otherSemesterId));
+        expect(second.id).not.toBe(first.id);
     });
 
     it("does not count a hidden review", async () => {
         const first = await createReview(reviewFor(testIds.semesterId));
         await db.execute(
-            sql`UPDATE review SET hidden = true WHERE id = ${first!.id}`,
+            sql`UPDATE review SET hidden = true WHERE id = ${first.id}`,
         );
 
         const second = await createReview(reviewFor(testIds.semesterId));
-        expect(second).not.toBeNull();
+        expect(second.id).not.toBe(first.id);
     });
 });
 
@@ -373,8 +378,7 @@ describe("deleteReview", () => {
             semesterId: testIds.semesterId,
             userId: testIds.userId,
         });
-        expect(created).not.toBeNull();
-        tempReviewId = created!.id;
+        tempReviewId = created.id;
 
         // Verify it exists
         const before = await getReviewsForCourseInstructor(

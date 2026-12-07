@@ -6,7 +6,10 @@ import {
     purgeTags,
     tagsForReviewWrite,
 } from "$lib/server/cache";
-import { createReview } from "$lib/server/db/queries/mutations";
+import {
+    createReview,
+    DuplicateReviewError,
+} from "$lib/server/db/queries/mutations";
 
 const createReviewSchema = z.object({
     text: z.string().min(200).max(5000),
@@ -53,18 +56,18 @@ export const POST: RequestHandler = async ({ request, locals, setHeaders }) => {
     const data = parsed.data;
 
     // One review per user per course-instructor per semester, enforced by a
-    // unique index: createReview returns null when the user already has one.
-    const created = await createReview({
-        ...data,
-        userId: locals.user.id,
-    });
-    if (!created) {
-        return json(
-            {
-                error: "You have already reviewed this course/instructor for this semester.",
-            },
-            { status: 409 },
-        );
+    // unique index: createReview throws DuplicateReviewError on a repeat.
+    let created;
+    try {
+        created = await createReview({
+            ...data,
+            userId: locals.user.id,
+        });
+    } catch (err) {
+        if (err instanceof DuplicateReviewError) {
+            return json({ error: err.message }, { status: 409 });
+        }
+        throw err;
     }
 
     // Purge affected cache tags
