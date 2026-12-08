@@ -12,7 +12,7 @@
 
 <LegalPage
     title="Privacy Policy"
-    subtitle="This policy is effective as of January 14, 2008."
+    subtitle="This policy is effective as of December 8, 2026."
 >
     {#snippet contentSlot()}
         <h2>theCourseForum Privacy Policy</h2>
@@ -146,7 +146,15 @@
             We use third-party analytics tools, such as Google Analytics, to
             collect usage data about how visitors interact with theCourseForum.
             This data is used to understand site traffic and improve the
-            service.
+            service. For more information on how Google collects and processes
+            this data, see
+            <a
+                href="https://www.google.com/policies/privacy/partners/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >How Google uses information from sites or apps that use our
+                services</a
+            >.
         </p>
         <p>
             theCourseForum may send you service-related announcements from time
