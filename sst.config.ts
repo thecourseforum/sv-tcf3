@@ -29,6 +29,11 @@ export default $config({
         const userPool = new sst.aws.CognitoUserPool("UserPool", {
             aliases: ["email"],
             domain: `auth.${appDomain}`,
+            triggers: {
+                // Only @virginia.edu accounts: the computing ID in the email
+                // is what links a Cognito user to their `users` row.
+                preSignUp: "src/functions/cognito-pre-signup.handler",
+            },
         });
         // Component names are global within an SST app; keep this distinct
         // from the SvelteKit component below.
