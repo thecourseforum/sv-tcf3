@@ -12,3 +12,6 @@
 /src/lib/server/cache/ @jackrhoa @gyoge0
 /docs/caching.md @jackrhoa @gyoge0
 /docs/deploy.md @jackrhoa @gyoge0
+
+/src/lib/server/auth/ @richardhe789 @jackrhoa
+/src/functions/ @richardhe789 @jackrhoa

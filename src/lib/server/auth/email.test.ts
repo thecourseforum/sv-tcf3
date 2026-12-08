@@ -16,6 +16,16 @@ describe("parseUvaEmail", () => {
         });
     });
 
+    it.each(["ab1c", "mst3k", "abc1def"])(
+        "accepts the computing ID %s",
+        (computingId) => {
+            expect(parseUvaEmail(`${computingId}@virginia.edu`)).toEqual({
+                email: `${computingId}@virginia.edu`,
+                computingId,
+            });
+        },
+    );
+
     it.each([
         ["another domain", "abc1de@gmail.com"],
         ["a subdomain", "abc1de@mail.virginia.edu"],
@@ -29,6 +39,14 @@ describe("parseUvaEmail", () => {
         ["punctuation in the local part", "abc.1de@virginia.edu"],
         ["a plus tag", "abc1de+x@virginia.edu"],
         ["an empty string", ""],
+        ["a letters-only local part", "registrar@virginia.edu"],
+        ["a leading digit", "1abc@virginia.edu"],
+        ["a one-letter prefix", "a1bc@virginia.edu"],
+        ["a four-letter prefix", "abcd1e@virginia.edu"],
+        ["two digits", "abc12de@virginia.edu"],
+        ["a four-letter suffix", "abc1defg@virginia.edu"],
+        ["no letters after the digit", "abc1@virginia.edu"],
+        ["a trailing number", "abcdef06@virginia.edu"],
     ])("rejects %s", (_label, email) => {
         expect(parseUvaEmail(email)).toBeNull();
     });

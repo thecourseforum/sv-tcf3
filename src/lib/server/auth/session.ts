@@ -160,7 +160,9 @@ export async function getSessionUser(
     }
 
     // Sync/upsert user from claims to local DB
-    return syncUserFromClaims(claims);
+    const user = await syncUserFromClaims(claims);
+    if (!user) clearSession(cookies);
+    return user;
 }
 
 /**
