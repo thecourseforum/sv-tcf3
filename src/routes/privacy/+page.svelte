@@ -138,6 +138,11 @@
             presented back to and edited by you when you access the service.
         </p>
         <p>
+            We do not publicly disclose reviewers’ identities. Authorized
+            theCourseForum administrators may access personally identifiable
+            information when necessary to moderate or maintain the site.
+        </p>
+        <p>
             theCourseForum may send you service-related announcements from time
             to time through the general operation of the service.
         </p>
