@@ -143,6 +143,12 @@
             information when necessary to moderate or maintain the site.
         </p>
         <p>
+            We use third-party analytics tools, such as Google Analytics, to
+            collect usage data about how visitors interact with
+            theCourseForum. This data is used to understand site traffic and
+            improve the service.
+        </p>
+        <p>
             theCourseForum may send you service-related announcements from time
             to time through the general operation of the service.
         </p>
