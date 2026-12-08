@@ -17,3 +17,7 @@
 
 /src/lib/server/auth/ @richardhe789 @jackrhoa
 /src/functions/ @richardhe789 @jackrhoa
+
+# Privacy policy and terms of service.
+/src/routes/privacy/ @jo-hya
+/src/routes/terms/   @jo-hya
