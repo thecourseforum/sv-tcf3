@@ -143,7 +143,8 @@
             that links a review to an account only when reasonably necessary to
             maintain the service or diagnose and fix a technical issue. When
             identifiable information is not needed, the team should use data
-            that does not identify reviewers. This access is not for personal use.
+            that does not identify reviewers. This access is not for personal
+            use.
         </p>
         <p>
             theCourseForum may send you service-related announcements from time
