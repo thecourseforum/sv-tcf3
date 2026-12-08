@@ -138,13 +138,9 @@
             presented back to and edited by you when you access the service.
         </p>
         <p>
-            Reviews are displayed without the reviewer's name or email address.
-            Authorized theCourseForum team members may access the information
-            that links a review to an account only when reasonably necessary to
-            maintain the service or diagnose and fix a technical issue. When
-            identifiable information is not needed, the team should use data
-            that does not identify reviewers. This access is not for personal
-            use.
+            We do not publicly disclose reviewers’ identities. Authorized
+            theCourseForum administrators may access personally identifiable
+            information when necessary to moderate or maintain the site.
         </p>
         <p>
             theCourseForum may send you service-related announcements from time
