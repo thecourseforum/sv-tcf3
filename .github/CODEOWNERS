@@ -2,7 +2,8 @@
 # Everything else needs any 2 approvals.
 
 /.github/                  @gyoge0 @jackrhoa
-/.github/workflows/ci.yml  @gyoge0 @jackrhoa @ArislanT
+/.github/CODEOWNERS        @gyoge0 @jackrhoa
+/.github/workflows/ci.yml  @ArislanT
 /drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
 /ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
 /drizzle.config.ts   @gyoge0 @adityakhandelwal09 @jackrhoa
