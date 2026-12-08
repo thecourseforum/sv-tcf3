@@ -1,7 +1,9 @@
 # Changes to these need approval from a code owner (+1 other reviewer).
 # Everything else needs any 2 approvals.
 
-/.github/            @gyoge0 @adityakhandelwal09 @jackrhoa
+/.github/                  @gyoge0 @jackrhoa
+/.github/CODEOWNERS        @gyoge0 @jackrhoa
+/.github/workflows/ci.yml  @ArislanT
 /drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
 /ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
 /drizzle.config.ts   @gyoge0 @adityakhandelwal09 @jackrhoa
