@@ -54,7 +54,6 @@ export default defineConfig(
         },
         languageOptions: {
             parserOptions: {
-                projectService: true,
                 extraFileExtensions: [".svelte"],
                 parser: ts.parser,
                 svelteConfig,
