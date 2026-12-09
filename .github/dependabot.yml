@@ -13,7 +13,8 @@ updates:
       groups:
           svelte:
               applies-to: version-updates
-              patterns: ["svelte", "svelte-check", "svelte-kit-sst", "@sveltejs/*"]
+              patterns:
+                  ["svelte", "svelte-check", "svelte-kit-sst", "@sveltejs/*"]
               update-types: ["minor", "patch"]
           storybook:
               applies-to: version-updates
