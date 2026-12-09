@@ -21,6 +21,7 @@ jobs:
             vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true' &&
             ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
             (github.event_name == 'pull_request_target' &&
+            github.actor == 'dependabot[bot]' &&
             github.event.pull_request.user.login == 'dependabot[bot]' &&
             !github.event.pull_request.draft))
         runs-on: ubuntu-latest
