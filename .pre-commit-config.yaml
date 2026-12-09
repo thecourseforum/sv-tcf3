@@ -9,4 +9,5 @@ repos:
             name: Lint source files with ESLint
             entry: pnpm exec eslint --no-warn-ignored --
             language: system
+            require_serial: true
             files: '\.(?:[cm]?[jt]s|[jt]sx|svelte)$'
