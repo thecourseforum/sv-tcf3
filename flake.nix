@@ -50,7 +50,6 @@
             postgresql
             pkgs.docker-compose
             pkgs.jq
-            pkgs.prek
             # Formatting tools available directly in the devShell
             treefmtEval.config.build.wrapper
             pkgs.nixfmt-rfc-style

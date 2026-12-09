@@ -33,14 +33,12 @@ nix flake check      # treefmt idempotency check (Nix users)
 
 ## Local checks with prek
 
-After `pnpm install`, use the `prek` provided by `nix develop`, or
-[install it separately](https://prek.j178.dev/installation/) if you don't use Nix.
-prek uses the project's existing Prettier and ESLint versions and only checks
-files; it does not rewrite them.
+`pnpm install` includes prek as a dev dependency. It uses the project's existing
+Prettier and ESLint versions to check files without rewriting them.
 
-- **Git:** Run `prek install` once per checkout to check staged files on commit.
+- **Git:** Run `pnpm exec prek install` once per checkout to check staged files on commit.
 - **Jujutsu:** Git hooks don't run for `jj` commands. Keep using `jj fix` to format
-  and run `prek run --all-files` manually to check the checkout.
+  and run `pnpm exec prek run --all-files` manually to check the checkout.
 
 CI still runs `pnpm run lint` over the whole repo.
 

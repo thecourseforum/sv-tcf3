@@ -37,6 +37,7 @@
     "devDependencies": {
         "@eslint/compat": "^2.0.4",
         "@eslint/js": "^10.0.1",
+        "@j178/prek": "0.5.11",
         "@playwright/test": "1.60.0",
         "@storybook/addon-a11y": "^10.3.4",
         "@storybook/addon-docs": "^10.3.4",
