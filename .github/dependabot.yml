@@ -1,0 +1,22 @@
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: cron
+          cronjob: '0 10 * * *'
+      cooldown:
+          default-days: 7
+      ignore:
+          - dependency-name: '*'
+            update-types: ['version-update:semver-major']
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: cron
+          cronjob: '0 10 * * *'
+      cooldown:
+          default-days: 7
+      ignore:
+          - dependency-name: '*'
+            update-types: ['version-update:semver-major']
