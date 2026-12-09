@@ -1,0 +1,22 @@
+name: Dependabot Auto-Merge
+
+on:
+    pull_request_target:
+        branches: [main]
+        types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    auto-merge:
+        name: Enable Dependabot auto-merge
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Enable squash auto-merge
+              run: gh pr merge --auto --squash "$PR_URL"
+              env:
+                  PR_URL: ${{ github.event.pull_request.html_url }}
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || github.token }}
