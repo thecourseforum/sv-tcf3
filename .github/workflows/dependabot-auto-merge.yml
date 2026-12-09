@@ -5,34 +5,18 @@ on:
         branches: [main]
         types: [opened, reopened, synchronize, ready_for_review]
 
-permissions: {}
+permissions:
+    contents: write
+    pull-requests: write
 
 jobs:
-    request-auto-merge:
-        name: Request Dependabot auto-merge
-        if: >-
-            vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true' &&
-            github.event.pull_request.user.login == 'dependabot[bot]' &&
-            github.event.pull_request.head.repo.full_name == github.repository &&
-            !github.event.pull_request.draft
+    auto-merge:
+        name: Enable Dependabot auto-merge
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
         runs-on: ubuntu-latest
-        permissions:
-            contents: write
-            pull-requests: write
         steps:
-            - name: Create merge app token
-              if: vars.DEPENDABOT_MERGE_APP_CLIENT_ID != ''
-              id: merge-app
-              uses: actions/create-github-app-token@v3.4.0
-              with:
-                  client-id: ${{ vars.DEPENDABOT_MERGE_APP_CLIENT_ID }}
-                  private-key: ${{ secrets.DEPENDABOT_MERGE_APP_PRIVATE_KEY }}
-                  permission-contents: write
-                  permission-pull-requests: write
-
-            - name: Enable auto-merge
+            - name: Enable squash auto-merge
+              run: gh pr merge --auto --squash "$PR_URL"
               env:
-                  GH_TOKEN: ${{ steps.merge-app.outputs.token || github.token }}
-                  GH_REPO: ${{ github.repository }}
-                  PR_NUMBER: ${{ github.event.pull_request.number }}
-              run: gh pr merge "$PR_NUMBER" --auto --squash
+                  PR_URL: ${{ github.event.pull_request.html_url }}
+                  GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN || github.token }}
