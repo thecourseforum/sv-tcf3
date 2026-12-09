@@ -4,12 +4,6 @@ on:
     pull_request_target:
         branches: [main]
         types: [opened, reopened, synchronize, ready_for_review]
-    workflow_dispatch:
-        inputs:
-            pull_request:
-                description: Existing Dependabot pull request number
-                required: true
-                type: number
 
 permissions: {}
 
@@ -17,13 +11,10 @@ jobs:
     request-auto-merge:
         name: Request Dependabot auto-merge
         if: >-
-            github.repository == 'thecourseforum/sv-tcf3' &&
             vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true' &&
-            ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-            (github.event_name == 'pull_request_target' &&
-            github.actor == 'dependabot[bot]' &&
             github.event.pull_request.user.login == 'dependabot[bot]' &&
-            !github.event.pull_request.draft))
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            !github.event.pull_request.draft
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -39,24 +30,9 @@ jobs:
                   permission-contents: write
                   permission-pull-requests: write
 
-            # This privileged workflow only reads GitHub metadata. Do not
-            # check out the PR or run code or artifacts from it.
-            - name: Enable squash auto-merge
+            - name: Enable auto-merge
               env:
                   GH_TOKEN: ${{ steps.merge-app.outputs.token || github.token }}
                   GH_REPO: ${{ github.repository }}
-                  PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
-              run: |
-                  set -euo pipefail
-                  [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-                  pr=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER")
-                  head_sha=$(jq -er --arg repo "$GH_REPO" '
-                    select(.user.login == "dependabot[bot]" and .user.type == "Bot"
-                      and .state == "open" and .draft == false and .base.ref == "main"
-                      and .head.repo.full_name == $repo and .base.repo.full_name == $repo)
-                    | .head.sha' <<< "$pr")
-                  if jq -e '.auto_merge != null' <<< "$pr" > /dev/null; then
-                    exit 0
-                  fi
-                  gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash \
-                    --match-head-commit "$head_sha"
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: gh pr merge "$PR_NUMBER" --auto --squash
