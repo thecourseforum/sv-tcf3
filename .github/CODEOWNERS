@@ -1,5 +1,4 @@
 # Changes matching a rule below require approval from a code owner.
-# All other changes require one approval.
 
 /.github/                  @gyoge0 @jackrhoa
 /.github/CODEOWNERS        @gyoge0 @jackrhoa
