@@ -284,11 +284,11 @@
 
         <h2>Privacy</h2>
         <p>
-            We care about the privacy of our users. Click <a href="/privacy"
-                >here</a
-            > to view the theCourseForum's Privacy Policy. By using the Site or the
-            Service, you are consenting to have your personal data transferred to
-            and processed in the United States.
+            We care about the privacy of our users. Click <a href="/privacy">
+                here
+            </a> to view the theCourseForum's Privacy Policy. By using the Site or
+            the Service, you are consenting to have your personal data transferred
+            to and processed in the United States.
         </p>
 
         <h2>Disclaimers</h2>

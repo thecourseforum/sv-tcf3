@@ -20,8 +20,9 @@
     {#if code}
         <span
             class="shrink-0 text-sm font-semibold text-[var(--primary)] tabular-nums"
-            >{code}</span
         >
+            {code}
+        </span>
     {/if}
     <span class="flex-1 text-sm font-medium text-[var(--fg)]">{name}</span>
     <ArrowRight

@@ -103,15 +103,15 @@
                     {#if !instructors}
                         <option value="" disabled>Loading...</option>
                     {:else if instructors.length === 0}
-                        <option value="" disabled
-                            >No instructors available</option
-                        >
+                        <option value="" disabled>
+                            No instructors available
+                        </option>
                     {:else}
                         <option value="" disabled>Select instructor...</option>
                         {#each instructors as instructor (instructor.id)}
-                            <option value={instructor.id}
-                                >{instructor.name}</option
-                            >
+                            <option value={instructor.id}>
+                                {instructor.name}
+                            </option>
                         {/each}
                     {/if}
                 </select>

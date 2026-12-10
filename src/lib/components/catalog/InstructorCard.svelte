@@ -51,8 +51,9 @@
                         {#each sectionTimes as time, i (i)}
                             <span
                                 class="rounded bg-[var(--bg-muted)] px-2 py-0.5 text-xs text-[var(--fg-muted)]"
-                                >{time}</span
                             >
+                                {time}
+                            </span>
                         {/each}
                     {/each}
                 </div>

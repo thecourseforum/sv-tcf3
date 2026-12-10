@@ -73,9 +73,9 @@
                 <div class="mt-3 flex flex-col gap-3">
                     {#if prerequisites}
                         <div>
-                            <span class="text-sm font-medium text-[var(--fg)]"
-                                >Prerequisites</span
-                            >
+                            <span class="text-sm font-medium text-[var(--fg)]">
+                                Prerequisites
+                            </span>
                             <p class="text-sm text-[var(--fg-muted)]">
                                 {prerequisites}
                             </p>
@@ -83,9 +83,9 @@
                     {/if}
                     {#if disciplines.length > 0}
                         <div>
-                            <span class="text-sm font-medium text-[var(--fg)]"
-                                >Disciplines</span
-                            >
+                            <span class="text-sm font-medium text-[var(--fg)]">
+                                Disciplines
+                            </span>
                             <p class="text-sm text-[var(--fg-muted)]">
                                 {disciplines.join(", ")}
                             </p>

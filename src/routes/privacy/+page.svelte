@@ -91,9 +91,9 @@
             Any improper collection or misuse of information provided on
             theCourseForum is a violation of the theCourseForum Terms of Service
             and should be reported to
-            <a href="mailto:support@theCourseForum.com"
-                >support@theCourseForum.com</a
-            >.
+            <a href="mailto:support@theCourseForum.com">
+                support@theCourseForum.com
+            </a>.
         </p>
         <p>
             By using theCourseForum, you are consenting to have your personal
@@ -113,9 +113,9 @@
             will delete that information as quickly as possible. If you believe
             that we might have any information from or about a child under 13,
             please contact us at
-            <a href="mailto:support@theCourseForum.com"
-                >support@theCourseForum.com</a
-            >.
+            <a href="mailto:support@theCourseForum.com">
+                support@theCourseForum.com
+            </a>.
         </p>
 
         <h2>Children Between the Ages of 13 and 18</h2>
@@ -152,9 +152,10 @@
                 href="https://www.google.com/policies/privacy/partners/"
                 target="_blank"
                 rel="noopener noreferrer"
-                >How Google uses information from sites or apps that use our
-                services</a
-            >.
+            >
+                How Google uses information from sites or apps that use our
+                services
+            </a>.
         </p>
         <p>
             theCourseForum may send you service-related announcements from time
@@ -256,9 +257,9 @@
             information to us by email or instant messaging services. If you
             have any questions about the security of theCourseForum Web Site,
             please contact us at
-            <a href="mailto:support@theCourseForum.com"
-                >support@theCourseForum.com</a
-            >.
+            <a href="mailto:support@theCourseForum.com">
+                support@theCourseForum.com
+            </a>.
         </p>
 
         <h2>Terms of Use, Notices and Revisions</h2>
@@ -284,9 +285,9 @@
         <p>
             If you have any questions about this privacy policy, please contact
             us at
-            <a href="mailto:support@theCourseForum.com"
-                >support@theCourseForum.com</a
-            >.
+            <a href="mailto:support@theCourseForum.com">
+                support@theCourseForum.com
+            </a>.
         </p>
     {/snippet}
 </LegalPage>

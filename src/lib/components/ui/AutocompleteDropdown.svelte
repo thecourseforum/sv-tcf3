@@ -115,8 +115,9 @@
                         {#if group.hint}
                             <span
                                 class="ml-2 normal-case text-[var(--fg-subtle)]"
-                                >{group.hint}</span
                             >
+                                {group.hint}
+                            </span>
                         {/if}
                     </li>
                     {#each group.items as item, ii (ii)}
