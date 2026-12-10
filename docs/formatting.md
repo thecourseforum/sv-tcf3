@@ -31,6 +31,17 @@ pnpm run lint        # prettier --check + eslint (what CI runs)
 nix flake check      # treefmt idempotency check (Nix users)
 ```
 
+## Local checks with prek
+
+`pnpm install` includes prek as a dev dependency. It uses the project's existing
+Prettier and ESLint versions to check files without rewriting them.
+
+- **Git:** Run `pnpm exec prek install` once per checkout to check staged files on commit.
+- **Jujutsu:** Git hooks don't run for `jj` commands. Keep using `jj fix` to format
+  and run `pnpm exec prek run --all-files` manually to check the checkout.
+
+CI still runs `pnpm run lint` over the whole repo.
+
 ## treefmt setup
 
 The formatting pipeline is defined in `treefmt.nix` and wired into `flake.nix` via the `treefmt-nix` flake input. The generated treefmt wrapper is exposed as:
