@@ -74,9 +74,9 @@
             aria-label="theCourseForum home"
         >
             <img src="/logo.svg" alt="" class="h-7 w-7" />
-            <span class="hidden text-lg font-semibold sm:inline"
-                >theCourseForum</span
-            >
+            <span class="hidden text-lg font-semibold sm:inline">
+                theCourseForum
+            </span>
         </a>
 
         <!-- Desktop nav links -->

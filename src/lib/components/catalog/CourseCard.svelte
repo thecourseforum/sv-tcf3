@@ -36,9 +36,9 @@
     <div class="min-w-0 flex-1">
         <!-- Header: code (lg, blue) + title on one baseline row -->
         <div class="mb-1 flex flex-wrap items-baseline gap-2">
-            <span class="text-lg font-semibold text-[var(--primary)]"
-                >{courseCode}</span
-            >
+            <span class="text-lg font-semibold text-[var(--primary)]">
+                {courseCode}
+            </span>
             <span class="text-base text-[var(--fg)]">{title}</span>
         </div>
         <!-- Meta: semester with calendar icon -->

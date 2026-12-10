@@ -25,8 +25,9 @@
             Looks like this page doesn't exist. Go back <a
                 href="/"
                 class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
-                >home</a
-            >.
+            >
+                home
+            </a>.
         </p>
     {:else}
         <h1 class="text-5xl font-bold tracking-tight text-[var(--fg)]">
@@ -37,8 +38,9 @@
             <a
                 href="/"
                 class="text-[var(--primary)] underline hover:text-[var(--primary-hover)]"
-                >home</a
-            >.
+            >
+                home
+            </a>.
         </p>
     {/if}
 </div>

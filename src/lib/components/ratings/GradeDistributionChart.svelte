@@ -149,8 +149,9 @@
                 <div class="flex items-center gap-2">
                     <span
                         class="w-7 text-right text-xs font-medium text-[var(--fg-muted)]"
-                        >{entry.label}</span
                     >
+                        {entry.label}
+                    </span>
                     <div
                         class="h-5 flex-1 overflow-hidden rounded bg-[var(--bg-muted)]"
                     >
@@ -162,8 +163,9 @@
                     </div>
                     <span
                         class="w-8 text-right text-xs tabular-nums text-[var(--fg-muted)]"
-                        >{entry.value}</span
                     >
+                        {entry.value}
+                    </span>
                 </div>
             {/each}
         </div>
@@ -187,9 +189,9 @@
                         stroke="var(--bg-elevated)"
                         stroke-width="0.5"
                     >
-                        <title
-                            >{slice.label}: {slice.value} ({slice.percentage}%)</title
-                        >
+                        <title>
+                            {slice.label}: {slice.value} ({slice.percentage}%)
+                        </title>
                     </path>
                 {/each}
             </svg>
@@ -201,9 +203,11 @@
         class="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-4"
     >
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
-                >Average GPA</span
+            <span
+                class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
             >
+                Average GPA
+            </span>
             <span class="text-xl font-semibold {gpaColorClass}">
                 {#if averageGpa !== null}
                     {averageGpa.toFixed(2)}
@@ -213,9 +217,11 @@
             </span>
         </div>
         <div class="flex flex-col gap-1">
-            <span class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
-                >Students Measured</span
+            <span
+                class="text-xs uppercase tracking-wide text-[var(--fg-muted)]"
             >
+                Students Measured
+            </span>
             <span class="text-xl font-semibold text-[var(--fg)]">
                 {#if totalEnrolled !== null}
                     {totalEnrolled.toLocaleString()}

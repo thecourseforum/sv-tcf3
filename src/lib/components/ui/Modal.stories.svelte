@@ -63,12 +63,14 @@
                 <div class="flex justify-end gap-3">
                     <button
                         class="px-4 py-2 text-sm font-medium rounded text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] transition-colors"
-                        >Cancel</button
                     >
+                        Cancel
+                    </button>
                     <button
                         class="px-4 py-2 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 transition-colors"
-                        >Delete</button
                     >
+                        Delete
+                    </button>
                 </div>
             {/snippet}
         </Modal>
@@ -86,8 +88,9 @@
                     <label
                         for="name"
                         class="block text-sm font-medium text-[var(--fg)] mb-1"
-                        >Name</label
                     >
+                        Name
+                    </label>
                     <input
                         id="name"
                         type="text"
@@ -99,8 +102,9 @@
                     <label
                         for="email"
                         class="block text-sm font-medium text-[var(--fg)] mb-1"
-                        >Email</label
                     >
+                        Email
+                    </label>
                     <input
                         id="email"
                         type="email"
@@ -112,25 +116,27 @@
                     <label
                         for="bio"
                         class="block text-sm font-medium text-[var(--fg)] mb-1"
-                        >Bio</label
                     >
+                        Bio
+                    </label>
                     <textarea
                         id="bio"
                         class="w-full min-h-24 px-3 py-2 text-sm bg-[var(--bg-elevated)] border border-[var(--border)] rounded focus:border-[var(--ring)] focus:ring-3 focus:ring-blue-500/15 outline-none"
-                        placeholder="Tell us about yourself"
-                    ></textarea>
+                        placeholder="Tell us about yourself"></textarea>
                 </div>
             </form>
             {#snippet footer()}
                 <div class="flex justify-end gap-3">
                     <button
                         class="px-4 py-2 text-sm font-medium rounded text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] transition-colors"
-                        >Cancel</button
                     >
+                        Cancel
+                    </button>
                     <button
                         class="px-4 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
-                        >Save Changes</button
                     >
+                        Save Changes
+                    </button>
                 </div>
             {/snippet}
         </Modal>
@@ -211,8 +217,9 @@
                 <div class="flex justify-end">
                     <button
                         class="px-4 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
-                        >I Agree</button
                     >
+                        I Agree
+                    </button>
                 </div>
             {/snippet}
         </Modal>
@@ -254,8 +261,9 @@
                 <div class="flex justify-center">
                     <button
                         class="px-6 py-2 text-sm font-medium rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors"
-                        >Done</button
                     >
+                        Done
+                    </button>
                 </div>
             {/snippet}
         </Modal>

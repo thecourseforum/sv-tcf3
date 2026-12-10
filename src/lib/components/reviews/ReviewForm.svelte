@@ -472,13 +472,13 @@
                                     class="w-full cursor-pointer px-3 py-2 text-left text-sm hover:bg-[var(--bg-hover)]"
                                     onclick={() => selectCourse(course)}
                                 >
-                                    <span class="font-medium text-[var(--fg)]"
-                                        >{course.mnemonic}
-                                        {course.number}</span
-                                    >
+                                    <span class="font-medium text-[var(--fg)]">
+                                        {course.mnemonic}
+                                        {course.number}
+                                    </span>
                                     <span class="text-[var(--fg-muted)]">
-                                        — {course.title}</span
-                                    >
+                                        — {course.title}
+                                    </span>
                                 </button>
                             </li>
                         {/each}
@@ -540,9 +540,9 @@
             >
                 {characterCount} characters ·
                 {#if characterCount < 200}
-                    <span class="text-[var(--danger)]"
-                        >{200 - characterCount} more needed</span
-                    >
+                    <span class="text-[var(--danger)]">
+                        {200 - characterCount} more needed
+                    </span>
                 {:else}
                     <span class="text-[var(--success)]">Minimum met</span>
                 {/if}

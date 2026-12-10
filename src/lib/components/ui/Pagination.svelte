@@ -126,8 +126,10 @@
             {#if pageNum === "ellipsis-start" || pageNum === "ellipsis-end"}
                 <span
                     class="flex min-w-8 h-8 items-center justify-center px-1 text-sm text-[var(--fg-subtle)]"
-                    aria-hidden="true">&hellip;</span
+                    aria-hidden="true"
                 >
+                    &hellip;
+                </span>
             {:else if pageNum === currentPage}
                 <span
                     class="flex min-w-8 h-8 items-center justify-center rounded bg-[var(--primary)] px-2 text-sm font-medium text-white"

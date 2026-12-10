@@ -37,9 +37,9 @@
 
     {#if actionLabel && actionHref}
         <div class="mt-6">
-            <Button variant="primary" size="md" href={actionHref}
-                >{actionLabel}</Button
-            >
+            <Button variant="primary" size="md" href={actionHref}>
+                {actionLabel}
+            </Button>
         </div>
     {/if}
 </div>

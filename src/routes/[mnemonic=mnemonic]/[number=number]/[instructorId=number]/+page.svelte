@@ -112,9 +112,9 @@
                     {data.course.mnemonic}
                     {data.course.number}
                 </h1>
-                <span class="text-xl text-[var(--fg-muted)]"
-                    >{data.course.title}</span
-                >
+                <span class="text-xl text-[var(--fg-muted)]">
+                    {data.course.title}
+                </span>
             </div>
         </header>
 
@@ -288,8 +288,9 @@
                 <div class="mb-3 flex items-center justify-between">
                     <span
                         class="text-sm font-semibold uppercase tracking-wide text-[var(--primary)]"
-                        >Review Summary</span
                     >
+                        Review Summary
+                    </span>
                     <span class="text-sm text-[var(--fg-muted)]">
                         Updated {new Date(
                             data.reviewSummary.updatedAt,

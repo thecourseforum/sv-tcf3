@@ -284,9 +284,9 @@
                             placeholder="Min"
                             class="h-9 w-full rounded border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15"
                         />
-                        <span class="text-sm text-[var(--fg-muted)]"
-                            >&ndash;</span
-                        >
+                        <span class="text-sm text-[var(--fg-muted)]">
+                            &ndash;
+                        </span>
                         <input
                             type="text"
                             name="units_max"
