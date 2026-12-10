@@ -7,8 +7,8 @@
 /drizzle/            @gyoge0 @adityakhandelwal09 @jackrhoa
 /ops/                @gyoge0 @adityakhandelwal09 @jackrhoa
 /drizzle.config.ts   @gyoge0 @adityakhandelwal09 @jackrhoa
-/package.json        @gyoge0 @adityakhandelwal09 @jackrhoa
-/*lock*              @gyoge0 @adityakhandelwal09 @jackrhoa
+/package.json        @gyoge0 @jackrhoa
+/*lock*              @gyoge0 @jackrhoa
 
 # Cache behavior, invalidation, and its deployment contract.
 /src/lib/server/cache/ @jackrhoa @gyoge0
