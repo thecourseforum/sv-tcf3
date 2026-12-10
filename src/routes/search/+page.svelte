@@ -74,8 +74,10 @@
         {#if data.q}
             <p class="mt-1 text-sm text-[var(--fg-muted)]">
                 Showing matches for <span
-                    class="font-medium text-[var(--primary)]">"{data.q}"</span
+                    class="font-medium text-[var(--primary)]"
                 >
+                    "{data.q}"
+                </span>
             </p>
         {/if}
     </div>
@@ -210,11 +212,12 @@
                             >
                                 <span
                                     class="font-semibold text-[var(--primary)]"
-                                    >{dept.mnemonic}</span
                                 >
-                                <span class="text-[var(--fg-muted)]"
-                                    >{dept.name}</span
-                                >
+                                    {dept.mnemonic}
+                                </span>
+                                <span class="text-[var(--fg-muted)]">
+                                    {dept.name}
+                                </span>
                             </a>
                         {/each}
                     </div>

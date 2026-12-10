@@ -45,16 +45,14 @@ export type SignUpResult =
     | { ok: false; code: AuthErrorCode; message: string };
 
 export type ConfirmResult =
-    | { ok: true }
-    | { ok: false; code: AuthErrorCode; message: string };
+    { ok: true } | { ok: false; code: AuthErrorCode; message: string };
 
 export type RefreshResult =
     | { ok: true; tokens: AuthTokens }
     | { ok: false; code: AuthErrorCode; message: string };
 
 export type GenericAuthResult =
-    | { ok: true }
-    | { ok: false; code: AuthErrorCode; message: string };
+    { ok: true } | { ok: false; code: AuthErrorCode; message: string };
 
 export type AuthErrorCode =
     | "INVALID_CREDENTIALS"

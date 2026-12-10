@@ -43,23 +43,23 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.5.0(jiti@2.7.0))
       '@j178/prek':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.6.1
+        version: 0.6.1
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
       '@storybook/addon-a11y':
         specifier: ^10.6.10
-        version: 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))
+        version: 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))
       '@storybook/addon-docs':
         specifier: ^10.6.10
-        version: 10.6.10(@types/react@19.2.17)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))
+        version: 10.6.10(@types/react@19.2.17)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))
       '@storybook/addon-svelte-csf':
         specifier: ^5.1.6
-        version: 5.1.6(@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+        version: 5.1.6(@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
       '@storybook/sveltekit':
         specifier: ^10.6.10
-        version: 10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+        version: 10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
       '@sveltejs/adapter-auto':
         specifier: ^7.0.0
         version: 7.0.1(@sveltejs/kit@2.65.2(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
@@ -106,17 +106,17 @@ importers:
         specifier: 1.65.2
         version: 1.65.2
       prettier:
-        specifier: ^3.8.1
-        version: 3.8.4
+        specifier: ^3.10.2
+        version: 3.10.2
       prettier-plugin-svelte:
-        specifier: ^3.5.1
-        version: 3.5.2(prettier@3.8.4)(svelte@5.56.3(@typescript-eslint/types@8.74.0))
+        specifier: ^4.2.0
+        version: 4.2.0(prettier@3.10.2)(svelte@5.56.3(@typescript-eslint/types@8.74.0))
       prettier-plugin-tailwindcss:
-        specifier: ^0.7.2
-        version: 0.7.4(prettier-plugin-svelte@3.5.2(prettier@3.8.4)(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(prettier@3.8.4)
+        specifier: ^0.8.1
+        version: 0.8.1(prettier-plugin-svelte@4.2.0(prettier@3.10.2)(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(prettier@3.10.2)
       storybook:
         specifier: ^10.6.10
-        version: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+        version: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       svelte:
         specifier: ^5.55.1
         version: 5.56.3(@typescript-eslint/types@8.74.0)
@@ -1010,73 +1010,73 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@j178/prek-android-arm64@0.6.0':
-    resolution: {integrity: sha512-/biJ3KU9Pi/vq3rkyCDoI5h+W1CtzYGL2XdKRr6gjuP5h3OmXWBhIaPNylApv7sg0vXANZRlfEjkwystIhWwMg==}
+  '@j178/prek-android-arm64@0.6.1':
+    resolution: {integrity: sha512-TYI/QKeO4HAY89ODLpXePuI/Zdof3N5Nq9vcQ5TieQa8P18EU8B9Szrr9PHUSj4sZg61NcOJSDPSh5ONzOa7VA==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [android]
 
-  '@j178/prek-darwin-arm64@0.6.0':
-    resolution: {integrity: sha512-AiM3wtwmantM8CX9QGdJuJyS/t52EnGhtYp1ZinJRz7na+8HPd9PXFgExzAsyMnjx6dnWbMHMAaFaU7jSmsxMw==}
+  '@j178/prek-darwin-arm64@0.6.1':
+    resolution: {integrity: sha512-C2QIHgLHGuhVwjHfOuepHo8pXrvAeWjGaDWbdJMnUgaga4vtA8PRpL908O/FXJ/P7t9FJ6MeQZJBKiKKRlULxw==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [darwin]
 
-  '@j178/prek-darwin-x64@0.6.0':
-    resolution: {integrity: sha512-BQDr9lNSxPBHiPbVv1U6UYkZOOl9DoAzs0rnkMATA7tqkw7w+yyvk4e88bBQRMU672yzeIHTo6Fd6cx3QO2TZw==}
+  '@j178/prek-darwin-x64@0.6.1':
+    resolution: {integrity: sha512-gr96gBJLW2Xnt/cR89S3UqC3ckEqytwKdMOD5Yzb1qg9qY240iPmUbshgWAXTVQlQNc61EdHBzOGuurq90Ulug==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [darwin]
 
-  '@j178/prek-linux-arm64-gnu@0.6.0':
-    resolution: {integrity: sha512-pErZDC0o62JEwlsS79vsIP7hlW8xc1axtQK44NAYmefvMlK0UTLcUoqJb9G+0FM3Jgbo87bX1DNzr6wBtj6k8A==}
+  '@j178/prek-linux-arm64-gnu@0.6.1':
+    resolution: {integrity: sha512-UzJggvjzS90oMdfv1CtfmHK6RpaqI8GdPtEEuvUVnZ4NYtRJth3WVHF5HdukGkAyrKuEOvTbLvDh+YVtc4qTgw==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@j178/prek-linux-arm64-musl@0.6.0':
-    resolution: {integrity: sha512-FVzHlVGu5bNrPJeejkkMaeBfvICV6D1VdtWC4OjcqDdCOPwahpLgnyxyFudJOtUGol/IcVz0/yK/q8KY00S/KA==}
+  '@j178/prek-linux-arm64-musl@0.6.1':
+    resolution: {integrity: sha512-+LehmS03eE7itS2qh2FGQ3593PF5hQpElLY9Salec18790KDQUm0ZlJ7AezR3FTU5ws2M0cO5nxRlK+o2REFNA==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@j178/prek-linux-riscv64-gnu@0.6.0':
-    resolution: {integrity: sha512-J59ki8wY03c8y4m6KIZOFE4VMmqmS7tO8mbRj29k/4jug3PRU8Ge6RizpJXWhre5x1X9xoYFS0eDdAGFjmausg==}
+  '@j178/prek-linux-riscv64-gnu@0.6.1':
+    resolution: {integrity: sha512-wNfUMAhMjYi6OgB9Fbw6rfg2yF28DrJ7msECnibsvkq8TOprEBkfuJt4rxjFykp4UCgC9zx+pUoqTl3IEp+FrQ==}
     engines: {node: '>=18'}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@j178/prek-linux-x64-gnu@0.6.0':
-    resolution: {integrity: sha512-wFYNH8RAtioKrIAc6Zoo5XnYzbKbJRi1NPR79/HYzP7SRC54g/oNRuePQaDAA2/bY2PogYPYrjn7gO+dZAUjhA==}
+  '@j178/prek-linux-x64-gnu@0.6.1':
+    resolution: {integrity: sha512-2d8wPQzwWitD9OfoLbz2UezWaJgIjyoIc4nA0Jyek/z+bLiqNFvi3V/wIR6Ab6+0DEeg7JYFghivbwydQ3vJzQ==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@j178/prek-linux-x64-musl@0.6.0':
-    resolution: {integrity: sha512-Yrpmh9egnX044E7ct2rj5EHbpkBREzB4wSaYevkiH0o1I5jx3qy+q9xrBC5N3EVs7PmKQVY6U5S3aOL1rrcNQA==}
+  '@j178/prek-linux-x64-musl@0.6.1':
+    resolution: {integrity: sha512-JLLeIm2+34z1H+45HHqCf0EPX44hJyDI4+xgIH0jlzhEdvfjz1N8YvLDAO1PYoRZEymGCvmB1krgFI796AWMWA==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@j178/prek-win32-arm64-msvc@0.6.0':
-    resolution: {integrity: sha512-Rj+YM4n6ProlsJ/WNoOM9xoh+kA1pN7mV3AKo16U18bLHS34yTZ9r5D5hzdliPKbdxmgY6H10VoC0XVBMAGsAA==}
+  '@j178/prek-win32-arm64-msvc@0.6.1':
+    resolution: {integrity: sha512-bvBfMMZcBypd9tC2TAlyHNbxR2csCXbSNFsyhWpU4ZLvlx0YigLZoBhs2LP69iS+pATvUCfdH6yZ9E5233AFfQ==}
     engines: {node: '>=18'}
     cpu: [arm64]
     os: [win32]
 
-  '@j178/prek-win32-x64-msvc@0.6.0':
-    resolution: {integrity: sha512-m7ngGfpVyz4eWDwr8Jlrq5zqcqXfq0XOI/Dgy7sV9Pd5ZlUqZdb+oeFaXUaihL/WUMOygind07HsRRS9pGkExA==}
+  '@j178/prek-win32-x64-msvc@0.6.1':
+    resolution: {integrity: sha512-buJMY2YxnCHDl3YHvRAktPCLfKq92+Lbs128sCX7oqLOZ8FtR77sFuKE0Ic+dEwSC3snF1p8oWurq04ghZqJ7Q==}
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
 
-  '@j178/prek@0.6.0':
-    resolution: {integrity: sha512-mLwS0GwnfvtBchuI2OnuNtg028DZvqSqSq5TQuCn2ck6AtTJ/UcAvvwhgmlYS1NtynGl+U5Xskr66o6mOVfN3w==}
+  '@j178/prek@0.6.1':
+    resolution: {integrity: sha512-PFw7qmRdq3dSmf24lHDkDToWdFpF9jDdouTHJWKnosxQi9NlTnTU2Q7l3VrLm35pau7y9QT+VVap/WX+vXLOjw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -2875,14 +2875,15 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prettier-plugin-svelte@3.5.2:
-    resolution: {integrity: sha512-ItFouLvzSFE3ulNl4DKoWM3BGcbDCNVpIyy/Y3F2gC3aNiGLxtFUdffVqO5Z5hhYG+DFT5KULWaxmeFFpdbvaQ==}
+  prettier-plugin-svelte@4.2.0:
+    resolution: {integrity: sha512-VgUFSR6+7/KLloVSIgKMwY/9OFxaixY/xsOBUCP95ZKaxSa6JBtLKzq6L1L/Tw6Jc1C7K+op7D1Yu5qD+YdPHA==}
+    engines: {node: '>=20'}
     peerDependencies:
       prettier: ^3.0.0
-      svelte: ^3.2.0 || ^4.0.0-next.0 || ^5.0.0-next.0
+      svelte: ^5.0.0
 
-  prettier-plugin-tailwindcss@0.7.4:
-    resolution: {integrity: sha512-UKii4RjY05SNt/WQi6/NcOn/LsT0/ILLXsxygjbRg5/YZelsSu5jTqorYHPDGq4nZy5q5hpCu+XdGZ1xaJEQgw==}
+  prettier-plugin-tailwindcss@0.8.1:
+    resolution: {integrity: sha512-iaFMYqDsE4ffdDkn5qup0j5f2aCEBFZrdrZnvu9QKTlWx/iGPeQ4HHu7b7fCPMxeo9nwQBiOAh2nSypdFYWJkw==}
     engines: {node: '>=20.19'}
     peerDependencies:
       '@ianvs/prettier-plugin-sort-imports': '*'
@@ -2936,8 +2937,8 @@ packages:
       prettier-plugin-svelte:
         optional: true
 
-  prettier@3.8.4:
-    resolution: {integrity: sha512-N2MylSdi48+5N/6S5j+maeHbUSIzzZ5uOcX5Hm4QpV8Dkb1HFjfAKTKX6yNPJQD9AhcT3ifHNB66tWTTJDi11Q==}
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -4189,48 +4190,48 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@j178/prek-android-arm64@0.6.0':
+  '@j178/prek-android-arm64@0.6.1':
     optional: true
 
-  '@j178/prek-darwin-arm64@0.6.0':
+  '@j178/prek-darwin-arm64@0.6.1':
     optional: true
 
-  '@j178/prek-darwin-x64@0.6.0':
+  '@j178/prek-darwin-x64@0.6.1':
     optional: true
 
-  '@j178/prek-linux-arm64-gnu@0.6.0':
+  '@j178/prek-linux-arm64-gnu@0.6.1':
     optional: true
 
-  '@j178/prek-linux-arm64-musl@0.6.0':
+  '@j178/prek-linux-arm64-musl@0.6.1':
     optional: true
 
-  '@j178/prek-linux-riscv64-gnu@0.6.0':
+  '@j178/prek-linux-riscv64-gnu@0.6.1':
     optional: true
 
-  '@j178/prek-linux-x64-gnu@0.6.0':
+  '@j178/prek-linux-x64-gnu@0.6.1':
     optional: true
 
-  '@j178/prek-linux-x64-musl@0.6.0':
+  '@j178/prek-linux-x64-musl@0.6.1':
     optional: true
 
-  '@j178/prek-win32-arm64-msvc@0.6.0':
+  '@j178/prek-win32-arm64-msvc@0.6.1':
     optional: true
 
-  '@j178/prek-win32-x64-msvc@0.6.0':
+  '@j178/prek-win32-x64-msvc@0.6.1':
     optional: true
 
-  '@j178/prek@0.6.0':
+  '@j178/prek@0.6.1':
     optionalDependencies:
-      '@j178/prek-android-arm64': 0.6.0
-      '@j178/prek-darwin-arm64': 0.6.0
-      '@j178/prek-darwin-x64': 0.6.0
-      '@j178/prek-linux-arm64-gnu': 0.6.0
-      '@j178/prek-linux-arm64-musl': 0.6.0
-      '@j178/prek-linux-riscv64-gnu': 0.6.0
-      '@j178/prek-linux-x64-gnu': 0.6.0
-      '@j178/prek-linux-x64-musl': 0.6.0
-      '@j178/prek-win32-arm64-msvc': 0.6.0
-      '@j178/prek-win32-x64-msvc': 0.6.0
+      '@j178/prek-android-arm64': 0.6.1
+      '@j178/prek-darwin-arm64': 0.6.1
+      '@j178/prek-darwin-x64': 0.6.1
+      '@j178/prek-linux-arm64-gnu': 0.6.1
+      '@j178/prek-linux-arm64-musl': 0.6.1
+      '@j178/prek-linux-riscv64-gnu': 0.6.1
+      '@j178/prek-linux-x64-gnu': 0.6.1
+      '@j178/prek-linux-x64-musl': 0.6.1
+      '@j178/prek-win32-arm64-msvc': 0.6.1
+      '@j178/prek-win32-x64-msvc': 0.6.1
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4603,20 +4604,20 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-a11y@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))':
+  '@storybook/addon-a11y@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))':
     dependencies:
       '@storybook/global': 5.0.0
       axe-core: 4.14.1
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
 
-  '@storybook/addon-docs@10.6.10(@types/react@19.2.17)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))':
+  '@storybook/addon-docs@10.6.10(@types/react@19.2.17)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.2.17)(react@19.3.1)
       '@storybook/icons': 2.2.0(react@19.3.1)
-      '@storybook/react-dom-shim': 10.6.10(@types/react@19.2.17)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))
+      '@storybook/react-dom-shim': 10.6.10(@types/react@19.2.17)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       ts-dedent: 2.3.0
       unplugin: 2.3.11
     optionalDependencies:
@@ -4624,16 +4625,16 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react-dom'
 
-  '@storybook/addon-svelte-csf@5.1.6(@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
+  '@storybook/addon-svelte-csf@5.1.6(@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
       '@storybook/csf': 0.1.13
-      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
+      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
       '@sveltejs/vite-plugin-svelte': 7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
       dedent: 1.7.2
       es-toolkit: 1.53.2
       esrap: 1.4.9
       magic-string: 0.30.21
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
       svelte-ast-print: 0.4.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))
       vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
@@ -4641,9 +4642,9 @@ snapshots:
     transitivePeerDependencies:
       - babel-plugin-macros
 
-  '@storybook/builder-vite@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
+  '@storybook/builder-vite@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       ts-dedent: 2.3.0
       vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
@@ -4657,39 +4658,39 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/react-dom-shim@10.6.10(@types/react@19.2.17)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))':
+  '@storybook/react-dom-shim@10.6.10(@types/react@19.2.17)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.2.17
 
-  '@storybook/svelte-vite@10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
+  '@storybook/svelte-vite@10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
-      '@storybook/builder-vite': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
+      '@storybook/builder-vite': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
       '@sveltejs/vite-plugin-svelte': 7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
       magic-string: 1.4.5
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
       svelte2tsx: 0.7.64(svelte@5.56.3(@typescript-eslint/types@8.74.0))(typescript@5.9.3)
       typescript: 5.9.3
       vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
-  '@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))':
+  '@storybook/svelte@10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))':
     dependencies:
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
       ts-dedent: 2.3.0
       type-fest: 5.7.0
 
-  '@storybook/sveltekit@10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
+  '@storybook/sveltekit@10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
-      '@storybook/builder-vite': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
-      '@storybook/svelte-vite': 10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1)
+      '@storybook/builder-vite': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      '@storybook/svelte': 10.6.10(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))
+      '@storybook/svelte-vite': 10.6.10(@sveltejs/vite-plugin-svelte@7.1.2(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))(storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1))(svelte@5.56.3(@typescript-eslint/types@8.74.0))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+      storybook: 10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1)
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
       vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
     transitivePeerDependencies:
@@ -5789,18 +5790,18 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier-plugin-svelte@3.5.2(prettier@3.8.4)(svelte@5.56.3(@typescript-eslint/types@8.74.0)):
+  prettier-plugin-svelte@4.2.0(prettier@3.10.2)(svelte@5.56.3(@typescript-eslint/types@8.74.0)):
     dependencies:
-      prettier: 3.8.4
+      prettier: 3.10.2
       svelte: 5.56.3(@typescript-eslint/types@8.74.0)
 
-  prettier-plugin-tailwindcss@0.7.4(prettier-plugin-svelte@3.5.2(prettier@3.8.4)(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(prettier@3.8.4):
+  prettier-plugin-tailwindcss@0.8.1(prettier-plugin-svelte@4.2.0(prettier@3.10.2)(svelte@5.56.3(@typescript-eslint/types@8.74.0)))(prettier@3.10.2):
     dependencies:
-      prettier: 3.8.4
+      prettier: 3.10.2
     optionalDependencies:
-      prettier-plugin-svelte: 3.5.2(prettier@3.8.4)(svelte@5.56.3(@typescript-eslint/types@8.74.0))
+      prettier-plugin-svelte: 4.2.0(prettier@3.10.2)(svelte@5.56.3(@typescript-eslint/types@8.74.0))
 
-  prettier@3.8.4: {}
+  prettier@3.10.2: {}
 
   pretty-format@27.5.1:
     dependencies:
@@ -6006,7 +6007,7 @@ snapshots:
 
   std-env@4.1.0: {}
 
-  storybook@10.6.10(@types/react@19.2.17)(prettier@3.8.4)(react@19.3.1):
+  storybook@10.6.10(@types/react@19.2.17)(prettier@3.10.2)(react@19.3.1):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
@@ -6027,7 +6028,7 @@ snapshots:
       ws: 8.23.1
     optionalDependencies:
       '@types/react': 19.2.17
-      prettier: 3.8.4
+      prettier: 3.10.2
     transitivePeerDependencies:
       - bufferutil
       - react

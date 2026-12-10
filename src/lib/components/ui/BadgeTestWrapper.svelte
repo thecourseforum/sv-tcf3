@@ -6,12 +6,7 @@
         text = "",
     }: {
         variant?:
-            | "default"
-            | "primary"
-            | "accent"
-            | "success"
-            | "warning"
-            | "danger";
+            "default" | "primary" | "accent" | "success" | "warning" | "danger";
         text: string;
     } = $props();
 </script>

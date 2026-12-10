@@ -16,12 +16,7 @@
     }: {
         text?: string;
         variant?:
-            | "primary"
-            | "secondary"
-            | "ghost"
-            | "accent"
-            | "danger"
-            | "link";
+            "primary" | "secondary" | "ghost" | "accent" | "danger" | "link";
         size?: "sm" | "md" | "lg" | "xl";
         href?: string;
         disabled?: boolean;

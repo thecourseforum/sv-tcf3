@@ -154,9 +154,9 @@
         {/if}
         {#if averageRating}
             <div class="ml-auto flex items-center gap-1.5">
-                <span class="font-semibold text-[var(--fg)]"
-                    >{averageRating}</span
-                >
+                <span class="font-semibold text-[var(--fg)]">
+                    {averageRating}
+                </span>
                 <span class="text-[var(--fg-muted)] text-xs">Average</span>
             </div>
         {/if}
@@ -176,8 +176,9 @@
                 <div class="flex items-baseline justify-between gap-2">
                     <span
                         class="text-[var(--fg-muted)] text-xs uppercase tracking-wide"
-                        >{cat.label}</span
                     >
+                        {cat.label}
+                    </span>
                     <span
                         class="text-sm font-semibold {getRatingColorClass(
                             cat.value,

@@ -100,8 +100,10 @@
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
-                            aria-hidden="true">2005</span
+                            aria-hidden="true"
                         >
+                            2005
+                        </span>
                     </div>
                     <div class="p-5">
                         <h3 class="text-lg font-semibold text-[var(--fg)]">
@@ -122,8 +124,10 @@
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
-                            aria-hidden="true">2013</span
+                            aria-hidden="true"
                         >
+                            2013
+                        </span>
                     </div>
                     <div class="p-5">
                         <h3 class="text-lg font-semibold text-[var(--fg)]">
@@ -144,8 +148,10 @@
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
-                            aria-hidden="true">2017</span
+                            aria-hidden="true"
                         >
+                            2017
+                        </span>
                     </div>
                     <div class="p-5">
                         <h3 class="text-lg font-semibold text-[var(--fg)]">
@@ -165,8 +171,10 @@
                     >
                         <span
                             class="text-4xl font-bold text-[var(--fg-subtle)]"
-                            aria-hidden="true">2020</span
+                            aria-hidden="true"
                         >
+                            2020
+                        </span>
                     </div>
                     <div class="p-5">
                         <h3 class="text-lg font-semibold text-[var(--fg)]">
