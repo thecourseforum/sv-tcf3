@@ -3,6 +3,10 @@
     "version": "0.0.1",
     "private": true,
     "type": "module",
+    "packageManager": "pnpm@11.21.0",
+    "engines": {
+        "node": ">=26 <27"
+    },
     "scripts": {
         "dev": "vite dev",
         "sst:dev": "sst dev",
@@ -55,7 +59,7 @@
         "@sveltejs/kit": "^3.5.2",
         "@sveltejs/vite-plugin-svelte": "^7.0.0",
         "@tailwindcss/vite": "^4.3.5",
-        "@types/node": "^24.10.10",
+        "@types/node": "^26.6.11",
         "@vitest/browser": "5.1.2",
         "@vitest/browser-playwright": "5.1.2",
         "drizzle-kit": "^0.31.11",
