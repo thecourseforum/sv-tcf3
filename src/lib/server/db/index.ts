@@ -2,10 +2,10 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 import * as relations from "./relations";
-const env = process.env;
 import { Resource } from "sst";
 
 function connectionString() {
+    const env = process.env;
     if (env.DATABASE_URL) return env.DATABASE_URL;
 
     // SST links the RDS connection fields into the Lambda environment through
@@ -35,9 +35,28 @@ function connectionString() {
     return `postgres://${encodeURIComponent(resource.username)}:${encodeURIComponent(resource.password)}@${resource.host}:${resource.port ?? 5432}/${resource.database}`;
 }
 
-const client = postgres(connectionString(), { max: 5, idle_timeout: 20 });
+function createDatabase() {
+    const client = postgres(connectionString(), { max: 5, idle_timeout: 20 });
+    return drizzle(client, {
+        schema: { ...schema, ...relations },
+        casing: "snake_case",
+    });
+}
 
-export const db = drizzle(client, {
-    schema: { ...schema, ...relations },
-    casing: "snake_case",
+type Database = ReturnType<typeof createDatabase>;
+let database: Database | undefined;
+
+function getDatabase(): Database {
+    return (database ??= createDatabase());
+}
+
+// SvelteKit may import server modules while building, when neither runtime
+// DATABASE_URL nor linked SST resources are available. Resolve the connection
+// only when application code first uses the database.
+export const db = new Proxy({} as Database, {
+    get(_target, property) {
+        const instance = getDatabase();
+        const value = Reflect.get(instance, property, instance) as unknown;
+        return typeof value === "function" ? value.bind(instance) : value;
+    },
 });
